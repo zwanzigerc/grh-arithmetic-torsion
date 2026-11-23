@@ -1,0 +1,1823 @@
+--- a/src/Development/AutomorphicArithmetic/AutomorphicVarieties/GeneratorCountTuples/NumFin.lean
++++ b/src/Development/AutomorphicArithmetic/AutomorphicVarieties/GeneratorCountTuples/NumFin.lean
+@@ -6,68 +6,168 @@
+ 
+ open NumberField UpperTheory.V UpperTheory.V.K
+ 
++namespace UpperTheory.V.K
++
++private theorem ratPower {x y : ℝ} {a b : ℕ} (hx : 0 < x) (hy : 0 < y) (hb : 0 < b) :
++    x^((a:ℝ)/b) ≤ y ↔ x^a ≤ y^b := by
++  rw [← Real.rpow_le_rpow_iff (Real.rpow_nonneg hx.le _) hy.le (show 0 < (b:ℝ) by exact_mod_cast hb),
++    ← Real.rpow_mul hx.le, div_mul_cancel₀ _ (show (b:ℝ) ≠ 0 by exact_mod_cast hb.ne'),
++    Real.rpow_natCast,Real.rpow_natCast]
++
++private theorem leRatPower {x y : ℝ} {a b : ℕ} (hx : 0 < x) (hy : 0 < y) (hb : 0 < b) :
++    y ≤ x^((a:ℝ)/b) ↔ y^b ≤ x^a := by
++  rw [← Real.rpow_le_rpow_iff hy.le (Real.rpow_nonneg hx.le _) (show 0 < (b:ℝ) by exact_mod_cast hb),
++    ← Real.rpow_mul hx.le, div_mul_cancel₀ _ (show (b:ℝ) ≠ 0 by exact_mod_cast hb.ne'),
++    Real.rpow_natCast,Real.rpow_natCast]
++
++set_option exponentiation.threshold 512 in
++private theorem numFin_corner :
++    40*(Real.log 2)^2 + kBound (29/10) 1 1 1 ≤ kBound (293/100) 1 1 1 := by
++  have h₁ : (2:ℝ)^(29/10:ℝ) ≤ 112/15 := (ratPower (a:=29) (b:=10) (by norm_num) (by norm_num) (by decide)).2 (by norm_num)
++  have h₂ : (2:ℝ)^(112/15:ℝ) ≤ 177 := (ratPower (a:=112) (b:=15) (by norm_num) (by norm_num) (by decide)).2 (by norm_num)
++  have h₃ : 381/50 ≤ (2:ℝ)^(293/100:ℝ) := (leRatPower (a:=293) (b:=100) (by norm_num) (by norm_num) (by decide)).2 (by norm_num)
++  have h₄ : 1967/10 ≤ (2:ℝ)^(381/50:ℝ) := (leRatPower (a:=381) (b:=50) (by norm_num) (by norm_num) (by decide)).2 (by norm_num)
++  have hu := (Real.rpow_le_rpow_of_exponent_le (by norm_num : 1 ≤ (2:ℝ)) h₁).trans h₂
++  have hl := h₄.trans (Real.rpow_le_rpow_of_exponent_le (by norm_num : 1 ≤ (2:ℝ)) h₃)
++  norm_num [kBound] at ⊢
++  rw [mul_comm ((2:ℝ)^(29/10:ℝ)), ← Real.rpow_def_of_pos (by norm_num : 0 < (2:ℝ)),
++    mul_comm ((2:ℝ)^(293/100:ℝ)), ← Real.rpow_def_of_pos (by norm_num : 0 < (2:ℝ))]
++  have hlog : Real.log 2 ≤ 7/10 := by linarith [Real.log_two_lt_d9]
++  have h0 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
++  nlinarith only [hu, hl, mul_self_le_mul_self h0 hlog]
++
++/-- Away from the smallest triple the exponential absorbs 10 x² L using
++the increase from 2.90 to 2.93 in its inner power. -/
++private theorem numFin_exp {x L : ℝ} (hx : 2 ≤ x) (hL : 0 ≤ L)
++    (hbig : 9 * Real.log 2 ≤ x^(29/10:ℝ)*L) :
++    10*x^2*L + Real.exp (x^(29/10:ℝ)*L) ≤ Real.exp (x^(293/100:ℝ)*L) := by
++  have hx0 : 0 < x := by linarith
++  have hx1 : 1 ≤ x := by linarith
++  let P := x^(29/10:ℝ)
++  let q := x^(3/100:ℝ)
++  have hP : x^2 ≤ P := by
++    simpa [P] using Real.rpow_le_rpow_of_exponent_le hx1 (by norm_num : (2:ℝ) ≤ 29/10)
++  have hP0 : 0 ≤ P := by dsimp [P]; positivity
++  have hlog : 2/3 ≤ Real.log x :=
++    le_trans (by linarith [Real.log_two_gt_d9]) (Real.log_le_log (by norm_num) hx)
++  have hq : 1/50 ≤ q-1 := by
++    have h := Real.add_one_le_exp (Real.log x * (3/100))
++    rw [← Real.rpow_def_of_pos hx0] at h
++    dsimp [q]; linarith
++  have hExp : 512 ≤ Real.exp (P*L) := by
++    have h := Real.exp_le_exp.mpr hbig
++    change _ ≤ Real.exp (P*L) at h
++    rw [show 9*Real.log 2 = (9:ℕ)*Real.log 2 by norm_num, Real.exp_nat_mul, Real.exp_log (by norm_num)] at h
++    norm_num at h
++    exact h
++  have hmul : 10*x^2 ≤ Real.exp (P*L) * P * (q-1) := calc
++    _ ≤ 512*x^2*(1/50) := by nlinarith only [sq_nonneg x]
++    _ ≤ _ := by gcongr
++  have hrest := Real.add_one_le_exp (P*(q-1)*L)
++  have hfac := mul_le_mul_of_nonneg_left hrest (Real.exp_nonneg (P*L))
++  have hsplit : x^(293/100:ℝ)*L = P*L + P*(q-1)*L := by
++    rw [show (293/100:ℝ)=29/10+3/100 by norm_num, Real.rpow_add hx0]
++    dsimp [P,q]; ring
++  rw [hsplit, Real.exp_add]
++  nlinarith only [mul_le_mul_of_nonneg_right hmul hL, hfac]
++
++/-- The numerical correction used in the K bridge sends every C ≤ 2.90
++to the explicit witness 2.93 for all positive integral e, n and D. -/
++theorem numFin_subcubic {C : ℝ} (hC : C ≤ 29/10) (e n D : ℕ)
++    (he : 1 ≤ e) (hn : 1 ≤ n) (hD : 1 ≤ D) :
++    4*(n:ℝ)*Real.log (2*(D:ℝ))*((2*(e:ℝ))*(2*(e:ℝ)+3))*Real.log ((n:ℝ)+1)
++      + kBound C e n D ≤ kBound (293/100) e n D := by
++  let x := 2*(e:ℝ)*n
++  let L := Real.log (2*(D:ℝ))
++  have he' : (1:ℝ) ≤ e := by exact_mod_cast he
++  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
++  have hD' : (1:ℝ) ≤ D := by exact_mod_cast hD
++  have hx : 2 ≤ x := by dsimp [x]; nlinarith [mul_nonneg (sub_nonneg.mpr he') (sub_nonneg.mpr hn')]
++  have hL : Real.log 2 ≤ L := Real.log_le_log (by norm_num) (by linarith)
++  have hL0 : 0 ≤ L := le_trans (Real.log_nonneg (by norm_num)) hL
++  have hmono : kBound C e n D ≤ kBound (29/10) e n D :=
++    Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le (le_trans (by norm_num) hx) hC) hL0)
++  apply le_trans (add_le_add le_rfl hmono)
++  by_cases h : e=1 ∧ n=1 ∧ D=1
++  · obtain ⟨rfl,rfl,rfl⟩ := h
++    calc
++      _ = 40*(Real.log 2)^2 + kBound (29/10) 1 1 1 := by norm_num; ring
++      _ ≤ _ := numFin_corner
++  have hbig : 9*Real.log 2 ≤ x^(29/10:ℝ)*L := by
++    by_cases hD2 : 2 ≤ D
++    · have hP : 5 ≤ x^(29/10:ℝ) :=
++        (show 5 ≤ (2:ℝ)^(29/10:ℝ) from (leRatPower (a:=29) (b:=10) (by norm_num) (by norm_num) (by decide)).2 (by norm_num)).trans
++          (Real.rpow_le_rpow (by norm_num) hx (by norm_num))
++      have hL2 : 2*Real.log 2 ≤ L := by
++        have hd : (2:ℝ) ≤ D := by exact_mod_cast hD2
++        have hl := Real.log_le_log (by norm_num : 0 < (2:ℝ)^2) (show (2:ℝ)^2 ≤ 2*(D:ℝ) by linarith)
++        simpa [Real.log_pow,L] using hl
++      nlinarith only [mul_le_mul hP hL2 (by positivity : 0 ≤ 2*Real.log 2) (by positivity), Real.log_nonneg (by norm_num : 1 ≤ (2:ℝ))]
++    · have hen : 2 ≤ e*n := by
++        have hne : 2 ≤ e ∨ 2 ≤ n := by omega
++        rcases hne with he2|hn2
++        · exact (show 2 ≤ 2*1 by decide).trans (Nat.mul_le_mul he2 hn)
++        · exact (show 2 ≤ 1*2 by decide).trans (Nat.mul_le_mul he hn2)
++      have h3 : 3 ≤ x := by
++        have : (2:ℝ) ≤ (e:ℝ)*n := by exact_mod_cast hen
++        dsimp [x]; linarith
++      have hP : 9 ≤ x^(29/10:ℝ) := by
++        have hsq : 9 ≤ x^2 := by nlinarith [sq_nonneg (x-3)]
++        exact hsq.trans (by simpa using Real.rpow_le_rpow_of_exponent_le (by linarith : 1 ≤ x) (by norm_num : (2:ℝ) ≤ 29/10))
++      exact mul_le_mul hP hL (Real.log_nonneg (by norm_num)) (by positivity)
++  have hlog : Real.log ((n:ℝ)+1) ≤ n := by
++    linarith [Real.log_le_sub_one_of_pos (show (0:ℝ)<n+1 by positivity)]
++  have h5 : 2*(e:ℝ)+3 ≤ 5*e := by linarith
++  have hcorr : 4*(n:ℝ)*L*((2*(e:ℝ))*(2*e+3))*Real.log ((n:ℝ)+1) ≤ 10*x^2*L := calc
++    _ ≤ 4*(n:ℝ)*L*((2*(e:ℝ))*(5*e))*n := by
++      gcongr
++      exact Real.log_nonneg (by linarith)
++    _ = _ := by dsimp [x]; ring
++  exact (add_le_add hcorr le_rfl).trans (numFin_exp hx hL0 hbig)
++
++/-- Increasing the baseline of the exponential can only increase its gain
++from a fixed multiplicative increase in the exponent. -/
++private theorem exp_increment {a b t A : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (ht : 1 ≤ t)
++    (h : A + Real.exp a ≤ Real.exp (a*t)) :
++    A + Real.exp b ≤ Real.exp (b*t) := by
++  rw [show a*t=a+a*(t-1) by ring, Real.exp_add] at h
++  rw [show b*t=b+b*(t-1) by ring, Real.exp_add]
++  have ht' : 0 ≤ t-1 := by linarith
++  have hgain := Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hab ht')
++  have hpos : 0 ≤ Real.exp (a*(t-1))-1 := sub_nonneg.mpr (Real.one_le_exp (mul_nonneg ha ht'))
++  have hmul := mul_le_mul (Real.exp_le_exp.mpr hab) (sub_le_sub_right hgain 1) hpos (Real.exp_nonneg b)
++  nlinarith only [hmul,h]
++
++/-- Explicit witness also for input exponents above 2.90. -/
++theorem numFin_explicit (C : ℝ) (e n D : ℕ) (he : 1 ≤ e) (hn : 1 ≤ n) (hD : 1 ≤ D) :
++    4*(n:ℝ)*Real.log (2*(D:ℝ))*((2*(e:ℝ))*(2*(e:ℝ)+3))*Real.log ((n:ℝ)+1)
++      + kBound C e n D ≤ kBound (max C (29/10)+3/100) e n D := by
++  let x := 2*(e:ℝ)*n
++  let L := Real.log (2*(D:ℝ))
++  have he' : (1:ℝ) ≤ e := by exact_mod_cast he
++  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
++  have hD' : (1:ℝ) ≤ D := by exact_mod_cast hD
++  have hx : 1 ≤ x := by dsimp [x]; nlinarith [mul_nonneg (sub_nonneg.mpr he') (sub_nonneg.mpr hn')]
++  have hL : 0 ≤ L := Real.log_nonneg (by linarith)
++  let c := max C (29/10)
++  have hmono (a b : ℝ) (hab : a ≤ b) : x^a*L ≤ x^b*L :=
++    mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hx hab) hL
++  let A := 4*(n:ℝ)*L*((2*(e:ℝ))*(2*e+3))*Real.log ((n:ℝ)+1)
++  have h₀ := numFin_subcubic (C:=29/10) le_rfl e n D he hn hD
++  change A + Real.exp (x^(29/10:ℝ)*L) ≤ Real.exp (x^(293/100:ℝ)*L) at h₀
++  change A + Real.exp (x^C*L) ≤ Real.exp (x^(c+3/100:ℝ)*L)
++  have hx0 : 0 < x := by linarith
++  have hsmall : x^(293/100:ℝ)*L = x^(29/10:ℝ)*L*x^(3/100:ℝ) := by
++    rw [show (293/100:ℝ)=29/10+3/100 by norm_num,Real.rpow_add hx0]; ring
++  rw [hsmall] at h₀
++  rw [Real.rpow_add hx0, mul_right_comm _ _ L]
++  refine le_trans (add_le_add le_rfl (Real.exp_le_exp.mpr (hmono C c (le_max_left ..)))) ?_
++  exact exp_increment (by positivity) (hmono _ _ (le_max_right ..))
++    (Real.one_le_rpow hx (by norm_num)) h₀
++
++end UpperTheory.V.K
++
+ theorem UpperTheory.V.K.numFin :
+     ∀ C : ℝ, ∃ CK : ℝ, 0 < CK ∧ ∀ e n D : ℕ, 1 ≤ e → 1 ≤ n → 1 ≤ D → 4 * (n : ℝ) * Real.log (2 * (D : ℝ)) * ((2 * (e : ℝ)) * (2 * (e : ℝ) + 3)) * Real.log ((n : ℝ) + 1) + kBound C e n D ≤ kBound CK e n D := by
+   intro C
+-  refine ⟨max C 0 + 9, by positivity, ?_⟩
+-  intro e n D he hn hD
+-  simp only [UpperTheory.V.kBound]
+-  have he' : (1:ℝ) ≤ e := by exact_mod_cast he
+-  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
+-  have hD' : (1:ℝ) ≤ D := by exact_mod_cast hD
+-  have hL : 0 ≤ Real.log (2 * (D:ℝ)) := Real.log_nonneg (by linarith)
+-  have hlog : Real.log ((n:ℝ) + 1) ≤ n := by
+-    have := Real.log_le_sub_one_of_pos (show (0:ℝ) < n + 1 by positivity)
+-    linarith
+-  have hx2 : (2:ℝ) ≤ 2 * e * n := by nlinarith
+-  have hx1 : (1:ℝ) ≤ 2 * e * n := by linarith
+-  have hC : (2 * (e:ℝ) * n) ^ C ≤ (2 * (e:ℝ) * n) ^ (max C 0) :=
+-    Real.rpow_le_rpow_of_exponent_le hx1 (le_max_left _ _)
+-  have hC1 : 1 ≤ (2 * (e:ℝ) * n) ^ (max C 0) := Real.one_le_rpow hx1 (le_max_right _ _)
+-  have h9 : (2 * (e:ℝ) * n) ^ (max C 0 + 9)
+-      = (2 * (e:ℝ) * n) ^ (max C 0) * (2 * (e:ℝ) * n) ^ (9:ℕ) := by
+-    rw [Real.rpow_add (by linarith), show (9:ℝ) = ((9:ℕ):ℝ) by norm_num, Real.rpow_natCast]
+-  rw [h9]
+-  have hQ1 : 4 * (n:ℝ) * ((2 * (e:ℝ)) * (2 * (e:ℝ) + 3)) * Real.log ((n:ℝ) + 1)
+-      ≤ 4 * (n:ℝ) * ((2 * (e:ℝ)) * (2 * (e:ℝ) + 3)) * n :=
+-    mul_le_mul_of_nonneg_left hlog (by positivity)
+-  have hQ2 : 4 * (n:ℝ) * ((2 * (e:ℝ)) * (2 * (e:ℝ) + 3)) * n
+-      ≤ 4 * (n:ℝ) * ((2 * (e:ℝ)) * (5 * (e:ℝ))) * n := by
+-    have h5 : 2 * (e:ℝ) + 3 ≤ 5 * e := by linarith
+-    have : (2 * (e:ℝ)) * (2 * (e:ℝ) + 3) ≤ (2 * (e:ℝ)) * (5 * (e:ℝ)) :=
+-      mul_le_mul_of_nonneg_left h5 (by positivity)
+-    have := mul_le_mul_of_nonneg_left this (show (0:ℝ) ≤ 4 * n by positivity)
+-    nlinarith
+-  set x := 2 * (e:ℝ) * n with hx
+-  set L := Real.log (2 * (D:ℝ)) with hLdef
+-  set p := x ^ (max C 0) with hp
+-  have hQ3 : 4 * (n:ℝ) * ((2 * (e:ℝ)) * (5 * (e:ℝ))) * n = 10 * x ^ 2 := by
+-    rw [hx]; ring
+-  have hx7 : (2:ℝ) ^ 7 ≤ x ^ 7 := by gcongr
+-  have hx9 : 10 * x ^ 2 ≤ x ^ 9 - 1 := by
+-    have e9 : x ^ 9 = x ^ 2 * x ^ 7 := by ring
+-    have hsq : 4 ≤ x ^ 2 := by nlinarith
+-    rw [e9]
+-    nlinarith
+-  have hA : 4 * (n:ℝ) * L * ((2 * (e:ℝ)) * (2 * (e:ℝ) + 3)) * Real.log ((n:ℝ) + 1)
+-      ≤ (x ^ 9 - 1) * (p * L) := by
+-    have e1 : 4 * (n:ℝ) * L * ((2 * (e:ℝ)) * (2 * (e:ℝ) + 3)) * Real.log ((n:ℝ) + 1)
+-        = (4 * (n:ℝ) * ((2 * (e:ℝ)) * (2 * (e:ℝ) + 3)) * Real.log ((n:ℝ) + 1)) * L := by ring
+-    rw [e1]
+-    have hQ : 4 * (n:ℝ) * ((2 * (e:ℝ)) * (2 * (e:ℝ) + 3)) * Real.log ((n:ℝ) + 1) ≤ x ^ 9 - 1 := by
+-      linarith
+-    have hpL : L ≤ p * L := by nlinarith
+-    have hx90 : 0 ≤ x ^ 9 - 1 := by nlinarith
+-    calc _ ≤ (x ^ 9 - 1) * L := mul_le_mul_of_nonneg_right hQ hL
+-      _ ≤ (x ^ 9 - 1) * (p * L) := mul_le_mul_of_nonneg_left hpL hx90
+-  have hexp1 : Real.exp (x ^ C * L) ≤ Real.exp (p * L) :=
+-    Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hC hL)
+-  have key : Real.exp (p * L) + (x ^ 9 - 1) * (p * L) ≤ Real.exp (p * x ^ 9 * L) := by
+-    have e2 : p * x ^ 9 * L = p * L + (x ^ 9 - 1) * (p * L) := by ring
+-    rw [e2, Real.exp_add]
+-    have hpL0 : 0 ≤ p * L := mul_nonneg (by linarith) hL
+-    have h1 : 1 ≤ Real.exp (p * L) := Real.one_le_exp hpL0
+-    have h2 := Real.add_one_le_exp ((x ^ 9 - 1) * (p * L))
+-    have h3 : 0 ≤ (x ^ 9 - 1) * (p * L) := mul_nonneg (by nlinarith) hpL0
+-    nlinarith
+-  linarith
++  exact ⟨max C (29/10) + 3/100, by linarith [le_max_right C (29/10)], numFin_explicit C⟩
+--- /dev/null
++++ b/src/Development/AutomorphicArithmetic/AutomorphicVarieties/ModularityArgument/ClassCounting/IntegralBounds.lean
+@@ -0,0 +1,223 @@
++module
++
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.SeparatedLayerEstimate
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.SFinal
++
++@[expose] public section
++
++open Formalism.GaloisCohomology
++
++namespace UpperTheory.V.ZK
++
++/-- The integral orbit product gives weight exponent eight plus any positive
++amount, with a linear allowance in the base-field degree. -/
++theorem lemmaK_weight_eight (δ : ℝ) (R : ℕ) (hδ : 0 < δ) (hR : 1 ≤ R)
++    (hRδ : 8000000 ≤ (R:ℝ)^8*δ) (hB : BOdd) (hP : GlobalTheory.Published.PoitouTateDuality)
++    (hF : LocalFinitenessK) (hT : LocalTateDualityK) :
++    ∀ (l : ℕ) [Fact l.Prime] (L Ω : Type) [Field L] [NumberField L] [Field Ω] [Algebra L Ω]
++      [IsAlgClosure L Ω] (D : LData L Ω l), NumberField.IsTotallyComplex L → HasMuQ l L → ∀ e : ℕ, 1 ≤ e →
++      Finite (ReciprocityTheory.Gal.H2 (zlTw D ((e : ℤ)+1))) ∧
++      Real.log (Nat.card (ReciprocityTheory.Gal.H2 (zlTw D ((e : ℤ)+1)))) ≤
++        kBound (8+δ) e (2*R*Module.finrank ℚ L) (NumberField.discr L).natAbs := by
++  apply sFinal_of_degree_estimate (8+δ) (8+δ) (fun n => R*n) (fun n => 2*R*n) _ hP hF hT
++  · exact sha_weight_eight δ R hδ hR hRδ (few_of_odd hB) sCount
++      PositivityTheory.QuaternionShaBounds.sSha LateralTheory.Q.SLayerCut.goal_linear
++  · intro e n D he hn hD
++    have hnr : n ≤ R*n := by nlinarith only [Nat.mul_le_mul_right n hR,hn]
++    simpa only [show 2*(R*n) = 2*R*n by ring] using
++      local_add_kBound_double (8+δ) (by linarith) e n (R*n) D he hn hnr hD
++
++/-- Weight-one Tate–Shafarevich length at every eligible prime. The logarithmic
++discriminant exponent is cubic up to one logarithm in the field degree. -/
++theorem sha_weight_one_cubic (hB : BOdd) :
++    ∀ (l : ℕ) [Fact l.Prime] (L : Type) [Field L] [NumberField L],
++      NumberField.IsTotallyComplex L → HasMuQ l L →
++      ∃ s : ℕ, LDataCardLeFinrank.shaInv L l (1:ℤ) = s ∧ (s:ℝ)*Real.log l ≤
++        Real.exp (32000000000*(Module.finrank ℚ L:ℝ)^3*Real.log (2*(Module.finrank ℚ L:ℝ))*
++          Real.log (2*((NumberField.discr L).natAbs:ℝ))) := by
++  intro l _ L _ _ hc hmu
++  have h := sha_field_cubic
++    (fun E n D => Real.exp (32000000000*(E:ℝ)^8*(n:ℝ)^3*Real.log (2*(E:ℝ)*n)*Real.log (2*(D:ℝ))))
++    (fun _ _ _ _ _ _ => le_rfl) (few_of_odd hB) sCount PositivityTheory.QuaternionShaBounds.sSha
++    LateralTheory.Q.SLayerCut.goal_linear l L hc hmu 1 le_rfl
++  simpa only [Nat.cast_one,one_pow,mul_one] using h
++
++private theorem cubic_error (e n D : ℕ) (he : 1 ≤ e) (hn : 1 ≤ n) (hD : 1 ≤ D) :
++    let z := (e:ℝ)^8*(n:ℝ)^3*Real.log (2*(e:ℝ)*n)*Real.log (2*(D:ℝ))
++    4*(n:ℝ)*Real.log (2*(D:ℝ))*((2*(e:ℝ))*(2*(e:ℝ)+3))*Real.log ((n:ℝ)+1) +
++      Real.exp (32000000000*z) ≤ Real.exp (32000000004*z) := by
++  dsimp only
++  let L := Real.log (2*(D:ℝ))
++  let Y := Real.log (2*(e:ℝ)*n)
++  let p := (e:ℝ)^8*(n:ℝ)^3
++  let z := p*Y*L
++  have heR : (1:ℝ) ≤ e := by exact_mod_cast he
++  have hnR : (1:ℝ) ≤ n := by exact_mod_cast hn
++  have hDR : (1:ℝ) ≤ D := by exact_mod_cast hD
++  have loghalf (x : ℝ) (hx : 2 ≤ x) : 1/2 ≤ Real.log x := by
++    linarith only [Real.log_two_gt_d9, Real.log_le_log (by norm_num : 0 < (2:ℝ)) hx]
++  have hL : 1/2 ≤ L := loghalf _ (by linarith)
++  have hY : 1/2 ≤ Y := loghalf _ (by nlinarith only [mul_le_mul heR hnR (by norm_num) (Nat.cast_nonneg e)])
++  have hp : 1 ≤ p := by
++    dsimp only [p]
++    exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ heR) (one_le_pow₀ hnR)
++  have hz : 1/4 ≤ z := by
++    dsimp only [z]
++    nlinarith only [mul_le_mul (mul_le_mul hp hY (by norm_num) (by linarith : 0≤p)) hL (by norm_num) (by positivity : 0≤p*Y)]
++  have hlocal : 4*(n:ℝ)*L*((2*(e:ℝ))*(2*(e:ℝ)+3))*Real.log ((n:ℝ)+1) ≤ 40*((e:ℝ)^2*(n:ℝ)^2)*L := by
++    have hlogn : Real.log ((n:ℝ)+1) ≤ n := by linarith [Real.log_le_sub_one_of_pos (by positivity : (0:ℝ)<n+1)]
++    have hlogn0 := Real.log_nonneg (show 1 ≤ (n:ℝ)+1 by linarith)
++    have hL0 : 0 ≤ L := by linarith
++    calc _ ≤ 4*(n:ℝ)*L*((2*(e:ℝ))*(5*e))*n := by gcongr; linarith
++      _ = _ := by ring
++  have hpow : (e:ℝ)^2*(n:ℝ)^2 ≤ p :=
++    mul_le_mul (pow_le_pow_right₀ heR (by decide : 2 ≤ 8))
++      (pow_le_pow_right₀ hnR (by decide : 2 ≤ 3)) (sq_nonneg _) (by positivity)
++  have hpL : (e:ℝ)^2*(n:ℝ)^2*L ≤ 2*z := by
++    have hhalf := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hY (by linarith : 0≤p)) (by linarith : 0≤L)
++    dsimp only [z]
++    nlinarith only [hhalf,mul_le_mul_of_nonneg_right hpow (by linarith : 0≤L)]
++  change _ + Real.exp (32000000000*z) ≤ Real.exp (32000000004*z)
++  have hsum := Real.add_one_le_exp (32000000000*z)
++  have hfactor := Real.add_one_le_exp (4*z)
++  calc _ ≤ 2*Real.exp (32000000000*z) := by
++           change 4*(n:ℝ)*L*((2*(e:ℝ))*(2*(e:ℝ)+3))*Real.log ((n:ℝ)+1) + _ ≤ _
++           linarith only [hlocal,hpL,hz,hsum]
++    _ ≤ Real.exp (4*z)*Real.exp (32000000000*z) :=
++      mul_le_mul_of_nonneg_right (by linarith only [hfactor,hz]) (Real.exp_nonneg _)
++    _ = _ := by rw [← Real.exp_add]; congr 1; ring
++
++/-- The integral chain estimate for arithmetic H², with the field degree and
++the weight retained separately. -/
++theorem lemmaK_field_cubic (hB : BOdd) (hP : GlobalTheory.Published.PoitouTateDuality)
++    (hF : LocalFinitenessK) (hT : LocalTateDualityK) :
++    ∀ (l : ℕ) [Fact l.Prime] (L Ω : Type) [Field L] [NumberField L] [Field Ω] [Algebra L Ω]
++      [IsAlgClosure L Ω] (D : LData L Ω l), NumberField.IsTotallyComplex L → HasMuQ l L → ∀ e : ℕ, 1 ≤ e →
++      Finite (ReciprocityTheory.Gal.H2 (zlTw D ((e:ℤ)+1))) ∧
++      Real.log (Nat.card (ReciprocityTheory.Gal.H2 (zlTw D ((e:ℤ)+1)))) ≤
++        Real.exp (32000000004*(e:ℝ)^8*(Module.finrank ℚ L:ℝ)^3*Real.log (2*(e:ℝ)*Module.finrank ℚ L)*
++          Real.log (2*((NumberField.discr L).natAbs:ℝ))) := by
++  let cap := fun (c : ℝ) (e n D : ℕ) =>
++    Real.exp (c*(e:ℝ)^8*(n:ℝ)^3*Real.log (2*(e:ℝ)*n)*Real.log (2*(D:ℝ)))
++  apply sFinal_of_size (cap 32000000000) (cap 32000000004) _ hP hF hT
++  · exact sha_field_cubic _ (fun _ _ _ _ _ _ => le_rfl) (few_of_odd hB) sCount
++      PositivityTheory.QuaternionShaBounds.sSha LateralTheory.Q.SLayerCut.goal_linear
++  · intro e n D he hn hD
++    simpa only [cap,mul_assoc] using cubic_error e n D he hn hD
++
++/-- The cubic dependence on the field degree absorbs the logarithm for every
++weight once the field is sufficiently large, at its original degree. -/
++theorem lemmaK_weight_at_original_degree (δ : ℝ)
++    (hB : BOdd) (hP : GlobalTheory.Published.PoitouTateDuality)
++    (hF : LocalFinitenessK) (hT : LocalTateDualityK)
++    (l : ℕ) [Fact l.Prime] (L Ω : Type) [Field L] [NumberField L]
++    [Field Ω] [Algebra L Ω] [IsAlgClosure L Ω] (D : LData L Ω l)
++    (hc : NumberField.IsTotallyComplex L) (hmu : HasMuQ l L) (e : ℕ) (he : 1 ≤ e)
++    (hbudget : 96000000012 ≤ 2048 * δ * (Module.finrank ℚ L : ℝ)^5) :
++    Finite (ReciprocityTheory.Gal.H2 (zlTw D ((e:ℤ)+1))) ∧
++      Real.log (Nat.card (ReciprocityTheory.Gal.H2 (zlTw D ((e:ℤ)+1)))) ≤
++        kBound (8+δ) e (Module.finrank ℚ L) (NumberField.discr L).natAbs := by
++  obtain ⟨hf, hb⟩ := lemmaK_field_cubic hB hP hF hT l L Ω D hc hmu e he
++  refine ⟨hf, hb.trans (Real.exp_le_exp.mpr ?_)⟩
++  let n : ℝ := Module.finrank ℚ L
++  let x := 2*(e:ℝ)*n
++  have hn : 1 ≤ n := by
++    dsimp [n]
++    exact_mod_cast (show 1 ≤ Module.finrank ℚ L from Module.finrank_pos)
++  have heR : 1 ≤ (e:ℝ) := by exact_mod_cast he
++  have hx : 1 ≤ x := by dsimp [x]; nlinarith only [mul_le_mul heR hn (by norm_num) (by linarith)]
++  have hxpos : 0 < x := lt_of_lt_of_le zero_lt_one hx
++  have hL : Real.log (8/3:ℝ) ≤ 1 := by
++    rw [show (8/3:ℝ)=2^3/3 by norm_num, Real.log_div (by norm_num) (by norm_num), Real.log_pow]
++    norm_num only [Nat.cast_ofNat]
++    linarith only [Real.log_two_lt_d9,Real.log_three_gt_d9]
++  have hlog : (8/3)*δ*Real.log x ≤ x^δ := by
++    have h := Real.log_le_sub_one_of_pos (div_pos (Real.rpow_pos_of_pos hxpos δ) (by norm_num : (0:ℝ)<8/3))
++    rw [Real.log_div (Real.rpow_pos_of_pos hxpos δ).ne' (by norm_num), Real.log_rpow hxpos] at h
++    linarith
++  have hscale : 32000000004 * Real.log x ≤ 256 * n^5 * x^δ := by
++    change 96000000012 ≤ 2048*δ*n^5 at hbudget
++    nlinarith only [mul_le_mul_of_nonneg_right hbudget (Real.log_nonneg hx),
++      mul_le_mul_of_nonneg_left hlog (show 0 ≤ 768*n^5 by positivity)]
++  have hD : 1 ≤ ((NumberField.discr L).natAbs:ℝ) := by
++    exact_mod_cast Int.natAbs_pos.mpr (NumberField.discr_ne_zero L)
++  change 32000000004*(e:ℝ)^8*n^3*Real.log x*Real.log _ ≤ x^(8+δ)*Real.log _
++  apply mul_le_mul_of_nonneg_right _ (Real.log_nonneg (by linarith))
++  rw [Real.rpow_add hxpos, show (8:ℝ)=(8:ℕ) by norm_num, Real.rpow_natCast]
++  dsimp only [x] at *
++  nlinarith only [mul_le_mul_of_nonneg_right hscale (show 0 ≤ (e:ℝ)^8*n^3 by positivity)]
++
++/-- All positive weights have exponent 8.01 at the actual field degree from
++degree 86 onward. -/
++theorem lemmaK_degree_ge_86 (hB : BOdd) (hP : GlobalTheory.Published.PoitouTateDuality)
++    (hF : LocalFinitenessK) (hT : LocalTateDualityK)
++    (l : ℕ) [Fact l.Prime] (L Ω : Type) [Field L] [NumberField L]
++    [Field Ω] [Algebra L Ω] [IsAlgClosure L Ω] (D : LData L Ω l)
++    (hc : NumberField.IsTotallyComplex L) (hmu : HasMuQ l L) (e : ℕ) (he : 1 ≤ e)
++    (hn : 86 ≤ Module.finrank ℚ L) :
++    Finite (ReciprocityTheory.Gal.H2 (zlTw D ((e:ℤ)+1))) ∧
++      Real.log (Nat.card (ReciprocityTheory.Gal.H2 (zlTw D ((e:ℤ)+1)))) ≤
++        kBound (801/100) e (Module.finrank ℚ L) (NumberField.discr L).natAbs := by
++  have hnR : (86:ℝ) ≤ Module.finrank ℚ L := by exact_mod_cast hn
++  have hnum := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 86) hnR 5
++  simpa only [show (8:ℝ)+1/100 = 801/100 by norm_num] using
++    lemmaK_weight_at_original_degree (1/100) hB hP hF hT l L Ω D hc hmu e he (by linarith)
++
++/-- Arithmetic cohomology at every weight rate above nine with a linear allowance
++in the field degree. The local contribution is included at the same weight rate. -/
++theorem lemmaK_weight_rate (δ : ℝ) (R : ℕ) (hδ : 0 < δ) (hR : 1 ≤ R) (hRδ : 200 ≤ (R:ℝ)^9*δ)
++    (hB : BOdd) (hP : GlobalTheory.Published.PoitouTateDuality) (hF : LocalFinitenessK) (hT : LocalTateDualityK) :
++    ∀ (l : ℕ) [Fact l.Prime] (L Ω : Type) [Field L] [NumberField L] [Field Ω] [Algebra L Ω]
++      [IsAlgClosure L Ω] (D : LData L Ω l), NumberField.IsTotallyComplex L → HasMuQ l L → ∀ e : ℕ, 1 ≤ e →
++      Finite (ReciprocityTheory.Gal.H2 (zlTw D ((e : ℤ)+1))) ∧
++      Real.log (Nat.card (ReciprocityTheory.Gal.H2 (zlTw D ((e : ℤ)+1)))) ≤
++        kBound (9+δ) e (12*R*Module.finrank ℚ L) (NumberField.discr L).natAbs := by
++  have budget : 8000000 ≤ ((6*R:ℕ):ℝ)^8*(δ+1) := by
++    by_cases h : R = 1
++    · subst R
++      norm_num at hRδ ⊢
++      linarith
++    · have hr2 : (2:ℝ) ≤ R := by exact_mod_cast (show 2 ≤ R by omega)
++      have hp := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 12) (show 12 ≤ 6*(R:ℝ) by linarith) 8
++      push_cast
++      nlinarith only [mul_le_mul hp (show (1:ℝ) ≤ δ+1 by linarith) (by norm_num) (by positivity)]
++  simpa only [show 8+(δ+1)=9+δ by ring, show 2*(6*R)=12*R by ring] using
++    lemmaK_weight_eight (δ+1) (6*R) (by linarith) (by omega) budget hB hP hF hT
++
++/-- In a quadratic base field and weight one the available cyclotomic layer
++has relative degree at most nine. -/
++private theorem layer_rank_sensitive : LayerWithDegree (fun E n => if E=1 ∧ n=2 then 9 else 6*(E+1)) := by
++  intro L _ _ l E hl hmu he
++  obtain ⟨F, iF, kF, c, d, hF, htop, hc, hv, hdeg, hd, hw, hdisc, hsha, iA, j, hj⟩ :=
++    LateralTheory.Q.SLayerCut.goal_linear_cyclotomic L l E hmu he
++  refine ⟨F,iF,kF,c,d,hF,htop,hc,hv,hdeg,?_,hw,hdisc,hsha⟩
++  change d ≤ if E=1 ∧ Module.finrank ℚ L=2 then 9 else 6*(E+1)
++  split
++  · rename_i h
++    obtain ⟨rfl,hn⟩ := h
++    have hp := hl.out
++    have hl3 := UpperTheory.V.K.primeLe l L hmu
++    rw [hn] at hdeg hl3
++    have ht := Module.finrank_mul_finrank ℚ L F
++    rw [hn,hj.2,hdeg] at ht
++    have hpow : l^j=d := by omega
++    have hd12 : l^j ≤ 12 := by rw [hpow]; omega
++    rw [← hpow]
++    have hp2 := hp.two_le
++    have hj4 : j < 4 := by
++      by_contra! h
++      have hlower := Nat.pow_le_pow_left hp2 4
++      have hstep := Nat.pow_le_pow_right hp.pos h
++      omega
++    interval_cases l <;> interval_cases j <;> norm_num at *
++  · exact hd
++
++/-- The uniform arithmetic bound at the original field degree, using the integral chain proof. -/
++theorem lemmaK_uniform_original_degree (hB : BOdd) (hP : GlobalTheory.Published.PoitouTateDuality)
++    (hF : LocalFinitenessK) (hT : LocalTateDualityK) : LemmaK (47/3+3/100) := by
++  have h := sha_uniform_forty_seven_thirds (few_of_odd hB) sCount PositivityTheory.QuaternionShaBounds.sSha
++    layer_rank_sensitive
++  simpa only [max_eq_left (by norm_num : (29:ℝ)/10 ≤ 47/3)] using sFinal_at (47/3) hP hF hT h
++
++
++end UpperTheory.V.ZK
+--- /dev/null
++++ b/src/Development/AutomorphicArithmetic/AutomorphicVarieties/ModularityArgument/ClassCounting/IntegralConductor.lean
+@@ -0,0 +1,211 @@
++module
++
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.SChain
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.SPrism
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.SPrismMul
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.FirstFace
++public import Development.EtaleCohomology.CyclotomicDiscriminants.SRelTPf
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.STrans
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.FProd
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.SThetaOf
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.PiRepApply
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.ExpStep
++public import Development.EtaleCohomology.CyclotomicDiscriminants.SSteinTPf
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.SClassOf
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.SUpperOf
++public import Development.EtaleCohomology.CyclotomicDiscriminants.SDetectCut
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.SelmerOrderCounts
++public import Development.EtaleCohomology.CyclotomicDiscriminants.SFewOfCut
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.RingEquivalences.OrderOfOneAddPrimePowZmodPrimePow
++public import Development.EtaleCohomology.CyclotomicDiscriminants.SLayerCut
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.NumThree
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.HermiteNormalForms.Assembly
++
++@[expose] public section
++
++open NumberField Formalism.GaloisCohomology UpperTheory.V.KL
++namespace UpperTheory.V.ZK
++
++/-- Evaluate the finite orbit bound in powers of a single base, before replacing
++the field discriminant and the three ranks by a common parameter. -/
++def finiteRankExponent (a b c t N m : ℕ) : ℕ :=
++  let I := a*N+b*t
++  let R := c*N+2*I
++  I*(1+t*N)+((R+1)*t+1)*(t*N*(m+1))+(m+1)*(t*N)+2*m
++
++theorem finite_rank_torsion (F : Type) [Field F] [NumberField F] (hF : IsTotallyComplex F)
++    (N m B a b c t N' m' : ℕ) (hB : 6 ≤ B)
++    (hD : (discr F).natAbs ≤ B^a) (hd : KT.dd F N ≤ B^b) (hN : N ≤ B^c)
++    (ht : KT.dd F N ≤ t) (hN' : N ≤ N') (hm : m ≤ m') :
++    Real.log (tc F N m) ≤ Real.exp ((finiteRankExponent a b c t N' m':ℕ)*Real.log B) := by
++  let _ := hF
++  let u := KT.dd F N
++  let i := a*N'+b*t
++  let j := c*N'+2*i
++  let k := i*(1+t*N')+((j+1)*t+1)*(t*N'*(m'+1))
++  have hp : 0 < B := by omega
++  have powBound (z e g f f' : ℕ) (hz : z ≤ B^e) (hf : f ≤ f') (hg : e*f' ≤ g) :
++      z^f ≤ B^g := by
++    calc _ ≤ (B^e)^f := Nat.pow_le_pow_left hz f
++      _ = B^(e*f) := (pow_mul B e f).symm
++      _ ≤ _ := Nat.pow_le_pow_right hp (le_trans (Nat.mul_le_mul_left _ hf) hg)
++  have hI : KT.I0 F N ≤ B^i := by
++    unfold KT.I0 i
++    rw [pow_add]
++    exact Nat.mul_le_mul (powBound _ _ _ _ _ hD hN' le_rfl) (powBound _ _ _ _ _ hd ht le_rfl)
++  have hR : KT.RR F N ≤ B^j := by
++    unfold KT.RR j
++    rw [pow_add]
++    exact Nat.mul_le_mul (powBound _ _ _ _ _ hN hN' le_rfl) (by simpa [mul_comm] using powBound _ _ (i*2) 2 2 hI le_rfl le_rfl)
++  have hplus (z e : ℕ) (hz : z ≤ B^e) : 2*z+1 ≤ B^(e+1) := by
++    have h1 : 1 ≤ B^e := Nat.one_le_pow _ _ hp
++    rw [pow_succ]
++    have h3 := Nat.mul_le_mul_left (B^e) (show 3 ≤ B by omega)
++    omega
++  have hinner : (2*KT.RR F N+1)^u+1 ≤ B^((j+1)*t+1) := by
++    have h := powBound _ _ _ _ _ (hplus _ _ hR) ht (by rfl)
++    have h' := hplus _ _ h
++    change 2*((2*KT.RR F N+1)^u)+1 ≤ B^((j+1)*t+1) at h'
++    omega
++  have hprod := Nat.mul_le_mul ht hN'
++  have hA : KT.orbBound F N m ≤ B^k := by
++    unfold KT.orbBound k
++    rw [pow_add B]
++    exact Nat.mul_le_mul (powBound _ _ _ _ _ hI (Nat.add_le_add_left hprod 1) le_rfl)
++      (powBound _ _ _ _ _ hinner (Nat.mul_le_mul hprod (by omega : m+1 ≤ m'+1)) le_rfl)
++  have hSt := powBound 3 1 (t*N') (u*N) (t*N') (by simpa using (show 3 ≤ B by omega)) hprod (by simp)
++  have hBR : (6:ℝ) ≤ B := by exact_mod_cast hB
++  have expBound (z e : ℕ) (hz : z ≤ B^e) : (z:ℝ) ≤ Real.exp ((e:ℝ)*Real.log B) := by
++    rw [Real.exp_nat_mul,Real.exp_log (by linarith : 0 < (B:ℝ))]
++    exact_mod_cast hz
++  have h := (KT.tors_le F N m).log_le_exp (Nat.one_le_pow _ _ (by norm_num)) (expBound _ _ hA) (expBound _ _ hSt)
++  apply h.trans (Real.exp_le_exp.mpr ?_)
++  have hL : 1 ≤ Real.log (B:ℝ) := by
++    have hlog := Real.log_le_log (by norm_num : (0:ℝ)<2^2) (by linarith : (2:ℝ)^2 ≤ B)
++    rw [Real.log_pow] at hlog; norm_num at hlog; linarith [Real.log_two_gt_d9]
++  have hmR : (m:ℝ) ≤ m' := by exact_mod_cast hm
++  change _ ≤ ((k+(m'+1)*(t*N')+2*m':ℕ):ℝ)*Real.log B
++  push_cast
++  nlinarith only [mul_le_mul_of_nonneg_right hmR (show 0 ≤ (t:ℝ)*N'*Real.log B by positivity),
++    mul_le_mul_of_nonneg_right hL (Nat.cast_nonneg (α:=ℝ) m'),hmR]
++
++theorem few_of_odd (hB : BOdd) : SFew := by
++  have hTheta := sThetaOf sChain sPrism sPrismMul sZc sTrans sCoc
++  have hClass := sClassOf sChain sPrism sPrismMul sZc LateralTheory.Q.SRelT.SRel_of sEta
++    LateralTheory.Q.SSteinT.SStein_of
++  exact LateralTheory.Q.SFewOfCut.sFewOf hTheta sPhi hClass (sUpperOf sChain hB)
++    LateralTheory.Q.SDetectCut.goal
++
++private theorem conductor_rank_exponent (n : ℕ) (hn : 1 ≤ n) :
++    3*finiteRankExponent (48*n) 4 2 (120*n) 10 3 ≤ 3500000000*n^3 := by
++  obtain ⟨z,rfl⟩ := Nat.exists_eq_add_of_le hn
++  simp only [finiteRankExponent]
++  ring_nf
++  omega
++
++/-- A common conductor base absorbs both the degree and the discriminant
++in the finite orbit records of the weight-one layer. -/
++theorem sha_conductor_cubic (M : ℕ) (hM : 2 ≤ M) (hFew : SFew) (hCount : SCount) (hSha : SSha)
++    (hLayer : LayerWithDegree (fun E _ => 6*(E+1))) :
++    ∀ (l : ℕ) [Fact l.Prime] (L : Type) [Field L] [NumberField L],
++      IsTotallyComplex L → HasMuQ l L → Module.finrank ℚ L ≤ M → (discr L).natAbs ≤ M^(Module.finrank ℚ L) →
++      ∃ s : ℕ, LDataCardLeFinrank.shaInv L l (1:ℤ) = s ∧ (s:ℝ)*Real.log l ≤
++        Real.exp (4000000000*(Module.finrank ℚ L:ℝ)^3*Real.log M) := by
++  intro l _ L _ _ htc hmu hdegM hDM
++  apply sha_from_layer_on (fun E n D => E=1 ∧ n≤M ∧ D≤M^n) _
++    (fun _ n _ => Real.exp (4000000000*(n:ℝ)^3*Real.log M)) hFew hCount hSha hLayer
++    (estimate := ?_) l L htc hmu 1 le_rfl ⟨rfl,hdegM,hDM⟩
++  intro E n D d w F _ _ dom hF hE hn hD _ hdeg hd hw hdisc
++  obtain ⟨rfl,hnM,hDM⟩ := dom
++  let r := Module.finrank ℚ F
++  let B := M^3
++  let L := Real.log M
++  let A := 3500000000*(n:ℝ)^3*L
++  have hML : (2:ℝ) ≤ M := by exact_mod_cast hM
++  have hL : 1/2 ≤ L := by
++    have h := Real.log_le_log (by norm_num : (0:ℝ)<2) hML
++    dsimp [L]; linarith [Real.log_two_gt_d9]
++  have hB : 6 ≤ B := (by decide : 6 ≤ 2^3).trans (Nat.pow_le_pow_left hM _)
++  have hMB : M ≤ B := by
++    simpa only [pow_one] using Nat.pow_le_pow_right (by omega : 0<M) (by decide : 1 ≤ 3)
++  have h6 (j : ℕ) : 6^j ≤ B^j := Nat.pow_le_pow_left hB _
++  have hnB := hnM.trans hMB
++  have hd12 : d ≤ 12 := by simpa using hd
++  have hr : r ≤ 12*n := by dsimp only [r]; rw [hdeg]; exact Nat.mul_le_mul_right n hd12
++  have hwB : w ≤ B^3 := by
++    rw [show 3=2+1 by decide,pow_succ]
++    change w ≤ 2*r at hw
++    have h24 : 24 ≤ B^2 := (by decide : 24 ≤ 6^2).trans (h6 2)
++    nlinarith only [Nat.mul_le_mul h24 hnB,hr,hw]
++  have hBB : (discr F).natAbs ≤ B^(48*n) := by
++    have hDpow : D^d ≤ B^(12*n) := calc
++      _ ≤ (B^n)^d := Nat.pow_le_pow_left (hDM.trans (Nat.pow_le_pow_left hMB n)) d
++      _ = B^(n*d) := (pow_mul B n d).symm
++      _ ≤ _ := Nat.pow_le_pow_right (by omega) (by nlinarith only [Nat.mul_le_mul_right n hd12])
++    have hwPow : w^r ≤ B^(36*n) := calc
++      _ ≤ (B^3)^r := Nat.pow_le_pow_left hwB r
++      _ = B^(3*r) := (pow_mul B 3 r).symm
++      _ ≤ _ := Nat.pow_le_pow_right (by omega) (by omega)
++    have hpair := Nat.mul_le_mul hDpow hwPow
++    rw [← pow_add] at hpair
++    exact hdisc.trans (by simpa only [← Nat.add_mul] using hpair)
++  have ht : KT.dd F 10 ≤ 120*n := by change r*10 ≤ 120*n; omega
++  have hu : KT.dd F 10 ≤ B^4 := by
++    rw [show 4=3+1 by decide,pow_succ]
++    exact ht.trans (Nat.mul_le_mul ((by decide : 120 ≤ 6^3).trans (h6 3)) hnB)
++  have H (m : ℕ) (hm : m ≤ 3) : Real.log (tc F 10 m) ≤ Real.exp A := by
++    have h := finite_rank_torsion F hF 10 m B (48*n) 4 2 (120*n) 10 3 hB hBB hu
++      ((by decide : 10≤6^2).trans (h6 2)) ht le_rfl hm
++    apply h.trans (Real.exp_le_exp.mpr ?_)
++    have hcast := (Nat.cast_le (α:=ℝ)).mpr (conductor_rank_exponent n (by omega))
++    push_cast at hcast
++    dsimp only [A,B,L] at *
++    push_cast; rw [Real.log_pow]; norm_num only [Nat.cast_ofNat]
++    nlinarith only [mul_le_mul_of_nonneg_right hcast (show 0 ≤ Real.log M by linarith)]
++  let Z := Real.log (2*((discr F).natAbs:ℝ))
++  have hDF : (1:ℝ) ≤ (discr F).natAbs := by exact_mod_cast (Int.natAbs_pos.mpr (discr_ne_zero F))
++  have hZ0 : 0 ≤ Z := Real.log_nonneg (by linarith)
++  have hZ : Z ≤ (144*(n:ℝ)+3)*L := by
++    have hnat : 2*(discr F).natAbs ≤ B^(48*n+1) := by
++      rw [pow_succ]; exact (Nat.mul_le_mul (show 2≤B by omega) hBB).trans_eq (Nat.mul_comm _ _)
++    have hreal : 2*((discr F).natAbs:ℝ) ≤ ((M:ℝ)^3)^(48*n+1) := by exact_mod_cast hnat
++    have hl := Real.log_le_log (by positivity) hreal
++    rw [Real.log_pow,Real.log_pow] at hl
++    push_cast at hl; dsimp only [Z,L]; linarith only [hl]
++  have hrR : 2*(r:ℝ) ≤ 24*n := by exact_mod_cast (show 2*r ≤ 24*n by omega)
++  have hnR : (2:ℝ) ≤ n := by exact_mod_cast hn
++  have hn3 := pow_le_pow_right₀ (by linarith : 1 ≤ (n:ℝ)) (by decide : 1≤3)
++  simp only [pow_one] at hn3
++  have hpoly : (2*(r:ℝ))^9*Z ≤ Real.exp A := by
++    have hl : 9*Real.log (24*(n:ℝ))+Z ≤ A := by
++      have h := Real.log_le_sub_one_of_pos (show 0 < 24*(n:ℝ) by positivity)
++      dsimp only [A]
++      nlinarith only [h,hZ,hn3,mul_le_mul_of_nonneg_right hn3 (show 0≤L by linarith),
++        mul_le_mul_of_nonneg_right hL (show 0≤(n:ℝ)^3 by positivity),
++        mul_le_mul_of_nonneg_right (show (1:ℝ) ≤ n^3 by linarith) (show 0≤L by linarith)]
++    calc _ ≤ (24*(n:ℝ))^9*Real.exp Z := mul_le_mul (pow_le_pow_left₀ (by positivity) hrR 9)
++              (by linarith [Real.add_one_le_exp Z]) hZ0 (by positivity)
++      _ = Real.exp (9*Real.log (24*(n:ℝ))+Z) := by
++            rw [Real.exp_add,show (9:ℝ)=(9:ℕ) by norm_num,Real.exp_nat_mul,Real.exp_log (show 0 < 24*(n:ℝ) by positivity)]
++      _ ≤ _ := Real.exp_le_exp.mpr hl
++  have hfinal : A+2 ≤ 4000000000*(n:ℝ)^3*L := by
++    dsimp only [A]; nlinarith only [mul_le_mul_of_nonneg_right hL (show 0 ≤ (n:ℝ)^3 by positivity),hn3,hnR]
++  norm_num only [Nat.cast_one,mul_one,Nat.reduceMul,Nat.reduceAdd]
++  calc _ ≤ 3*Real.exp A := by linarith only [H 3 le_rfl,H 2 (by decide),hpoly]
++    _ ≤ Real.exp 2*Real.exp A := mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp (2:ℝ)]) (Real.exp_nonneg A)
++    _ ≤ _ := by rw [← Real.exp_add]; apply Real.exp_le_exp.mpr; linarith only [hfinal]
++
++
++/-- Weight-one Sha lengths in a common conductor base, under the arithmetic
++input used by the original integral-chain bound. -/
++theorem sha_weight_one_conductor (hB : BOdd) (M : ℕ) (hM : 2 ≤ M) :
++    ∀ (l : ℕ) [Fact l.Prime] (L : Type) [Field L] [NumberField L],
++      NumberField.IsTotallyComplex L → HasMuQ l L →
++      Module.finrank ℚ L ≤ M → (NumberField.discr L).natAbs ≤ M^Module.finrank ℚ L →
++      ∃ s : ℕ, LDataCardLeFinrank.shaInv L l (1:ℤ) = s ∧ (s:ℝ)*Real.log l ≤
++        Real.exp (4000000000*(Module.finrank ℚ L:ℝ)^3*Real.log M) :=
++  sha_conductor_cubic M hM (few_of_odd hB) sCount PositivityTheory.QuaternionShaBounds.sSha
++    LateralTheory.Q.SLayerCut.goal_linear
++
++
++end UpperTheory.V.ZK
+--- a/src/Development/AutomorphicArithmetic/AutomorphicVarieties/ModularityArgument/ClassCounting/LemmaKOfLitN.lean
++++ b/src/Development/AutomorphicArithmetic/AutomorphicVarieties/ModularityArgument/ClassCounting/LemmaKOfLitN.lean
+@@ -1,5 +1,6 @@
+ module
+ 
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.IntegralBounds
+ public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.SChain
+ public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.SPrism
+ public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.SPrismMul
+@@ -122,7 +123,6 @@
+ 
+ theorem lemmaK (hB : BOdd) (hP : GlobalTheory.Published.PoitouTateDuality) (hF : LocalFinitenessK) (hT : LocalTateDualityK) :
+     ∃ CK, LemmaK CK :=
+-  lemmaK_of_steps hB hP hF hT
+-    sChain sPrism sPrismMul sZc LateralTheory.Fin.SRel.intersectionNumber_baseChange sTrans sCoc sThetaOf sPhi sEta LateralTheory.Fin.SStein.intersectionNumber_baseChange sClassOf sUpperOf LateralTheory.Fin.SDetect.intersectionNumber_baseChange sCount LateralTheory.Fin.SFewOf.intersectionNumber_baseChange PositivityTheory.QuaternionShaBounds.sSha LateralTheory.Fin.SLayer.intersectionNumber_baseChange sTors sNum sFinal
++  ⟨_, lemmaK_uniform_original_degree hB hP hF hT⟩
+ 
+ end UpperTheory.V.ZK
+--- a/src/Development/AutomorphicArithmetic/AutomorphicVarieties/ModularityArgument/ClassCounting/NumThree.lean
++++ b/src/Development/AutomorphicArithmetic/AutomorphicVarieties/ModularityArgument/ClassCounting/NumThree.lean
+@@ -8,184 +8,107 @@
+ open NumberField IsDedekindDomain UpperTheory.V UpperTheory.V.KL UpperTheory.V.ZK
+ 
+ private theorem num_three (C u Y t : ℝ) (hu : 2 ≤ u) (hY : 1 / 2 ≤ Y) (P : ℝ) (hP : P ≤ u ^ 9 * Y)
+-    (ht : t ≤ 2 * Real.exp (u ^ C * Y) + P) : t ≤ Real.exp (u ^ (max C 9 + 2) * Y) := by
+-  have hu1 : (1:ℝ) ≤ u := by linarith
+-  have hu0 : (0:ℝ) < u := by linarith
+-  have hY0 : (0:ℝ) < Y := by linarith
+-  have hA1 : u ^ C ≤ u ^ (max C 9) := Real.rpow_le_rpow_of_exponent_le hu1 (le_max_left _ _)
+-  have hA2 : u ^ (9:ℕ) ≤ u ^ (max C 9) := by
+-    rw [← Real.rpow_natCast]
+-    exact Real.rpow_le_rpow_of_exponent_le hu1 (by push_cast; exact le_max_right _ _)
+-  have h2 : u ^ (max C 9 + 2) = u ^ (max C 9) * u ^ (2:ℕ) := by
+-    rw [Real.rpow_add hu0, Real.rpow_two]
+-  have hu9 : (256:ℝ) ≤ u ^ (9:ℕ) := by
+-    calc (256:ℝ) ≤ 2 ^ 9 := by norm_num
+-      _ ≤ u ^ 9 := pow_le_pow_left₀ (by norm_num) hu 9
+-  have hAC : u ^ C * Y ≤ u ^ (max C 9) * Y := mul_le_mul_of_nonneg_right hA1 hY0.le
+-  have hPA : P ≤ u ^ (max C 9) * Y := le_trans hP (mul_le_mul_of_nonneg_right hA2 hY0.le)
+-  have hA9 : u ^ (9:ℕ) * Y ≤ u ^ (max C 9) * Y := mul_le_mul_of_nonneg_right hA2 hY0.le
+-  have hApos : 1 ≤ u ^ (max C 9) * Y := by nlinarith
+-  have hu2 : (4:ℝ) ≤ u ^ (2:ℕ) := by nlinarith
+-  have h4A : 4 * (u ^ (max C 9) * Y) ≤ u ^ (max C 9 + 2) * Y := by
+-    rw [h2]
+-    have : u ^ (max C 9) * u ^ (2:ℕ) * Y = u ^ (2:ℕ) * (u ^ (max C 9) * Y) := by ring
+-    rw [this]
+-    exact mul_le_mul_of_nonneg_right hu2 (by linarith)
+-  have e1 : Real.exp (u ^ C * Y) ≤ Real.exp (u ^ (max C 9) * Y) := Real.exp_le_exp.mpr hAC
+-  have e3 : 3 * (u ^ (max C 9) * Y) + 1 ≤ Real.exp (3 * (u ^ (max C 9) * Y)) := by
+-    have := Real.add_one_le_exp (3 * (u ^ (max C 9) * Y))
+-    linarith
+-  have e4 : Real.exp (4 * (u ^ (max C 9) * Y)) =
+-      Real.exp (u ^ (max C 9) * Y) * Real.exp (3 * (u ^ (max C 9) * Y)) := by
+-    rw [← Real.exp_add]
+-    ring_nf
+-  have eA := Real.add_one_le_exp (u ^ (max C 9) * Y)
+-  have ep := Real.exp_pos (u ^ (max C 9) * Y)
+-  have e5 : Real.exp (u ^ (max C 9) * Y) * (3 * (u ^ (max C 9) * Y) + 1) ≤
+-      Real.exp (u ^ (max C 9) * Y) * Real.exp (3 * (u ^ (max C 9) * Y)) :=
+-    mul_le_mul_of_nonneg_left e3 ep.le
+-  calc t ≤ 2 * Real.exp (u ^ (max C 9) * Y) + u ^ (max C 9) * Y := by linarith
+-    _ ≤ Real.exp (4 * (u ^ (max C 9) * Y)) := by rw [e4]; nlinarith
+-    _ ≤ Real.exp (u ^ (max C 9 + 2) * Y) := Real.exp_le_exp.mpr h4A
++    (ht : t ≤ 2 * Real.exp (u ^ C * Y) + P) : t ≤ Real.exp (u ^ (max C 9 + 1) * Y) := by
++  set A := u ^ (max C 9) * Y
++  have hY0 : 0 ≤ Y := by linarith
++  have hu1 : 1 ≤ u := by linarith
++  have hC : u ^ C * Y ≤ A := by
++    apply mul_le_mul_of_nonneg_right _ hY0
++    exact Real.rpow_le_rpow_of_exponent_le hu1 (le_max_left _ _)
++  have h9 : u ^ (9 : ℕ) * Y ≤ A := by
++    apply mul_le_mul_of_nonneg_right _ hY0
++    rw [← Real.rpow_natCast]; exact Real.rpow_le_rpow_of_exponent_le hu1 (le_max_right _ _)
++  have hA : 2 ≤ A := by nlinarith [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) hu 9]
++  have h3 : 3 ≤ Real.exp A := by linarith [Real.add_one_le_exp A]
++  calc t ≤ 3 * Real.exp A := by linarith [Real.exp_le_exp.mpr hC, Real.add_one_le_exp A]
++    _ ≤ Real.exp A * Real.exp A := by rw [mul_comm (3 : ℝ)]; gcongr
++    _ ≤ Real.exp (u ^ (max C 9 + 1) * Y) := by
++      rw [← Real.exp_add, Real.rpow_add (by linarith : 0 < u), Real.rpow_one]
++      apply Real.exp_le_exp.mpr
++      calc A + A = 2 * A := by ring
++        _ ≤ u * A := mul_le_mul_of_nonneg_right hu (by linarith)
++        _ = _ := by dsimp [A]; ring
+ 
+ private theorem num_poly (u Y t b g c v : ℝ) (hu : 2 ≤ u) (hY : 1 / 2 ≤ Y) (ht : t ≤ u)
+     (hb0 : 0 ≤ b) (hb : b ≤ u + 2 * u ^ 2) (hg0 : 0 ≤ g) (hg : g ≤ u + 2 * u * Y + 2) (hc0 : 0 ≤ c) (hc : c ≤ u)
+     (hv0 : 0 ≤ v) (hv : v ≤ u) : ((b + v) * g + c + v) * t ≤ u ^ 9 * Y := by
+-  have hu0 : (0:ℝ) ≤ u := by linarith
+-  have hY0 : (0:ℝ) < Y := by linarith
+-  have huY : 1 ≤ u * Y := by nlinarith
+-  have hu2 : 2 * u ≤ u ^ 2 := by nlinarith
+-  have hbv : b + v ≤ 3 * u ^ 2 := by nlinarith
++  have hY0 : 0 ≤ Y := by linarith
++  have hu0 : 0 ≤ u := by linarith
++  have hb' : b + v ≤ 3 * u ^ 2 := by nlinarith
+   have hg' : g ≤ 6 * (u * Y) := by nlinarith
+-  have h1 : (b + v) * g ≤ 3 * u ^ 2 * (6 * (u * Y)) :=
+-    mul_le_mul hbv hg' hg0 (by positivity)
+-  have h4 : (4:ℝ) ≤ u ^ 2 := by nlinarith
+-  have h4' : 4 * (u * Y) ≤ u ^ 2 * (u * Y) := mul_le_mul_of_nonneg_right h4 (by positivity)
+-  have hcv : c + v ≤ 4 * (u * Y) := by nlinarith
+-  have hS0 : 0 ≤ (b + v) * g + c + v := by positivity
+-  have hsum : (b + v) * g + c + v ≤ 19 * (u ^ 3 * Y) := by nlinarith
+-  have hst : ((b + v) * g + c + v) * t ≤ ((b + v) * g + c + v) * u :=
+-    mul_le_mul_of_nonneg_left ht hS0
+-  have hsu : ((b + v) * g + c + v) * u ≤ 19 * (u ^ 3 * Y) * u :=
+-    mul_le_mul_of_nonneg_right hsum hu0
+-  have h5 : (32:ℝ) ≤ u ^ 5 := by
+-    calc (32:ℝ) = 2 ^ 5 := by norm_num
+-      _ ≤ u ^ 5 := pow_le_pow_left₀ (by norm_num) hu 5
+-  have h4Y : 0 ≤ u ^ 4 * Y := by positivity
+-  have hfin : 19 * (u ^ 3 * Y) * u ≤ u ^ 9 * Y := by
+-    have e : 19 * (u ^ 3 * Y) * u = 19 * (u ^ 4 * Y) := by ring
+-    have e' : u ^ 9 * Y = u ^ 5 * (u ^ 4 * Y) := by ring
+-    rw [e, e']
+-    exact mul_le_mul_of_nonneg_right (by linarith) h4Y
+-  linarith
++  have hcv : c + v ≤ u ^ 3 * Y := by
++    nlinarith [mul_le_mul_of_nonneg_right (show 4 ≤ u ^ 2 by nlinarith) (show 0 ≤ u * Y by positivity)]
++  have hsum : (b + v) * g + c + v ≤ 19 * u ^ 3 * Y := by
++    nlinarith [mul_le_mul hb' hg' hg0 (show 0 ≤ 3 * u ^ 2 by positivity)]
++  have h5 : 19 ≤ u ^ 5 := by linarith [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) hu 5]
++  calc ((b + v) * g + c + v) * t ≤ ((b + v) * g + c + v) * u := mul_le_mul_of_nonneg_left ht (by positivity)
++    _ ≤ (19 * u ^ 3 * Y) * u := mul_le_mul_of_nonneg_right hsum hu0
++    _ ≤ u ^ 9 * Y := by nlinarith only [mul_le_mul_of_nonneg_right h5 (show 0 ≤ u ^ 4 * Y by positivity)]
+ 
+ set_option maxHeartbeats 800000 in
+-private theorem num_down (C : ℝ) (hC : 0 ≤ C) (E n D n' D' d w : ℕ) (hE : 1 ≤ E) (hn : 1 ≤ n) (hD : 1 ≤ D)
++private theorem num_down (C : ℝ) (hC : 0 ≤ C) (E n D n' D' d w : ℕ) (hE : 1 ≤ E) (hn : 2 ≤ n) (hD : 1 ≤ D)
+     (hD' : 1 ≤ D') (h1 : n' = d * n) (hn' : 1 ≤ n') (h2 : d ≤ (n + 1) * (4 * E + 4)) (hw : w ≤ 2 * n')
+-    (h3 : D' ≤ D ^ d * w ^ n') : kBound C E n' D' ≤ kBound (5 * C + 11) E n D := by
++    (h3 : D' ≤ D ^ d * w ^ n') : kBound C E n' D' ≤ kBound (4 * C + 5) E n D := by
+   have hw1 : 1 ≤ w := by
+-    rcases Nat.eq_zero_or_pos w with h | h
+-    · subst h
+-      rw [zero_pow (by omega), mul_zero] at h3
+-      omega
+-    · exact h
++    by_contra! h
++    obtain rfl : w = 0 := by omega
++    rw [zero_pow (by omega), mul_zero] at h3
++    omega
++  have hnR : 2 ≤ (n : ℝ) := by exact_mod_cast hn
++  have hER : 1 ≤ (E : ℝ) := by exact_mod_cast hE
++  have hDR : 1 ≤ (D : ℝ) := by exact_mod_cast hD
++  have hD'R : 1 ≤ (D' : ℝ) := by exact_mod_cast hD'
++  have hwR : 1 ≤ (w : ℝ) := by exact_mod_cast hw1
++  set x : ℝ := 2 * E * n
++  have hx : 4 ≤ x := by dsimp [x]; nlinarith
++  have hx0 : 0 < x := by linarith
++  have hx2 : 16 ≤ x ^ 2 := by nlinarith
++  have hd : (d : ℝ) ≤ 6 * x := by
++    have : (d : ℝ) ≤ (n + 1) * (4 * E + 4) := by exact_mod_cast h2
++    dsimp [x]; nlinarith [mul_nonneg (sub_nonneg.mpr hnR) (sub_nonneg.mpr hER)]
++  have hd3 : (d : ℝ) ≤ x ^ 3 := by nlinarith [mul_le_mul_of_nonneg_right hx2 hx0.le]
++  have hbase : 2 * (E : ℝ) * n' ≤ x ^ 4 := by
++    rw [h1, Nat.cast_mul]
++    have := mul_le_mul_of_nonneg_right hd3 hx0.le
++    dsimp [x] at *; nlinarith only [this]
++  have hn'3 : (n' : ℝ) ≤ 3 * x ^ 2 := by
++    rw [h1, Nat.cast_mul]
++    have hn2 : 2 * (n : ℝ) ≤ x := by dsimp [x]; nlinarith
++    nlinarith only [mul_le_mul_of_nonneg_right hd (Nat.cast_nonneg n), mul_le_mul_of_nonneg_left hn2 hx0.le]
++  set L := Real.log (2 * (D : ℝ))
++  have h2L : Real.log 2 ≤ L := Real.log_le_log (by norm_num) (by linarith)
++  have hL : 1 / 2 ≤ L := by linarith [Real.log_two_gt_d9]
++  have hlogD : Real.log (D : ℝ) ≤ L := Real.log_le_log (by linarith) (by linarith)
++  have hlogw : Real.log (w : ℝ) ≤ 4 * x * L := by
++    have hw' : (w : ℝ) ≤ 2 * n' := by exact_mod_cast hw
++    have hcap : (w : ℝ) ≤ x ^ 4 := by
++      nlinarith [mul_le_mul_of_nonneg_right hx2 (show 0 ≤ x ^ 2 by positivity)]
++    have hlog := Real.log_le_log (show 0 < (w : ℝ) by linarith) hcap
++    rw [Real.log_pow] at hlog
++    norm_num at hlog
++    have hhalf := Real.log_le_sub_one_of_pos (show 0 < x / 2 by linarith)
++    rw [Real.log_div hx0.ne' (by norm_num)] at hhalf
++    have hlog2 := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
++    have hcapL : x * (1 / 2) ≤ x * L := mul_le_mul_of_nonneg_left hL hx0.le
++    linarith only [hlog, hhalf, hlog2, hcapL]
++  have hlog : Real.log (2 * (D' : ℝ)) ≤ Real.log 2 + d * Real.log D + n' * Real.log w := by
++    have h3R : (D' : ℝ) ≤ D ^ d * w ^ n' := by exact_mod_cast h3
++    calc _ ≤ Real.log (2 * ((D : ℝ) ^ d * (w : ℝ) ^ n')) := Real.log_le_log (by positivity) (by linarith)
++      _ = _ := by rw [Real.log_mul (by norm_num) (by positivity), Real.log_mul (by positivity) (by positivity),
++                    Real.log_pow, Real.log_pow]; ring
++  have hL0 : 0 ≤ L := by linarith
++  have h3x : 1 ≤ x ^ 3 := one_le_pow₀ (by linarith)
++  have hlog' : Real.log (2 * (D' : ℝ)) ≤ x ^ 5 * L := by
++    nlinarith only [hlog, h2L, mul_le_mul hd3 hlogD (Real.log_nonneg hDR) (by positivity),
++      mul_le_mul hn'3 hlogw (Real.log_nonneg hwR) (by positivity), mul_le_mul_of_nonneg_right h3x hL0,
++      mul_le_mul_of_nonneg_right hx2 (show 0 ≤ x ^ 3 * L by positivity), show 0 ≤ x ^ 3 * L by positivity]
+   unfold kBound
+   apply Real.exp_le_exp.mpr
+-  have hE' : (1:ℝ) ≤ E := by exact_mod_cast hE
+-  have hn1 : (1:ℝ) ≤ n := by exact_mod_cast hn
+-  have hD1 : (1:ℝ) ≤ D := by exact_mod_cast hD
+-  have hD'1 : (1:ℝ) ≤ D' := by exact_mod_cast hD'
+-  have hn'1 : (1:ℝ) ≤ n' := by exact_mod_cast hn'
+-  have hw1R : (1:ℝ) ≤ w := by exact_mod_cast hw1
+-  have h1R : (n':ℝ) = d * n := by exact_mod_cast h1
+-  have h2R : (d:ℝ) ≤ (n + 1) * (4 * E + 4) := by exact_mod_cast h2
+-  have hwR : (w:ℝ) ≤ 2 * n' := by exact_mod_cast hw
+-  have h3R : (D':ℝ) ≤ D ^ d * w ^ n' := by exact_mod_cast h3
+-  have hd0 : (0:ℝ) ≤ d := Nat.cast_nonneg d
+-  have hd16 : (d:ℝ) ≤ 16 * E * n := by
+-    have : ((n:ℝ) + 1) * (4 * E + 4) ≤ (2 * n) * (8 * E) :=
+-      mul_le_mul (by linarith) (by linarith) (by positivity) (by positivity)
+-    nlinarith
+-  have hn'16 : (n':ℝ) ≤ 16 * E * n ^ 2 := by
+-    rw [h1R]
+-    have := mul_le_mul_of_nonneg_right hd16 (by linarith : (0:ℝ) ≤ n)
+-    nlinarith
+-  set x : ℝ := 2 * E * n with hx
+-  have hx2 : 2 ≤ x := by nlinarith
+-  have hx0 : 0 < x := by linarith
+-  have hEn : (E:ℝ) * n ^ 2 ≤ E ^ 2 * n ^ 2 := by
+-    have : (E:ℝ) ≤ E ^ 2 := by nlinarith
+-    exact mul_le_mul_of_nonneg_right this (by positivity)
+-  have hn'x : (n':ℝ) ≤ 4 * x ^ 2 := by
+-    have : x ^ 2 = 4 * E ^ 2 * n ^ 2 := by rw [hx]; ring
+-    nlinarith
+-  have hd8 : (d:ℝ) ≤ 8 * x := by rw [hx]; linarith
+-  have hx3 : 8 ≤ x ^ 3 := by nlinarith
+-  have hbase : 2 * (E:ℝ) * n' ≤ x ^ 5 := by
+-    have a1 : 2 * (E:ℝ) * n' ≤ 2 * E * (16 * E * n ^ 2) :=
+-      mul_le_mul_of_nonneg_left hn'16 (by positivity)
+-    have a2 : 2 * (E:ℝ) * (16 * E * n ^ 2) = 8 * x ^ 2 := by rw [hx]; ring
+-    have a3 : 8 * x ^ 2 ≤ x ^ 3 * x ^ 2 := mul_le_mul_of_nonneg_right hx3 (by positivity)
+-    have a4 : x ^ 3 * x ^ 2 = x ^ 5 := by ring
+-    linarith
+-  have hbase0 : (0:ℝ) ≤ 2 * E * n' := by positivity
+-  have hpowC : (2 * (E:ℝ) * n') ^ C ≤ (x ^ 5) ^ C := Real.rpow_le_rpow hbase0 hbase hC
+-  have hx5C : (x ^ 5) ^ C = x ^ (5 * C) := by
+-    rw [← Real.rpow_natCast, ← Real.rpow_mul hx0.le]
+-    norm_num
+-  have hxadd : x ^ (5 * C + 11) = x ^ (5 * C) * x ^ (11:ℕ) := by
+-    rw [Real.rpow_add hx0, ← Real.rpow_natCast]
+-    norm_num
+-  have hL2 : (0.6931471803:ℝ) < Real.log 2 := Real.log_two_gt_d9
+-  have hLD : Real.log 2 ≤ Real.log (2 * (D:ℝ)) := Real.log_le_log (by norm_num) (by linarith)
+-  have hlogD : Real.log D ≤ Real.log (2 * (D:ℝ)) := Real.log_le_log (by linarith) (by linarith)
+-  have hlogD0 : 0 ≤ Real.log (D:ℝ) := Real.log_nonneg hD1
+-  have hlogw0 : 0 ≤ Real.log (w:ℝ) := Real.log_nonneg hw1R
+-  have hlogw : Real.log (w:ℝ) ≤ 8 * x ^ 2 := by
+-    have := Real.log_le_sub_one_of_pos (by linarith : (0:ℝ) < w)
+-    linarith
+-  have hlogD' : Real.log (2 * (D':ℝ)) ≤ Real.log 2 + d * Real.log D + n' * Real.log w := by
+-    have hDd : (0:ℝ) < (D:ℝ) ^ d := pow_pos (by linarith) _
+-    have hwn : (0:ℝ) < (w:ℝ) ^ n' := pow_pos (by linarith) _
+-    calc Real.log (2 * (D':ℝ)) ≤ Real.log (2 * ((D:ℝ) ^ d * (w:ℝ) ^ n')) :=
+-          Real.log_le_log (by linarith) (by linarith)
+-      _ = Real.log 2 + d * Real.log D + n' * Real.log w := by
+-          rw [Real.log_mul (by norm_num) (by positivity), Real.log_mul hDd.ne' hwn.ne',
+-            Real.log_pow, Real.log_pow]
+-          ring
+-  have hlogD'0 : 0 ≤ Real.log (2 * (D':ℝ)) := Real.log_nonneg (by linarith)
+-  set LD := Real.log (2 * (D:ℝ)) with hLDdef
+-  have t1 : (d:ℝ) * Real.log D ≤ 8 * x * LD :=
+-    mul_le_mul hd8 hlogD hlogD0 (by positivity)
+-  have t2 : (n':ℝ) * Real.log w ≤ 4 * x ^ 2 * (8 * x ^ 2) :=
+-    mul_le_mul hn'x hlogw hlogw0 (by positivity)
+-  have t2' : 4 * x ^ 2 * (8 * x ^ 2) = 32 * x ^ 4 := by ring
+-  have hLD1 : 1 ≤ 2 * LD := by linarith
+-  have hx40 : 0 ≤ 32 * x ^ 4 := by positivity
+-  have t3 : 32 * x ^ 4 * 1 ≤ 32 * x ^ 4 * (2 * LD) := mul_le_mul_of_nonneg_left hLD1 hx40
+-  have hx4 : 1 ≤ x ^ 4 := by nlinarith
+-  have hxx4 : x ≤ x ^ 4 := by nlinarith
+-  have hx7 : 128 ≤ x ^ 7 := by
+-    calc (128:ℝ) = 2 ^ 7 := by norm_num
+-      _ ≤ x ^ 7 := pow_le_pow_left₀ (by norm_num) hx2 7
+-  have hLD0 : 0 ≤ LD := by linarith
+-  have s1 : 1 * LD ≤ x ^ 4 * LD := mul_le_mul_of_nonneg_right hx4 hLD0
+-  have s2 : x * LD ≤ x ^ 4 * LD := mul_le_mul_of_nonneg_right hxx4 hLD0
+-  have tsum : Real.log (2 * (D':ℝ)) ≤ 73 * (x ^ 4 * LD) := by
+-    have e1 : 8 * x * LD = 8 * (x * LD) := by ring
+-    have e2 : 32 * x ^ 4 * (2 * LD) = 64 * (x ^ 4 * LD) := by ring
+-    linarith
+-  have tfin : Real.log (2 * (D':ℝ)) ≤ x ^ (11:ℕ) * LD := by
+-    have e : x ^ (11:ℕ) * LD = x ^ 7 * (x ^ 4 * LD) := by ring
+-    have h0 : 0 ≤ x ^ 4 * LD := by positivity
+-    have : 73 * (x ^ 4 * LD) ≤ x ^ 7 * (x ^ 4 * LD) :=
+-      mul_le_mul_of_nonneg_right (by linarith) h0
+-    rw [e]
+-    linarith
+-  rw [hxadd, ← hx5C]
+-  calc (2 * (E:ℝ) * n') ^ C * Real.log (2 * (D':ℝ)) ≤ (x ^ 5) ^ C * (x ^ (11:ℕ) * LD) :=
+-        mul_le_mul hpowC tfin hlogD'0 (by positivity)
+-    _ = (x ^ 5) ^ C * x ^ (11:ℕ) * LD := by ring
++  change _ ≤ x ^ (4 * C + 5) * L
++  rw [Real.rpow_add hx0, Real.rpow_mul hx0.le, Real.rpow_ofNat, Real.rpow_ofNat]
++  calc _ ≤ (x ^ 4) ^ C * (x ^ 5 * L) :=
++        mul_le_mul (Real.rpow_le_rpow (by positivity) hbase hC) hlog' (Real.log_nonneg (by linarith)) (by positivity)
++    _ = _ := by ring
+ 
+ private theorem gens_le (L : Type) [Field L] [NumberField L] :
+     (gens L : ℝ) ≤ 2 * (Module.finrank ℚ L : ℝ) +
+@@ -211,15 +134,31 @@
+   push_cast
+   linarith
+ 
+-set_option maxHeartbeats 800000 in
+-theorem UpperTheory.V.ZK.sNum :
+-    UpperTheory.V.ZK.SNum := by
+-  unfold UpperTheory.V.ZK.SNum
+-  intro hFew hCount hSha hLayer hTors
+-  obtain ⟨C0, hC0⟩ := hTors
+-  refine ⟨5 * (max C0 9 + 2) + 11, ?_⟩
+-  unfold UpperTheory.V.ZK.ShaK
+-  intro l hl L i1 i2 hTC hMu E hE
++def UpperTheory.V.ZK.LayerWithDegree (cap : ℕ → ℕ → ℕ) : Prop :=
++  ∀ (L : Type) [Field L] [NumberField L] (l E : ℕ) [Fact l.Prime], HasMuQ l L → 1 ≤ E →
++    ∃ (L' : Type) (_ : Field L') (_ : NumberField L') (c d : ℕ), IsTotallyComplex L' ∧ TopRoot l c L' ∧
++      2 * E + 1 < l ^ c ∧ 2 * E + 1 < InfinitePlace.nrComplexPlaces L' ∧ Module.finrank ℚ L' = d * Module.finrank ℚ L ∧
++      d ≤ cap E (Module.finrank ℚ L) ∧ l ^ c ≤ 2 * Module.finrank ℚ L' ∧
++      (discr L').natAbs ≤ (discr L).natAbs ^ d * (l ^ c) ^ Module.finrank ℚ L' ∧
++      LDataCardLeFinrank.shaInv L l E ≤ LDataCardLeFinrank.shaInv L' l E
++
++/-- A bound on the two torsion groups and the elementary counting error at every
++eligible layer gives a bound for the Tate–Shafarevich term in the base field. -/
++theorem UpperTheory.V.ZK.sha_from_layer_on (domain : ℕ → ℕ → ℕ → Prop)
++    (cap : ℕ → ℕ → ℕ) (B : ℕ → ℕ → ℕ → ℝ)
++    (hFew : SFew) (hCount : SCount) (hSha : SSha) (hLayer : LayerWithDegree cap)
++    (estimate : ∀ (E n D d w : ℕ) (F : Type) [Field F] [NumberField F],
++      domain E n D → IsTotallyComplex F → 1 ≤ E → 2 ≤ n → 1 ≤ D → 4 ≤ Module.finrank ℚ F →
++      Module.finrank ℚ F = d*n → d ≤ cap E n → w ≤ 2*Module.finrank ℚ F →
++      (discr F).natAbs ≤ D^d * w^Module.finrank ℚ F →
++      Real.log (tc F (4*E+6) (2*E+1)) + Real.log (tc F (4*E+6) (2*E)) +
++        (2 * (E:ℝ) * Module.finrank ℚ F)^9 * Real.log (2*((discr F).natAbs:ℝ)) ≤ B E n D) :
++    ∀ (l : ℕ) [Fact l.Prime] (L : Type) [Field L] [NumberField L],
++      IsTotallyComplex L → HasMuQ l L → ∀ E : ℕ, 1 ≤ E →
++      domain E (Module.finrank ℚ L) (discr L).natAbs → ∃ s : ℕ, LDataCardLeFinrank.shaInv L l E = s ∧ s * Real.log l ≤
++        B E (Module.finrank ℚ L) (discr L).natAbs := by
++
++  intro l hl L i1 i2 hTC hMu E hE hdomain
+   obtain ⟨k, rfl⟩ : ∃ k, E = k + 1 := ⟨E - 1, by omega⟩
+   obtain ⟨L', i3, i4, c, d, hTC', hTop, hlc, hcp, hdeg, hd, hlc2, hdisc, hsha⟩ :=
+     hLayer L l (k + 1) hMu hE
+@@ -246,11 +185,11 @@
+   have hne : LDataCardLeFinrank.shaInv L l ((k + 1 : ℕ) : ℤ) ≠ ⊤ := by
+     intro htop
+     rw [htop, hs] at hsha
+-    exact ENat.coe_ne_top s (top_le_iff.mp hsha)
+-  refine ⟨(LDataCardLeFinrank.shaInv L l ((k + 1 : ℕ) : ℤ)).toNat, (ENat.coe_toNat hne).symm, ?_⟩
++    exact ENat.natCast_ne_top s (top_le_iff.mp hsha)
++  refine ⟨(LDataCardLeFinrank.shaInv L l ((k + 1 : ℕ) : ℤ)).toNat, (ENat.natCast_toNat hne).symm, ?_⟩
+   have hs0 : (LDataCardLeFinrank.shaInv L l ((k + 1 : ℕ) : ℤ)).toNat ≤ s := by
+     have h := hsha
+-    rw [← ENat.coe_toNat hne, hs] at h
++    rw [← ENat.natCast_toNat hne, hs] at h
+     exact_mod_cast h
+   set s0 := (LDataCardLeFinrank.shaInv L l ((k + 1 : ℕ) : ℤ)).toNat with hs0def
+   set T1 := tc L' (4 * k + 10) (2 * k + 3) with hT1
+@@ -282,10 +221,6 @@
+       _ = Real.log T1 + Real.log T2 + (X:ℝ) * Real.log l := by
+           rw [Real.log_mul (by positivity) (pow_pos hl0R _).ne', Real.log_mul hT1R.ne' hT2R.ne',
+             Real.log_pow]
+-  have hT1b := hC0 L' hTC' (k + 1) hE (2 * k + 3) (by omega)
+-  have hT2b := hC0 L' hTC' (k + 1) hE (2 * k + 2) (by omega)
+-  rw [show 4 * (k + 1) + 6 = 4 * k + 10 by ring] at hT1b hT2b
+-  unfold kBound at hT1b hT2b
+   have hcard := InfinitePlace.card_add_two_mul_card_eq_rank L'
+   have hn'big : 2 * k + 4 ≤ Module.finrank ℚ L' := by omega
+   have hc0 : c ≠ 0 := by
+@@ -361,22 +296,63 @@
+   have hP := num_poly u Y (Real.log l) bN g c fN hu2 hYh htl hb0 hbb hg0 hgg hc0R hcu hf0 hfu
+   have hXR : (X:ℝ) = ((bN:ℝ) + fN) * g + c + fN := by rw [hX]; push_cast; ring
+   have hP' : (X:ℝ) * Real.log l ≤ u ^ 9 * Y := by rw [hXR]; exact hP
+-  have ht : (s:ℝ) * Real.log l ≤ 2 * Real.exp (u ^ C0 * Y) + (X:ℝ) * Real.log l := by
+-    have e1 : Real.log (T1:ℝ) ≤ Real.exp (u ^ C0 * Y) := hT1b
+-    have e2 : Real.log (T2:ℝ) ≤ Real.exp (u ^ C0 * Y) := hT2b
+-    linarith
+-  have h3 := num_three C0 u Y ((s:ℝ) * Real.log l) hu2 hYh _ hP' ht
+   have hs0R : (s0:ℝ) * Real.log l ≤ (s:ℝ) * Real.log l :=
+     mul_le_mul_of_nonneg_right (by exact_mod_cast hs0) hlog0.le
+-  have hC : 0 ≤ max C0 9 + 2 := by
+-    have := le_max_right C0 9
+-    linarith
+-  have hn1 : 1 ≤ Module.finrank ℚ L := Module.finrank_pos
++  have hn1 : 2 ≤ Module.finrank ℚ L := by
++    have hdegL := InfinitePlace.card_add_two_mul_card_eq_rank L
++    rw [nrRealPlaces_eq_zero_iff.mpr hTC] at hdegL
++    have := Module.finrank_pos (R := ℚ) (M := L)
++    omega
+   have hD1 : 1 ≤ (discr L).natAbs := Int.natAbs_pos.mpr (NumberField.discr_ne_zero L)
+-  have hdown := num_down (max C0 9 + 2) hC (k + 1) (Module.finrank ℚ L) (discr L).natAbs
+-    (Module.finrank ℚ L') (discr L').natAbs d (l ^ c) hE hn1 hD1 hD'1 hdeg (by omega) hd hlc2 hdisc
+-  have hmid : Real.exp (u ^ (max C0 9 + 2) * Y) =
+-      kBound (max C0 9 + 2) (k + 1) (Module.finrank ℚ L') (discr L').natAbs := by
+-    unfold kBound
+-    rfl
+-  linarith
++  have hbound := estimate (k+1) (Module.finrank ℚ L) (discr L).natAbs d (l^c) L'
++    hdomain hTC' hE hn1 hD1 (by omega) hdeg hd hlc2 hdisc
++  rw [show 4*(k+1)+6 = 4*k+10 by omega, show 2*(k+1)+1=2*k+3 by omega,
++      show 2*(k+1)=2*k+2 by omega] at hbound
++  change Real.log (T1:ℝ) + Real.log (T2:ℝ) + u^9*Y ≤ _ at hbound
++  linarith only [hP', hs0R, hlogs, hbound]
++
++theorem UpperTheory.V.ZK.sha_from_layer (cap : ℕ → ℕ → ℕ) (B : ℕ → ℕ → ℕ → ℝ)
++    (hFew : SFew) (hCount : SCount) (hSha : SSha) (hLayer : LayerWithDegree cap)
++    (estimate : ∀ (E n D d w : ℕ) (F : Type) [Field F] [NumberField F],
++      IsTotallyComplex F → 1 ≤ E → 2 ≤ n → 1 ≤ D → 4 ≤ Module.finrank ℚ F →
++      Module.finrank ℚ F = d*n → d ≤ cap E n → w ≤ 2*Module.finrank ℚ F →
++      (discr F).natAbs ≤ D^d * w^Module.finrank ℚ F →
++      Real.log (tc F (4*E+6) (2*E+1)) + Real.log (tc F (4*E+6) (2*E)) +
++        (2 * (E:ℝ) * Module.finrank ℚ F)^9 * Real.log (2*((discr F).natAbs:ℝ)) ≤ B E n D) :
++    ∀ (l : ℕ) [Fact l.Prime] (L : Type) [Field L] [NumberField L],
++      IsTotallyComplex L → HasMuQ l L → ∀ E : ℕ, 1 ≤ E →
++      ∃ s : ℕ, LDataCardLeFinrank.shaInv L l E = s ∧ s * Real.log l ≤
++        B E (Module.finrank ℚ L) (discr L).natAbs := by
++  intro l _ L _ _ htc hmu E he
++  apply sha_from_layer_on (fun _ _ _ => True) cap B hFew hCount hSha hLayer
++    (fun e n D d w F _ _ _ => estimate e n D d w F) l L htc hmu E he trivial
++
++set_option maxHeartbeats 800000 in
++theorem UpperTheory.V.ZK.sNum_at (C0 : ℝ) (hFew : SFew) (hCount : SCount) (hSha : SSha) (hLayer : SLayer)
++    (hC0 : ∀ (L : Type) [Field L] [NumberField L], IsTotallyComplex L → 4 ≤ Module.finrank ℚ L →
++      ∀ E : ℕ, 1 ≤ E → ∀ m : ℕ, m ≤ 2 * E + 1 →
++        Real.log (tc L (4 * E + 6) m) ≤ kBound C0 E (Module.finrank ℚ L) (discr L).natAbs) :
++    ShaK (4 * (max C0 9 + 1) + 5) := by
++  apply sha_from_layer (fun E n => (n+1)*(4*E+4)) _ hFew hCount hSha hLayer
++  intro E n D d w F _ _ hF hE hn hD hn' hdeg hd hw hdisc
++  let u : ℝ := 2 * E * Module.finrank ℚ F
++  let Y : ℝ := Real.log (2 * ((discr F).natAbs:ℝ))
++  have hr : (4 : ℝ) ≤ Module.finrank ℚ F := by exact_mod_cast hn'
++  have heR : (1 : ℝ) ≤ E := by exact_mod_cast hE
++  have hu : 2 ≤ u := by dsimp [u]; nlinarith
++  have hDF : 1 ≤ (discr F).natAbs := Int.natAbs_pos.mpr (NumberField.discr_ne_zero F)
++  have hDFR : (1 : ℝ) ≤ (discr F).natAbs := by exact_mod_cast hDF
++  have hY : 1/2 ≤ Y := by
++    have := Real.log_le_log (show (0:ℝ) < 2 by norm_num)
++      (show 2 ≤ 2*((discr F).natAbs:ℝ) by linarith)
++    dsimp [Y]; linarith [Real.log_two_gt_d9]
++  have hb m (hm : m ≤ 2*E+1) : Real.log (tc F (4*E+6) m) ≤ Real.exp (u^C0*Y) :=
++    hC0 F hF hn' E hE m hm
++  apply le_trans (num_three C0 u Y _ hu hY _ le_rfl ?_)
++  · apply num_down _ (by linarith [le_max_right C0 9]) E n D _ _ d w hE hn hD hDF hdeg (by omega) hd hw hdisc
++  · change _ + _ + u^9*Y ≤ _
++    linarith only [hb (2*E+1) le_rfl, hb (2*E) (by omega)]
++
++theorem UpperTheory.V.ZK.sNum : UpperTheory.V.ZK.SNum := by
++  rintro hFew hCount hSha hLayer ⟨C, hC⟩
++  exact ⟨_, sNum_at C hFew hCount hSha hLayer (fun L _ _ hL _ => hC L hL)⟩
+--- a/src/Development/AutomorphicArithmetic/AutomorphicVarieties/ModularityArgument/ClassCounting/SFinal.lean
++++ b/src/Development/AutomorphicArithmetic/AutomorphicVarieties/ModularityArgument/ClassCounting/SFinal.lean
+@@ -1,5 +1,6 @@
+ module
+ 
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.AlgebraTools.CardEqPowLength
+ public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.LemmaKOfSteps
+ public import Development.AutomorphicArithmetic.AutomorphicVarieties.GaloisLibrary.GaloisCohomologyLength.ShaLenEqShaInv
+ public import Development.AutomorphicArithmetic.AutomorphicVarieties.GaloisLibrary.GaloisCohomologyLength.CardAbove
+@@ -10,30 +11,6 @@
+ @[expose] public section
+ 
+ open NumberField IsDedekindDomain ReciprocityTheory.Gal Formalism.ConjugateSelfDual Formalism.GaloisCohomology UpperTheory.V UpperTheory.V.KL UpperTheory.V.ZK
+-
+-private theorem sf_card (l : ℕ) [Fact l.Prime] (M : Type) [AddCommGroup M] [Module ℤ_[l] M]
+-    (h : IsFiniteLength ℤ_[l] M) : ∃ k : ℕ, Module.length ℤ_[l] M = k ∧ Nat.card M = l ^ k := by
+-  induction h with
+-  | @of_subsingleton M' _ _ _ =>
+-    refine ⟨0, Module.length_eq_zero, ?_⟩
+-    haveI := uniqueOfSubsingleton (0 : M')
+-    simp
+-  | @of_simple_quotient M _ _ N _ _ ih =>
+-    obtain ⟨k, hk, hc⟩ := ih
+-    obtain ⟨m, hm, ⟨e⟩⟩ := isSimpleModule_iff_quot_maximal.mp ‹IsSimpleModule ℤ_[l] (M ⧸ N)›
+-    rw [IsLocalRing.eq_maximalIdeal hm] at e
+-    have hq : Nat.card (M ⧸ N) = l := by
+-      rw [Nat.card_congr e.toEquiv]
+-      exact (Nat.card_congr PadicInt.residueField.toEquiv).trans (Nat.card_zmod l)
+-    refine ⟨k + 1, ?_, ?_⟩
+-    · rw [Module.length_eq_add_of_exact N.subtype N.mkQ N.injective_subtype N.mkQ_surjective
+-        (LinearMap.exact_subtype_mkQ N), hk, Module.length_eq_one]
+-      push_cast
+-      rfl
+-    · have h2 := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup N.toAddSubgroup
+-      rw [h2]
+-      change Nat.card (M ⧸ N) * Nat.card N = _
+-      rw [hq, hc, pow_succ, mul_comm]
+ 
+ open KStar.TotallyRealRoots in
+ private theorem sf_nu {l : ℕ} [Fact l.Prime] (U : Subgroup ℤ_[l]ˣ) (h0 : U.index ≠ 0) {e : ℕ} (he : e ≠ 0) :
+@@ -50,7 +27,7 @@
+     rw [PadicInt.norm_add_eq_max_of_ne] <;> simp_all [ne_of_gt, le_of_lt]
+   have hmem : hunit.unit ^ U.index ∈ U := U.pow_index_mem hunit.unit
+   by_contra hcon
+-  push_neg at hcon
++  push Not at hcon
+   have hle : (((2 + padicValNat l U.index + padicValNat l e + 1 : ℕ)) : ℕ∞) ≤ nu l U e := by
+     have := Order.add_one_le_of_lt hcon
+     exact_mod_cast this
+@@ -59,8 +36,8 @@
+     rw [Units.val_pow_eq_pow_val, IsUnit.unit_spec, pow_mul]
+   rw [hw] at hdvd
+   have hm := KStar.TotallyRealRoots.emultiplicity_pow_sub_one_sq (l := l) (u := 1 + (l:ℤ_[l]) ^ 2) (by simp) (U.index * e)
+-  rw [add_sub_cancel_left, emultiplicity_pow_self hp.ne_zero hp.not_unit,
+-    ← padicValNat_eq_emultiplicity (Nat.mul_ne_zero h0 he), ← Nat.padicValNat_def, (show ∀ {p a b : ℕ} [_root_.Fact (_root_.Nat.Prime p)], a ≠ 0 → b ≠ 0 → _root_.padicValNat p (a * b) = _root_.padicValNat p a + _root_.padicValNat p b from by simpa only [← _root_.Nat.padicValNat_def] using @_root_.Nat.multiplicity_mul) h0 he] at hm
++  rw [add_sub_cancel_left, emultiplicity_pow_self hp.ne_zero hp.not_isUnit,
++    ← padicValNat_eq_emultiplicity (Nat.mul_ne_zero h0 he), ← Nat.padicValNat_def, (show ∀ {p a b : ℕ} [Fact p.Prime], a ≠ 0 → b ≠ 0 → padicValNat p (a*b) = padicValNat p a + padicValNat p b from by simpa only [← Nat.padicValNat_def] using @Nat.multiplicity_mul) h0 he] at hm
+   have h5 := (pow_dvd_iff_le_emultiplicity).1 hdvd
+   rw [hm] at h5
+   norm_cast at h5
+@@ -89,7 +66,7 @@
+       le_trans (by simpa only [Nat.padicValNat_def] using (padicValNat_le_nat_log (LDataCardLeFinrank.decImage L l (D.A v)).index)) (Nat.log_mono_right hdn)
+     have a2 : padicValNat l e ≤ e := by
+       have hp := (Fact.out : l.Prime)
+-      have b1 : l ^ padicValNat l e ≤ e := Nat.le_of_dvd (Nat.pos_of_ne_zero he) (_root_.Dvd.intro_left _ (_root_.Nat.divMaxPow_mul_pow_padicValNat _ _))
++      have b1 : l ^ padicValNat l e ≤ e := Nat.le_of_dvd (Nat.pos_of_ne_zero he) (Dvd.intro_left _ (Nat.divMaxPow_mul_pow_padicValNat _ _))
+       have b2 : padicValNat l e < l ^ padicValNat l e := Nat.lt_pow_self hp.one_lt
+       omega
+     have hea : (e : ℤ).natAbs = e := rfl
+@@ -101,15 +78,21 @@
+       rw [Finset.sum_const, Finset.card_univ, Fintype.card_coe, nsmul_eq_mul, ← Nat.cast_mul]
+       exact_mod_cast Nat.mul_le_mul_right _ (LDataCardLeFinrank.cardAbove L Ω l D)
+ 
+-theorem UpperTheory.V.ZK.sFinal :
+-    UpperTheory.V.ZK.SFinal := by
+-  rw [SFinal.eq_1]
+-  rintro hPT hLF hLTD ⟨C, hC⟩
+-  obtain ⟨CK, _, hCK⟩ := K.numFin C
+-  refine ⟨CK, ?_⟩
+-  rw [LemmaK.eq_1]
++/-- Add the local length estimate to a numerical bound for the Tate–Shafarevich term. -/
++theorem UpperTheory.V.ZK.sFinal_of_size (sha h2 : ℕ → ℕ → ℕ → ℝ)
++    (num : ∀ e n D : ℕ, 1 ≤ e → 1 ≤ n → 1 ≤ D →
++      4*(n:ℝ)*Real.log (2*(D:ℝ))*((2*(e:ℝ))*(2*(e:ℝ)+3))*Real.log ((n:ℝ)+1) +
++        sha e n D ≤ h2 e n D)
++    (hPT : GlobalTheory.Published.PoitouTateDuality) (hLF : LocalFinitenessK) (hLTD : LocalTateDualityK)
++    (hC : ∀ (l : ℕ) [Fact l.Prime] (L : Type) [Field L] [NumberField L],
++      IsTotallyComplex L → HasMuQ l L → ∀ e : ℕ, 1 ≤ e →
++        ∃ s : ℕ, LDataCardLeFinrank.shaInv L l e = s ∧ s * Real.log l ≤
++          sha e (Module.finrank ℚ L) (discr L).natAbs) :
++    ∀ (l : ℕ) [Fact l.Prime] (L Ω : Type) [Field L] [NumberField L] [Field Ω] [Algebra L Ω]
++      [IsAlgClosure L Ω] (D : LData L Ω l), IsTotallyComplex L → HasMuQ l L → ∀ e : ℕ, 1 ≤ e →
++      Finite (H2 (zlTw D ((e : ℤ) + 1))) ∧ Real.log (Nat.card (H2 (zlTw D ((e : ℤ) + 1)))) ≤
++        h2 e (Module.finrank ℚ L) (discr L).natAbs := by
+   intro l _ L Ω _ _ _ _ _ D htc hmu e he
+-  rw [ShaK.eq_1] at hC
+   obtain ⟨s, hs, hslog⟩ := hC l L htc hmu e he
+   set n := Module.finrank ℚ L with hn
+   have hV := LDataCardLeFinrank.VLen_le_shaLen_add hPT hLF hLTD (LDataCardLeFinrank.ptCase_of_isTotallyComplex L l) D (e : ℤ)
+@@ -119,15 +102,19 @@
+     rw [Nat.cast_add]
+     rw [← hn] at hloc
+     exact le_trans hV (add_le_add le_rfl hloc)
+-  have hfl : IsFiniteLength ℤ_[l] (H2 (zlTw D ((e : ℤ) + 1))) := by
+-    rw [← Module.length_ne_top_iff]
+-    exact ne_top_of_le_ne_top (ENat.coe_ne_top _) hlen
+-  obtain ⟨k, hk, hcard⟩ := sf_card l _ hfl
++  have htop := ne_top_of_le_ne_top (ENat.natCast_ne_top _) hlen
++  let k := (Module.length ℤ_[l] (H2 (zlTw D ((e : ℤ) + 1)))).toNat
++  have hk : Module.length ℤ_[l] (H2 (zlTw D ((e : ℤ) + 1))) = k :=
++    (ENat.natCast_toNat htop).symm
++  have hfin : Finite (H2 (zlTw D ((e : ℤ) + 1))) :=
++    UpperTheory.V.AlgebraTools.card_eq_pow_length.1.mpr htop
++  have hcard : Nat.card (H2 (zlTw D ((e : ℤ) + 1))) = l ^ k := by
++    have hres : Nat.card (IsLocalRing.ResidueField ℤ_[l]) = l :=
++      (Nat.card_congr PadicInt.residueField.toEquiv).trans (Nat.card_zmod l)
++    rw [(UpperTheory.V.AlgebraTools.card_eq_pow_length (A := ℤ_[l])).2 hfin, hres]
+   have hkK : k ≤ s + n * (2 + Nat.log l n + e) := by
+     rw [hk] at hlen
+     exact_mod_cast hlen
+-  have hfin : Finite (H2 (zlTw D ((e : ℤ) + 1))) :=
+-    Nat.finite_of_card_ne_zero (by rw [hcard]; exact pow_ne_zero _ (Fact.out : l.Prime).ne_zero)
+   refine ⟨hfin, ?_⟩
+   rw [hcard, Nat.cast_pow, Real.log_pow]
+   have hl1 : (1 : ℝ) < l := by exact_mod_cast (Fact.out : l.Prime).one_lt
+@@ -148,7 +135,7 @@
+     have h2 := Real.log_two_gt_d9
+     have h3 : Real.log 2 ≤ Real.log (2 * ((discr L).natAbs : ℝ)) := Real.log_le_log (by norm_num) (by linarith)
+     linarith
+-  have hnum := hCK e n (discr L).natAbs he hn1 hD1
++  have hnum := num e n (discr L).natAbs he hn1 hD1
+   have hk' : (k : ℝ) ≤ s + n * (2 + Nat.log l n + e) := by exact_mod_cast hkK
+   have e1 : (k : ℝ) * Real.log l ≤ (s + n * (2 + Nat.log l n + e)) * Real.log l :=
+     mul_le_mul_of_nonneg_right hk' hlogl
+@@ -165,3 +152,82 @@
+       n * (4 * (2 * e * (2 * e + 3)) * Real.log (2 * ((discr L).natAbs : ℝ))) * Real.log ((n : ℝ) + 1) :=
+     mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcoef (by positivity)) hX0
+   linarith [e1, e2, e3, e4, hnum, hslog]
++
++
++/-- Retain the original field in the cohomology while evaluating the size bound
++at a larger degree. This permits weight estimates with a field-dependent coefficient. -/
++theorem UpperTheory.V.ZK.sFinal_of_degree_estimate (C CK : ℝ) (f g : ℕ → ℕ)
++    (num : ∀ e n D : ℕ, 1 ≤ e → 1 ≤ n → 1 ≤ D →
++      4*(n:ℝ)*Real.log (2*(D:ℝ))*((2*(e:ℝ))*(2*(e:ℝ)+3))*Real.log ((n:ℝ)+1) +
++        kBound C e (f n) D ≤ kBound CK e (g n) D)
++    (hPT : GlobalTheory.Published.PoitouTateDuality) (hLF : LocalFinitenessK) (hLTD : LocalTateDualityK)
++    (hC : ∀ (l : ℕ) [Fact l.Prime] (L : Type) [Field L] [NumberField L],
++      IsTotallyComplex L → HasMuQ l L → ∀ e : ℕ, 1 ≤ e →
++        ∃ s : ℕ, LDataCardLeFinrank.shaInv L l e = s ∧ s * Real.log l ≤
++          kBound C e (f (Module.finrank ℚ L)) (discr L).natAbs) :
++    ∀ (l : ℕ) [Fact l.Prime] (L Ω : Type) [Field L] [NumberField L] [Field Ω] [Algebra L Ω]
++      [IsAlgClosure L Ω] (D : LData L Ω l), IsTotallyComplex L → HasMuQ l L → ∀ e : ℕ, 1 ≤ e →
++      Finite (H2 (zlTw D ((e : ℤ) + 1))) ∧ Real.log (Nat.card (H2 (zlTw D ((e : ℤ) + 1)))) ≤
++        kBound CK e (g (Module.finrank ℚ L)) (discr L).natAbs :=
++  sFinal_of_size (fun e n D => kBound C e (f n) D) (fun e n D => kBound CK e (g n) D)
++    num hPT hLF hLTD hC
++
++private theorem local_polynomial_mono (e n m D : ℕ) (hn : n ≤ m) (hD : 1 ≤ D) :
++    4*(n:ℝ)*Real.log (2*(D:ℝ))*((2*(e:ℝ))*(2*(e:ℝ)+3))*Real.log ((n:ℝ)+1)
++      ≤ 4*(m:ℝ)*Real.log (2*(D:ℝ))*((2*(e:ℝ))*(2*(e:ℝ)+3))*Real.log ((m:ℝ)+1) := by
++  have hfn : (n:ℝ) ≤ m := by exact_mod_cast hn
++  have hDR : (1:ℝ) ≤ D := by exact_mod_cast hD
++  have hlog : 0 ≤ Real.log (2*(D:ℝ)) := Real.log_nonneg (by linarith)
++  have hlogn : 0 ≤ Real.log ((n:ℝ)+1) := Real.log_nonneg (by have := Nat.cast_nonneg (α:=ℝ) n; linarith)
++  gcongr
++
++/-- Doubling the degree allowance absorbs the local contribution without increasing the weight exponent. -/
++theorem UpperTheory.V.ZK.local_add_kBound_double (C : ℝ) (hC : 3 ≤ C) (e n m D : ℕ)
++    (he : 1 ≤ e) (hn : 1 ≤ n) (hnm : n ≤ m) (hD : 1 ≤ D) :
++    4*(n:ℝ)*Real.log (2*(D:ℝ))*((2*(e:ℝ))*(2*(e:ℝ)+3))*Real.log ((n:ℝ)+1) +
++       kBound C e m D ≤ kBound C e (2*m) D := by
++  let x := 2*(e:ℝ)*m
++  let L := Real.log (2*(D:ℝ))
++  have heR : (1:ℝ) ≤ e := by exact_mod_cast he
++  have hmR : (1:ℝ) ≤ m := by exact_mod_cast hn.trans hnm
++  have hDR : (1:ℝ) ≤ D := by exact_mod_cast hD
++  have hx : 2 ≤ x := by dsimp [x]; nlinarith [mul_le_mul heR hmR (by norm_num) (Nat.cast_nonneg e)]
++  have hx1 : 1 ≤ x := by linarith
++  have hL : 1/2 ≤ L := by
++    have h : Real.log 2 ≤ L := Real.log_le_log (by norm_num) (by linarith)
++    linarith [Real.log_two_gt_d9]
++  have hlocal := (add_le_add (local_polynomial_mono e n m D hnm hD) le_rfl).trans
++    (K.numFin_explicit (29/10) e m D he (hn.trans hnm) hD)
++  have hmono : kBound (max (29/10) (29/10)+3/100) e m D ≤ kBound C e m D := by
++    apply Real.exp_le_exp.mpr
++    exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hx1 (by norm_num; linarith)) (by linarith : 0 ≤ L)
++  have hpos := (Real.exp_pos ((x^(29/10:ℝ))*L)).le
++  change 0 ≤ kBound (29/10) e m D at hpos
++  have hlocal' := hlocal.trans hmono
++  have hadd : 4*(n:ℝ)*Real.log (2*(D:ℝ))*((2*(e:ℝ))*(2*(e:ℝ)+3))*Real.log ((n:ℝ)+1) +
++      kBound C e m D ≤ 2*kBound C e m D := by linarith only [hlocal',hpos]
++  apply hadd.trans
++  let A := x^C*L
++  have hxC : 2 ≤ x^C := hx.trans (by simpa using Real.rpow_le_rpow_of_exponent_le hx1 (show (1:ℝ) ≤ C by linarith))
++  have hA : 1 ≤ A := by dsimp only [A]; nlinarith only [mul_le_mul hxC hL (by norm_num) (Real.rpow_nonneg (by linarith) C)]
++  have h2C : 2 ≤ (2:ℝ)^C := by
++    simpa using Real.rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ) ≤ 2) (show (1:ℝ) ≤ C by linarith)
++  calc 2*kBound C e m D ≤ Real.exp A * Real.exp A :=
++          mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp A]) (Real.exp_nonneg A)
++    _ = Real.exp (A+A) := (Real.exp_add _ _).symm
++    _ ≤ kBound C e (2*m) D := by
++      unfold kBound
++      push_cast
++      rw [show 2*(e:ℝ)*(2*m)=2*x by dsimp [x]; ring,Real.mul_rpow (by norm_num) (by linarith)]
++      apply Real.exp_le_exp.mpr
++      change A+A ≤ (2:ℝ)^C*x^C*L
++      nlinarith only [mul_le_mul_of_nonneg_right h2C (show 0 ≤ A by linarith),show A = x^C*L from rfl]
++
++theorem UpperTheory.V.ZK.sFinal_at (C : ℝ) (hPT : GlobalTheory.Published.PoitouTateDuality)
++    (hLF : LocalFinitenessK) (hLTD : LocalTateDualityK) (hC : ShaK C) :
++    LemmaK (max C (29 / 10) + 3 / 100) := by
++  exact sFinal_of_degree_estimate C _ id id (K.numFin_explicit C) hPT hLF hLTD hC
++
++theorem UpperTheory.V.ZK.sFinal : UpperTheory.V.ZK.SFinal := by
++  rintro hPT hLF hLTD ⟨C, hC⟩
++  exact ⟨_, sFinal_at C hPT hLF hLTD hC⟩
+--- /dev/null
++++ b/src/Development/AutomorphicArithmetic/AutomorphicVarieties/ModularityArgument/ClassCounting/SeparatedLayerEstimate.lean
+@@ -0,0 +1,388 @@
++module
++
++public import Development.AutomorphicArithmetic.AutomorphicVarieties.ModularityArgument.ClassCounting.IntegralConductor
++
++@[expose] public section
++
++open NumberField UpperTheory.V.KL
++namespace UpperTheory.V.ZK
++
++private theorem finite_discr (D D' d w r t u v : ℕ) (hD : 1 ≤ D)
++    (hd : d ≤ t) (hw : w ≤ (2*D)^u) (hr : r ≤ v) (hdisc : D' ≤ D^d*w^r) :
++    D' ≤ (2*D)^(t+u*v) := by
++  apply hdisc.trans
++  rw [pow_add,pow_mul]
++  exact Nat.mul_le_mul
++    ((Nat.pow_le_pow_left (show D ≤ 2*D by omega) _).trans (Nat.pow_le_pow_right (by omega) hd))
++    ((Nat.pow_le_pow_left hw _).trans (Nat.pow_le_pow_right (by positivity) hr))
++
++private theorem clog_to_log (x : ℕ) (hx : 4 ≤ x) :
++    (Nat.clog 2 x:ℝ)+1 ≤ 4*Real.log x := by
++  have hk := Nat.clog_pos (by decide : 1 < 2) (show 1 < x by omega)
++  have hp := Nat.pow_pred_clog_lt_self 2 (show 1 < x by omega)
++  have hpr : (2:ℝ)^(Nat.clog 2 x-1) ≤ (x:ℝ) := by exact_mod_cast hp.le
++  have hl := Real.log_le_log (by positivity) hpr
++  rw [Real.log_pow, Nat.cast_sub (by omega), Nat.cast_one] at hl
++  have hxR : (4:ℝ) ≤ x := by exact_mod_cast hx
++  have hxL : 1 ≤ Real.log x := by
++    have h := Real.log_le_log (by norm_num : (0:ℝ) < 2^2) (by linarith : (2:ℝ)^2 ≤ x)
++    rw [Real.log_pow] at h; norm_num at h; linarith [Real.log_two_gt_d9]
++  have hkR : (1:ℝ) ≤ Nat.clog 2 x := by exact_mod_cast hk
++  nlinarith only [hl,hxL,mul_nonneg (show 0 ≤ (Nat.clog 2 x:ℝ)-1 by linarith)
++    (show 0 ≤ Real.log 2-1/2 by linarith [Real.log_two_gt_d9])]
++
++private theorem rank_exponent_cubic (e n k : ℕ) (he : 1 ≤ e) (hn : 1 ≤ n) :
++    let x := 2*e*n
++    3*finiteRankExponent (3*x+(k+4)*(6*x)) (2*k+4) (k+2) (120*e^2*n) (10*e) (3*e) ≤
++      4000000000*(k+1)*e^8*n^3 := by
++  obtain ⟨u,rfl⟩ := Nat.exists_eq_add_of_le he
++  obtain ⟨v,rfl⟩ := Nat.exists_eq_add_of_le hn
++  dsimp only
++  simp only [finiteRankExponent]
++  ring_nf
++  omega
++
++private noncomputable def cubicBound (E n D : ℕ) : ℝ :=
++  Real.exp (32000000000*(E:ℝ)^8*(n:ℝ)^3*Real.log (2*(E:ℝ)*n)*Real.log (2*(D:ℝ)))
++
++private theorem layer_cubic (E n D d w : ℕ) (F : Type) [Field F] [NumberField F]
++    (hF : IsTotallyComplex F) (hE : 1 ≤ E) (hn : 2 ≤ n) (hD : 1 ≤ D)
++    (hdeg : Module.finrank ℚ F = d*n) (hd : d ≤ 6*(E+1)) (hw : w ≤ 2*Module.finrank ℚ F)
++    (hdisc : (discr F).natAbs ≤ D^d*w^Module.finrank ℚ F) :
++    Real.log (tc F (4*E+6) (2*E+1)) + Real.log (tc F (4*E+6) (2*E)) +
++      (2*(E:ℝ)*Module.finrank ℚ F)^9*Real.log (2*((discr F).natAbs:ℝ)) ≤ cubicBound E n D := by
++  let X := 2*E*n
++  let k := Nat.clog 2 X
++  let r := Module.finrank ℚ F
++  let N := 4*E+6
++  let L := Real.log (2*(D:ℝ))
++  let a := 3*X+(k+4)*(6*X)
++  let A := 4000000000*((k:ℝ)+1)*(E:ℝ)^8*(n:ℝ)^3*L
++  have he : 4*E ≤ X := by dsimp only [X]; nlinarith only [Nat.mul_le_mul_left E hn]
++  have hX : 4 ≤ X := by omega
++  have hN : N ≤ 3*X := by dsimp only [N]; omega
++  have hd' : d ≤ 3*X := by omega
++  have hr : r ≤ 6*X := by
++    dsimp only [r,X]; rw [hdeg]
++    nlinarith only [Nat.mul_le_mul_right n (show d ≤ 12*E by omega)]
++  have hdim : KT.dd F N ≤ 15*X^2 := by
++    change r*N ≤ 15*X^2
++    have hN' : 2*N ≤ 5*X := by dsimp only [N]; omega
++    nlinarith only [Nat.mul_le_mul hr hN']
++  have hBk := (Nat.le_pow_clog (by decide : 1<2) X).trans
++    (Nat.pow_le_pow_left (show 2 ≤ 2*D by omega) k)
++  change X ≤ (2*D)^k at hBk
++  have powBase (v : ℕ) : 2^v ≤ (2*D)^v := Nat.pow_le_pow_left (by omega) v
++  have hwB : w ≤ (2*D)^(k+4) := by
++    rw [pow_add]
++    have h12 : 12 ≤ (2*D)^4 := (by decide : 12 ≤ 2^4).trans (powBase 4)
++    change w ≤ 2*r at hw
++    nlinarith only [Nat.mul_le_mul hBk h12,hr,hw]
++  have hDB := finite_discr D (discr F).natAbs d w r (3*X) (k+4) (6*X) hD hd' hwB hr hdisc
++  have huB : KT.dd F N ≤ (2*D)^(2*k+4) := by
++    rw [pow_add,Nat.mul_comm 2 k,pow_mul]
++    have h15 : 15 ≤ (2*D)^4 := (by decide : 15 ≤ 2^4).trans (powBase 4)
++    nlinarith only [Nat.mul_le_mul (Nat.pow_le_pow_left hBk 2) h15,hdim]
++  have hNB : N ≤ (2*D)^(k+2) := by
++    rw [pow_add]
++    have h3 : 3 ≤ (2*D)^2 := (by decide : 3 ≤ 2^2).trans (powBase 2)
++    nlinarith only [Nat.mul_le_mul hBk h3,hN]
++  have hXr : (4:ℝ) ≤ X := by exact_mod_cast hX
++  have hDR : (1:ℝ) ≤ D := by exact_mod_cast hD
++  have hL : 1/2 ≤ L := by
++    have : Real.log 2 ≤ L := Real.log_le_log (by norm_num) (by linarith)
++    linarith [Real.log_two_gt_d9]
++  have hL0 : 0 ≤ L := by linarith
++  have H (m : ℕ) (hm : m ≤ 2*E+1) : Real.log (tc F N m) ≤ Real.exp A := by
++    have hb : 2*D ≤ (2*D)^3 := by
++      simpa only [pow_one] using Nat.pow_le_pow_right (by omega : 0 < 2*D) (by decide : 1 ≤ 3)
++    have hEN : N ≤ 10*E := by dsimp [N]; omega
++    have hdims : KT.dd F N ≤ 120*E^2*n := by
++      change r*N ≤ 120*E^2*n
++      dsimp only [X] at hr
++      nlinarith only [Nat.mul_le_mul hr hEN]
++    have h := finite_rank_torsion F hF N m ((2*D)^3) a (2*k+4) (k+2) (120*E^2*n) (10*E) (3*E)
++      (le_trans (by decide : 6 ≤ 2^3) (Nat.pow_le_pow_left (by omega) _))
++      (hDB.trans (Nat.pow_le_pow_left hb _)) (huB.trans (Nat.pow_le_pow_left hb _))
++      (hNB.trans (Nat.pow_le_pow_left hb _)) hdims hEN (by omega)
++    have he' := rank_exponent_cubic E n k (by omega) (by omega)
++    apply h.trans (Real.exp_le_exp.mpr ?_)
++    push_cast
++    rw [Real.log_pow]
++    have hcast := (Nat.cast_le (α:=ℝ)).mpr he'
++    push_cast at hcast
++    change _*(3*L) ≤ A
++    dsimp only [A,a,X]; nlinarith only [mul_le_mul_of_nonneg_right hcast hL0]
++  let Z := Real.log (2*((discr F).natAbs:ℝ))
++  have hDF : (1:ℝ) ≤ (discr F).natAbs := by exact_mod_cast (Int.natAbs_pos.mpr (discr_ne_zero F))
++  have hZ0 : 0 ≤ Z := Real.log_nonneg (by linarith)
++  have hZ : Z ≤ ((a:ℝ)+1)*L := by
++    have hc : 2*(discr F).natAbs ≤ (2*D)^(a+1) := by
++      rw [pow_succ]; nlinarith only [Nat.mul_le_mul (show 2 ≤ 2*D by omega) hDB]
++    have hR : 2*((discr F).natAbs:ℝ) ≤ (2*(D:ℝ))^(a+1) := by exact_mod_cast hc
++    have hl := Real.log_le_log (by positivity) hR
++    rw [Real.log_pow] at hl; push_cast at hl; exact hl
++  have hbase : 2*(E:ℝ)*r ≤ 3*(X:ℝ)^2 := by
++    exact_mod_cast (show 2*E*r ≤ 3*X^2 by nlinarith only [Nat.mul_le_mul he hr])
++  have ha : a+1 ≤ 34*(k+1)*X := by dsimp only [a]; nlinarith only [hX,Nat.zero_le (X*k)]
++  have hX1 : (X:ℝ) ≤ (X:ℝ)^2 := by nlinarith [sq_nonneg ((X:ℝ)-1)]
++  have hkR : (1:ℝ) ≤ (k:ℝ)+1 := by have := Nat.cast_nonneg (α:=ℝ) k; linarith
++  have hEN : 100*(X:ℝ)^2 ≤ 4000000000*(E:ℝ)^8*(n:ℝ)^3 := by
++    have hrE : (1:ℝ) ≤ E := by exact_mod_cast hE
++    have hrN : (1:ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
++    have hpE := pow_le_pow_right₀ hrE (by decide : 2 ≤ 8)
++    have hpN := pow_le_pow_right₀ hrN (by decide : 2 ≤ 3)
++    have h := mul_le_mul hpE hpN (sq_nonneg _) (by positivity)
++    dsimp only [X]; push_cast
++    nlinarith only [h,show 0≤(E:ℝ)^2*n^2 by positivity]
++  have hAlo : 100*((k:ℝ)+1)*(X:ℝ)^2*L ≤ A := by
++    dsimp only [A]; nlinarith only [mul_le_mul_of_nonneg_right hEN (show 0 ≤ ((k:ℝ)+1)*L by positivity)]
++  have hpoly : (2*(E:ℝ)*r)^9 * Z ≤ Real.exp A := by
++    have hlog : 9*Real.log (3*(X:ℝ)^2)+Z ≤ A := by
++      have h := Real.log_le_sub_one_of_pos (show 0 < 3*(X:ℝ)^2 by positivity)
++      have haR : (a:ℝ)+1 ≤ 34*((k:ℝ)+1)*X := by exact_mod_cast ha
++      have hXL := mul_le_mul_of_nonneg_right hL (show 0 ≤ (X:ℝ)^2 by positivity)
++      have hks := mul_le_mul_of_nonneg_right hkR (show 0 ≤ (X:ℝ)^2*L by positivity)
++      nlinarith only [h,hZ,mul_le_mul_of_nonneg_right haR hL0,hXL,hks,hAlo,
++        mul_le_mul_of_nonneg_right hX1 (show 0 ≤ ((k:ℝ)+1)*L by positivity)]
++    calc _ ≤ (3*(X:ℝ)^2)^9*Real.exp Z := mul_le_mul (pow_le_pow_left₀ (by positivity) hbase 9)
++              (by linarith [Real.add_one_le_exp Z]) hZ0 (by positivity)
++      _ = Real.exp (9*Real.log (3*(X:ℝ)^2)+Z) := by
++          rw [Real.exp_add,show (9:ℝ)=(9:ℕ) by norm_num,Real.exp_nat_mul,Real.exp_log (show 0 < 3*(X:ℝ)^2 by positivity)]
++      _ ≤ _ := Real.exp_le_exp.mpr hlog
++  have hkL := clog_to_log X hX
++  have hscale : A+A ≤ 32000000000*(E:ℝ)^8*n^3*Real.log X*L := by
++    dsimp only [A,k]
++    nlinarith only [mul_le_mul_of_nonneg_right hkL (show 0 ≤ (E:ℝ)^8*n^3*L by positivity)]
++  have hA : 2 ≤ A := by
++    have hxl := mul_le_mul_of_nonneg_right hL (show 0 ≤ (X:ℝ)^2 by positivity)
++    have hks := mul_le_mul_of_nonneg_right hkR (show 0 ≤ (X:ℝ)^2*L by positivity)
++    nlinarith only [hAlo,hks,hxl,hX1,hXr]
++  unfold cubicBound
++  have hx : (X:ℝ)=2*(E:ℝ)*n := by dsimp [X]; push_cast; ring
++  rw [← hx]
++  calc _ ≤ 3*Real.exp A := by linarith only [H (2*E+1) le_rfl,H (2*E) (by omega),hpoly]
++    _ ≤ Real.exp A*Real.exp A := mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp A]) (Real.exp_nonneg A)
++    _ ≤ _ := by rw [← Real.exp_add]; exact Real.exp_le_exp.mpr hscale
++
++/-- Separate the field degree from the weight before bounding the integral orbit product. -/
++theorem sha_field_cubic (B : ℕ → ℕ → ℕ → ℝ)
++    (bound : ∀ E n D : ℕ, 1 ≤ E → 2 ≤ n → 1 ≤ D →
++      Real.exp (32000000000*(E:ℝ)^8*(n:ℝ)^3*Real.log (2*(E:ℝ)*n)*Real.log (2*(D:ℝ))) ≤ B E n D)
++    (hFew : SFew) (hCount : SCount) (hSha : SSha) (hLayer : LayerWithDegree (fun E _ => 6*(E+1))) :
++    ∀ (l : ℕ) [Fact l.Prime] (L : Type) [Field L] [NumberField L],
++      IsTotallyComplex L → HasMuQ l L → ∀ E : ℕ, 1 ≤ E →
++        ∃ s : ℕ, LDataCardLeFinrank.shaInv L l E = s ∧ s*Real.log l ≤
++          B E (Module.finrank ℚ L) (discr L).natAbs := by
++  apply sha_from_layer (fun E _ => 6*(E+1)) B hFew hCount hSha hLayer
++  intro E n D d w F _ _ hF hE hn hD hr1 hdeg hd hw hdisc
++  exact (layer_cubic E n D d w F hF hE hn hD hdeg hd hw hdisc).trans (bound E n D hE hn hD)
++
++private theorem cubic_joint (E n D : ℕ) (hE : 1 ≤ E) (hn : 2 ≤ n) (hD : 1 ≤ D) :
++    cubicBound E n D ≤ Real.exp (8000000*(2*(E:ℝ)*n)^8*Real.log (2*(E:ℝ)*n)*Real.log (2*(D:ℝ))) := by
++  have hnR : (2:ℝ) ≤ n := by exact_mod_cast hn
++  have heR : (1:ℝ) ≤ E := by exact_mod_cast hE
++  have hdR : (1:ℝ) ≤ D := by exact_mod_cast hD
++  have hn5 := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 2) hnR 5
++  have hcoeff : 32000000000*(E:ℝ)^8*n^3 ≤ 8000000*(2*(E:ℝ)*n)^8 := by
++    nlinarith only [mul_le_mul_of_nonneg_right hn5 (show 0≤(E:ℝ)^8*n^3 by positivity),show 0≤(E:ℝ)^8*n^3 by positivity]
++  unfold cubicBound
++  apply Real.exp_le_exp.mpr
++  exact mul_le_mul_of_nonneg_right
++    (mul_le_mul_of_nonneg_right hcoeff (Real.log_nonneg (by nlinarith)))
++    (Real.log_nonneg (by linarith))
++
++/-- Absorbing the field degree into the joint parameter gives the simpler
++weight-only estimate used by the window argument. -/
++theorem sha_eight_orbit (B : ℕ → ℕ → ℕ → ℝ)
++    (bound : ∀ E n D : ℕ, 1 ≤ E → 2 ≤ n → 1 ≤ D →
++      Real.exp (8000000*(2*(E:ℝ)*n)^8*Real.log (2*(E:ℝ)*n)*Real.log (2*(D:ℝ))) ≤ B E n D)
++    (hFew : SFew) (hCount : SCount) (hSha : SSha) (hLayer : LayerWithDegree (fun E _ => 6*(E+1))) :
++    ∀ (l : ℕ) [Fact l.Prime] (L : Type) [Field L] [NumberField L],
++      IsTotallyComplex L → HasMuQ l L → ∀ E : ℕ, 1 ≤ E →
++        ∃ s : ℕ, LDataCardLeFinrank.shaInv L l E = s ∧ s*Real.log l ≤
++          B E (Module.finrank ℚ L) (discr L).natAbs := by
++  apply sha_field_cubic B _ hFew hCount hSha hLayer
++  intro E n D hE hn hD
++  exact (cubic_joint E n D hE hn hD).trans (bound E n D hE hn hD)
++
++private theorem absorb_log_eight (x L δ : ℝ) (R : ℕ) (hx : 4 ≤ x) (hL : 0 ≤ L) (hδ : 0 < δ)
++    (hR : 1 ≤ R) (hRδ : 8000000 ≤ (R:ℝ)^8*δ) :
++    8000000*x^8*Real.log x*L ≤ ((R:ℝ)*x)^(8+δ)*L := by
++  have hx0 : 0 < x := by linarith
++  have hRr : (1:ℝ) ≤ R := by exact_mod_cast hR
++  have hr : (R:ℝ)^8 ≤ (R:ℝ)^(8+δ) := by
++    rw [← Real.rpow_natCast]
++    exact Real.rpow_le_rpow_of_exponent_le hRr (by norm_num; linarith)
++  have hlx : 0 ≤ Real.log x := Real.log_nonneg (by linarith)
++  have hlog : δ*Real.log x ≤ x^δ := by
++    have h := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hx0 δ)
++    rw [Real.log_rpow hx0] at h
++    linarith
++  have hbase : 8000000*Real.log x ≤ (R:ℝ)^(8+δ)*x^δ := by
++    nlinarith only [mul_le_mul_of_nonneg_right hRδ hlx,mul_le_mul_of_nonneg_left hlog (show 0 ≤ (R:ℝ)^8 by positivity),
++      mul_le_mul_of_nonneg_right hr (Real.rpow_nonneg hx0.le δ)]
++  rw [Real.mul_rpow (Nat.cast_nonneg _) hx0.le, Real.rpow_add hx0, show (8:ℝ)=(8:ℕ) by norm_num, Real.rpow_natCast]
++  norm_num only [Nat.cast_ofNat]
++  nlinarith only [mul_le_mul_of_nonneg_right hbase (show 0 ≤ x^8*L by positivity)]
++
++/-- The field-degree allowance is linear for every weight power above eight. -/
++theorem sha_weight_eight (δ : ℝ) (R : ℕ) (hδ : 0 < δ) (hR : 1 ≤ R) (hRδ : 8000000 ≤ (R:ℝ)^8*δ)
++    (hFew : SFew) (hCount : SCount) (hSha : SSha) (hLayer : LayerWithDegree (fun E _ => 6*(E+1))) :
++    ∀ (l : ℕ) [Fact l.Prime] (L : Type) [Field L] [NumberField L],
++      IsTotallyComplex L → HasMuQ l L → ∀ E : ℕ, 1 ≤ E →
++        ∃ s : ℕ, LDataCardLeFinrank.shaInv L l E = s ∧ s*Real.log l ≤
++          kBound (8+δ) E (R*Module.finrank ℚ L) (discr L).natAbs := by
++  apply sha_eight_orbit (fun E n D => kBound (8+δ) E (R*n) D) _ hFew hCount hSha hLayer
++  intro E n D he hn hD
++  let x := 2*(E:ℝ)*n
++  have hx : 4 ≤ x := by dsimp [x]; exact_mod_cast (show 4 ≤ 2*E*n by nlinarith only [Nat.mul_le_mul he hn])
++  have hDr : (1:ℝ) ≤ D := by exact_mod_cast hD
++  have h := absorb_log_eight x (Real.log (2*(D:ℝ))) δ R hx (Real.log_nonneg (by linarith)) hδ hR hRδ
++  have hscale : 2*(E:ℝ)*(R*n:ℕ) = (R:ℝ)*x := by dsimp [x]; push_cast; ring
++  unfold kBound; rw [hscale]; exact Real.exp_le_exp.mpr h
++/-- Uniform original-degree estimate using the separate rank and weight bounds in the layer. -/
++theorem sha_uniform_forty_seven_thirds (hFew : SFew) (hCount : SCount) (hSha : SSha)
++    (hLayer : LayerWithDegree (fun E n => if E=1 ∧ n=2 then 9 else 6*(E+1))) : ShaK (47/3) := by
++  let B := fun E n D => if 3 ≤ D then kBound (47/3) E n D else cubicBound E n D
++  suffices h : ∀ (l : ℕ) [Fact l.Prime] (L : Type) [Field L] [NumberField L],
++      IsTotallyComplex L → HasMuQ l L → ∀ E : ℕ, 1 ≤ E →
++        ∃ s : ℕ, LDataCardLeFinrank.shaInv L l E = s ∧ s*Real.log l ≤
++          B E (Module.finrank ℚ L) (discr L).natAbs by
++    intro l _ L _ _ hc hmu E he
++    have hrank := InfinitePlace.card_add_two_mul_card_eq_rank L
++    rw [nrRealPlaces_eq_zero_iff.mpr hc] at hrank
++    have hp := Module.finrank_pos (R:=ℚ) (M:=L)
++    have hdisc := abs_discr_gt_two (K:=L) (by omega)
++    rw [Int.abs_eq_natAbs] at hdisc
++    have hD : 3 ≤ (discr L).natAbs := by omega
++    simpa only [B,ite_eq_left hD] using h l L hc hmu E he
++  apply sha_from_layer _ B hFew hCount hSha hLayer
++  intro E n D d w F _ _ hF hE hn hD hr1 hdeg hdcap hw hdisc
++  change d ≤ if E=1 ∧ n=2 then 9 else 6*(E+1) at hdcap
++  have hd : d ≤ 6*(E+1) := by split at hdcap <;> omega
++  have hcubic := layer_cubic E n D d w F hF hE hn hD hdeg hd hw hdisc
++  by_cases h3 : 3≤D
++  swap
++  · simpa only [B,ite_eq_right h3] using hcubic
++  dsimp only [B]; rw [ite_eq_left h3]
++  let x := 2*(E:ℝ)*n
++  let L := Real.log (2*(D:ℝ))
++  have hx : 4 ≤ x := by dsimp [x]; exact_mod_cast (show 4 ≤ 2*E*n by nlinarith only [Nat.mul_le_mul hE hn])
++  have hx0 : 0 < x := by linarith
++  have hDr : (1:ℝ) ≤ D := by exact_mod_cast hD
++  have hL : 1/2 ≤ L := by
++    have : Real.log 2 ≤ L := Real.log_le_log (by norm_num) (by linarith)
++    linarith [Real.log_two_gt_d9]
++  have root_bound (a : ℝ) (ha : 0 ≤ a) (h : a^3 ≤ x^2) : a ≤ x^(2/3:ℝ) := by
++    apply (Real.rpow_le_rpow_iff ha (Real.rpow_nonneg hx0.le _) (by norm_num : (0:ℝ)<3)).mp
++    rw [← Real.rpow_mul hx0.le, show (2/3:ℝ)*3=2 by norm_num]
++    simpa only [Real.rpow_ofNat] using h
++  have split_power : x^(47/3:ℝ) = x^15*x^(2/3:ℝ) := by
++    rw [show (47/3:ℝ) = 15+2/3 by norm_num, Real.rpow_add hx0, Real.rpow_ofNat]
++  by_cases hEn : E*n<6
++  swap
++  · apply hcubic.trans ((cubic_joint E n D hE hn hD).trans (Real.exp_le_exp.mpr ?_))
++    have hx12 : 12 ≤ x := by dsimp only [x]; exact_mod_cast (show 12 ≤ 2*E*n by nlinarith only [show 6 ≤ E*n by omega])
++    have hs := root_bound 5 (by norm_num)
++      ((by norm_num : (5:ℝ)^3 ≤ 12^2).trans (pow_le_pow_left₀ (by norm_num) hx12 2))
++    have hp := mul_le_mul (pow_le_pow_left₀ (by norm_num : (0:ℝ)≤12) hx12 6) hs
++      (by norm_num : (0:ℝ)≤5) (by positivity)
++    have hl := Real.log_le_sub_one_of_pos hx0
++    change 8000000*x^8*Real.log x*L ≤ x^(47/3:ℝ)*L
++    rw [split_power]
++    apply mul_le_mul_of_nonneg_right _ (by linarith)
++    nlinarith only [mul_le_mul_of_nonneg_right (show Real.log x ≤ x by linarith) (show 0 ≤ 8000000*x^8 by positivity),
++      mul_le_mul_of_nonneg_right hp (show 0 ≤ x^9 by positivity),show 0 ≤ x^9 by positivity]
++  let r := Module.finrank ℚ F
++  let N := 4*E+6
++  let A := (if E=1 ∧ n=2 then 2600000000 else 1400000000000)*L
++  have hB6 : 6 ≤ 2*D := by omega
++  have hpow (k : ℕ) : 6^k ≤ (2*D)^k := Nat.pow_le_pow_left hB6 k
++  have hEr : E ≤ 2 := by have hh := Nat.mul_le_mul_left E hn; omega
++  have hd18 : d ≤ 18 := by omega
++  have hr72 : r ≤ 72 := by
++    dsimp [r]; rw [hdeg]; nlinarith only [Nat.mul_le_mul_right n (show d ≤ 12*E by omega),hEn]
++  have hw144 : w ≤ 144 := by change w ≤ 2*r at hw; omega
++  have hN14 : N ≤ 14 := by dsimp only [N]; omega
++  have hd234 := finite_discr D (discr F).natAbs d w r 18 3 72 hD hd18
++    (hw144.trans ((by decide : 144 ≤ 6^3).trans (hpow 3))) hr72 hdisc
++  have H (m : ℕ) (hm : m ≤ 2*E+1) : Real.log (tc F N m) ≤ Real.exp A := by
++    dsimp only [A]
++    by_cases ht : E=1 ∧ n=2
++    · have ⟨he1,hn2⟩ := ht
++      rw [ite_eq_left ht]
++      have hd9 : d ≤ 9 := by simpa [he1,hn2] using hdcap
++      have hr18 : r ≤ 18 := by dsimp only [r]; rw [hdeg,hn2]; omega
++      have hw36 : w ≤ 36 := by change w ≤ 2*r at hw; omega
++      have hN10 : N=10 := by simp [N,he1]
++      have hu : KT.dd F N ≤ 180 := by change r*N ≤ 180; rw [hN10]; omega
++      have ha := finite_discr D (discr F).natAbs d w r 9 2 18 hD hd9
++        (hw36.trans (by simpa using hpow 2)) hr18 hdisc
++      have h := finite_rank_torsion F hF N m (2*D) 45 3 2 180 10 3 hB6 ha
++        (hu.trans (le_trans (by decide : 180 ≤ 6^3) (hpow 3)))
++        (le_trans (by omega : N ≤ 6^2) (hpow 2)) hu hN10.le (by omega)
++      apply h.trans (Real.exp_le_exp.mpr ?_)
++      push_cast
++      norm_num [finiteRankExponent]
++      change _ ≤ 2600000000*Real.log (2*(D:ℝ))
++      linarith only [hL,show L=Real.log (2*(D:ℝ)) by rfl]
++    · rw [ite_eq_right ht]
++      have hu : KT.dd F N ≤ 1008 := by change r*N ≤ 1008; exact Nat.mul_le_mul hr72 hN14
++      have h := finite_rank_torsion F hF N m (2*D) 234 4 2 1008 14 5 hB6 hd234
++        (hu.trans ((by decide : 1008 ≤ 6^4).trans (hpow 4)))
++        (hN14.trans ((by decide : 14 ≤ 6^2).trans (hpow 2))) hu hN14 (by omega)
++      apply h.trans (Real.exp_le_exp.mpr ?_)
++      push_cast
++      norm_num [finiteRankExponent]
++      change _ ≤ 1400000000000*Real.log (2*(D:ℝ))
++      linarith only [hL,show L=Real.log (2*(D:ℝ)) by rfl]
++  let Z := Real.log (2*((discr F).natAbs:ℝ))
++  have hDF : (1:ℝ) ≤ (discr F).natAbs := by exact_mod_cast (Int.natAbs_pos.mpr (discr_ne_zero F))
++  have hZ0 : 0 ≤ Z := Real.log_nonneg (by linarith)
++  have hZ : Z ≤ 235*L := by
++    have h : 2*(discr F).natAbs ≤ (2*D)^235 := by
++      rw [show 235=234+1 by norm_num,pow_succ]
++      change (discr F).natAbs ≤ (2*D)^234 at hd234
++      exact (Nat.mul_le_mul (show 2≤2*D by omega) hd234).trans_eq (Nat.mul_comm _ _)
++    have hr : 2*((discr F).natAbs:ℝ) ≤ (2*(D:ℝ))^235 := by exact_mod_cast h
++    have hl := Real.log_le_log (by positivity) hr
++    simpa only [Real.log_pow,Nat.cast_ofNat,Z,L] using hl
++  have hbase : 2*(E:ℝ)*r ≤ 288 := by exact_mod_cast (show 2*E*r ≤ 288 by nlinarith only [Nat.mul_le_mul hEr hr72])
++  have hpoly : (2*(E:ℝ)*r)^9*Z ≤ Real.exp A := by
++    have hlog : 9*Real.log 288+Z ≤ A := by
++      have h := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<288)
++      dsimp only [A]; split <;> linarith only [h,hZ,hL]
++    calc _ ≤ (288:ℝ)^9*Real.exp Z := mul_le_mul (pow_le_pow_left₀ (by positivity) hbase 9)
++              (by linarith [Real.add_one_le_exp Z]) hZ0 (by positivity)
++      _ = Real.exp (9*Real.log 288+Z) := by
++          rw [Real.exp_add,show (9:ℝ)=(9:ℕ) by norm_num,Real.exp_nat_mul,Real.exp_log (by norm_num : (0:ℝ)<288)]
++      _ ≤ _ := Real.exp_le_exp.mpr hlog
++  have hs : A+2 ≤ x^(47/3:ℝ)*L := by
++    dsimp only [A]
++    by_cases ht : E=1 ∧ n=2
++    · rw [ite_eq_left ht]
++      have hx4 : x=4 := by norm_num [x,ht.1,ht.2]
++      have ht := root_bound (5/2) (by norm_num) (by rw [hx4]; norm_num)
++      rw [split_power,hx4]
++      rw [hx4] at ht
++      nlinarith only [mul_le_mul_of_nonneg_right ht (show 0 ≤ L by linarith),hL]
++    · rw [ite_eq_right ht]
++      have hEn : E*n ≥ 3 := by
++        by_cases h1 : E=1
++        · rw [h1,one_mul]; omega
++        · nlinarith only [Nat.mul_le_mul (show 2 ≤ E by omega) hn]
++      have hx6 : 6 ≤ x := by dsimp [x]; exact_mod_cast (show 6 ≤ 2*E*n by nlinarith only [hEn])
++      have ht := root_bound (33/10) (by norm_num)
++        ((by norm_num : (33/10:ℝ)^3 ≤ 6^2).trans (pow_le_pow_left₀ (by norm_num) hx6 2))
++      have hpow := mul_le_mul (pow_le_pow_left₀ (by norm_num : (0:ℝ)≤6) hx6 15) ht
++        (by norm_num : (0:ℝ) ≤ 33/10) (by positivity)
++      rw [split_power]
++      nlinarith only [mul_le_mul_of_nonneg_right hpow (show 0 ≤ L by linarith),hL]
++  change _ ≤ Real.exp (x^(47/3:ℝ)*L)
++  calc _ ≤ 3*Real.exp A := by linarith only [H (2*E+1) le_rfl,H (2*E) (by omega),hpoly]
++    _ ≤ Real.exp 2*Real.exp A := mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp (2:ℝ)]) (Real.exp_nonneg A)
++    _ ≤ _ := by rw [← Real.exp_add]; apply Real.exp_le_exp.mpr; linarith
++
++
++end UpperTheory.V.ZK
+--- a/src/Development/EtaleCohomology/CyclotomicDiscriminants/SLayerCut.lean
++++ b/src/Development/EtaleCohomology/CyclotomicDiscriminants/SLayerCut.lean
+@@ -56,17 +56,23 @@
+     exact LinearMap.range_comp_le_range _ _
+   exact Module.length_le_of_surjective (Submodule.factor hr) (Submodule.factor_surjective hr)
+ 
+-theorem goal_of : UpperTheory.V.ZK.SLayer := by
+-  intro L _ _ l E hl hμ hE
++/-- The relative layer degree grows at most linearly in the weight, uniformly in the base field. -/
++theorem goal_linear_cyclotomic (L : Type) [Field L] [NumberField L] (l E : ℕ) [hl : Fact l.Prime]
++    (hμ : HasMuQ l L) (hE : 1 ≤ E) :
++    ∃ (L' : Type) (_ : Field L') (_ : NumberField L') (c d : ℕ), IsTotallyComplex L' ∧ UpperTheory.V.ZK.TopRoot l c L' ∧
++      2 * E + 1 < l ^ c ∧ 2 * E + 1 < nrComplexPlaces L' ∧ Module.finrank ℚ L' = d * Module.finrank ℚ L ∧
++      d ≤ 6 * (E + 1) ∧ l ^ c ≤ 2 * Module.finrank ℚ L' ∧
++      (discr L').natAbs ≤ (discr L).natAbs ^ d * (l ^ c) ^ Module.finrank ℚ L' ∧
++      LDataCardLeFinrank.shaInv L l E ≤ LDataCardLeFinrank.shaInv L' l E ∧
++      (∃ (_ : Algebra L L') (j : ℕ), IsLayer l j L L') := by
+   have hp : l.Prime := hl.out
+   let Ω := AlgebraicClosure L
+-  let m := Nat.clog l (4 * E + 4)
+-  have hm1 : 4 * E + 4 ≤ l ^ m := Nat.le_pow_clog hp.one_lt _
+-  have hm2 : l ^ m ≤ l * (4 * E + 4) := by
+-    have h1 := Nat.pow_pred_clog_lt_self l (x := 4 * E + 4) (by omega)
+-    have h2 : 0 < m := Nat.clog_pos hp.one_lt (by omega)
+-    calc l ^ m = l * l ^ (m - 1) := by rw [← pow_succ', Nat.sub_add_cancel h2]
+-      _ ≤ _ := Nat.mul_le_mul_left _ h1.le
++  let m := Nat.clog l (6 * (E + 1)) - 1
++  have hmp : 0 < Nat.clog l (6 * (E + 1)) := Nat.clog_pos hp.one_lt (by omega)
++  have hm : 6 * (E + 1) ≤ l * l ^ m := by
++    rw [← pow_succ']
++    simpa only [m, Nat.sub_add_cancel hmp] using Nat.le_pow_clog hp.one_lt (6 * (E + 1))
++  have hm2 : l ^ m < 6 * (E + 1) := Nat.pow_pred_clog_lt_self l (by omega)
+   have hLay := (layerUniq L Ω l hμ).1 m
+   have hcyc := (Kum.fnCyc L Ω l (cZero l L + m)).1
+   let L' : Type := layF l L Ω m
+@@ -91,11 +97,27 @@
+         (Polynomial.cyclotomic.irreducible_rat (by rw [Nat.lcm_self]; exact hp.pos))
+       rw [Nat.lcm_self, Nat.totient_prime hp] at h1
+       omega
++  have hbase := (muQ L Ω l).2.2.2.1 hμ
++  have hn2 : 2 ≤ Module.finrank ℚ L := by
++    let _ : IsTotallyComplex L := hbase.1
++    have h := IsTotallyComplex.finrank L
++    omega
++  have hratio : 2 * l ≤ 3 * Module.finrank ℚ L := by omega
++  have hdim : 4 * (E + 1) ≤ Module.finrank ℚ L' := by
++    have := Nat.mul_le_mul_left (l ^ m) hratio
++    rw [hfin]
++    nlinarith only [hm, this]
++  have hzero : 1 ≤ cZero l L := by
++    have hq0 := (muQ L Ω l).2.2.1.1 hμ
++    unfold Base.qExp at hq0
++    split_ifs at hq0 <;> omega
+   have hpw : l ^ (cZero l L + m) ≤ l ^ cZero l L' := Nat.pow_le_pow_right hp.pos hle
+-  have hpm : l ^ m ≤ l ^ (cZero l L + m) := Nat.pow_le_pow_right hp.pos (by omega)
++  have hpm : l * l ^ m ≤ l ^ (cZero l L + m) := by
++    rw [← pow_succ']
++    exact Nat.pow_le_pow_right hp.pos (by omega)
+   refine ⟨L', inferInstance, inferInstance, cZero l L', l ^ m, htc, ⟨?_, fun h2 => ?_, (q1 _).2 le_rfl, fun h => ?_⟩,
+-    by omega, ?_, hfin, hm2.trans (Nat.mul_le_mul_right _ hln), Win.rootdeg L' l _ hp ((q1 _).2 le_rfl), ?_,
+-    sha_le L L' l E m hμ hE hLay⟩
++    by omega, ?_, hfin, hm2.le, Win.rootdeg L' l _ hp ((q1 _).2 le_rfl), ?_,
++    sha_le L L' l E m hμ hE hLay, ⟨inferInstance, m, hLay⟩⟩
+   · unfold Base.qExp at hq
+     split_ifs at hq <;> omega
+   · unfold Base.qExp at hq
+@@ -103,12 +125,32 @@
+   · have := (q1 _).1 h
+     omega
+   · have h1 := IsTotallyComplex.finrank L'
+-    have h2 : l ^ m ≤ l ^ m * Module.finrank ℚ L := Nat.le_mul_of_pos_right _ hpos
+     omega
+   · have h1 := disc_cyc L L' (l ^ (cZero l L + m)) (pow_ne_zero _ hp.ne_zero) (hc := hcyc)
+     rw [hdeg] at h1
+     exact h1.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hpw _))
+ 
++theorem goal_linear (L : Type) [Field L] [NumberField L] (l E : ℕ) [hl : Fact l.Prime]
++    (hμ : HasMuQ l L) (hE : 1 ≤ E) :
++    ∃ (L' : Type) (_ : Field L') (_ : NumberField L') (c d : ℕ), IsTotallyComplex L' ∧ UpperTheory.V.ZK.TopRoot l c L' ∧
++      2 * E + 1 < l ^ c ∧ 2 * E + 1 < nrComplexPlaces L' ∧ Module.finrank ℚ L' = d * Module.finrank ℚ L ∧
++      d ≤ 6 * (E + 1) ∧ l ^ c ≤ 2 * Module.finrank ℚ L' ∧
++      (discr L').natAbs ≤ (discr L).natAbs ^ d * (l ^ c) ^ Module.finrank ℚ L' ∧
++      LDataCardLeFinrank.shaInv L l E ≤ LDataCardLeFinrank.shaInv L' l E := by
++  obtain ⟨L', iF, iK, c, d, htc, htop, hroot, hplaces, hdegree, hd, horder, hdisc, hsha, _⟩ :=
++    goal_linear_cyclotomic L l E hμ hE
++  exact ⟨L', iF, iK, c, d, htc, htop, hroot, hplaces, hdegree, hd, horder, hdisc, hsha⟩
++
++theorem goal_of : UpperTheory.V.ZK.SLayer := by
++  intro L _ _ l E _ hμ hE
++  have hn : 1 ≤ Module.finrank ℚ L := Module.finrank_pos
++  have hmul := Nat.mul_le_mul_right (4 * E + 4) (show 2 ≤ Module.finrank ℚ L + 1 by omega)
++  have hcompat : 6 * (E + 1) ≤ (Module.finrank ℚ L + 1) * (4 * E + 4) := by omega
++  obtain ⟨L', iF, iK, c, d, htc, htop, hroot, hplaces, hdegree, hd, horder, hdisc, hsha⟩ :=
++    goal_linear L l E hμ hE
++  exact ⟨L', iF, iK, c, d, htc, htop, hroot, hplaces, hdegree,
++    hd.trans hcompat, horder, hdisc, hsha⟩
++
+ end LateralTheory.Q.SLayerCut
+ 
+ end
