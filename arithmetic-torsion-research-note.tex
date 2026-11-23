@@ -1,0 +1,500 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[left=.96in,right=.96in,top=.78in,bottom=.78in,footskip=.38in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[unicode,colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,pdfauthor={Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger},pdftitle={Torsion in number-field K-groups and quantitative bounds in the GRH archive}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.42em plus .12em minus .1em}
+\setlength{\abovedisplayskip}{.52em plus .15em minus .12em}
+\setlength{\belowdisplayskip}{.52em plus .15em minus .12em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.14}
+\raggedbottom
+\newcommand{\src}[1]{\textit{\small\detokenize{#1}.md}}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\QQ}{\mathbb Q}
+\begin{document}
+{\small\scshape Research note \hfill 22 November 2026}
+
+\vspace{.55em}
+{\raggedright\LARGE\bfseries Torsion in number-field \(K\)-groups and quantitative bounds in the GRH archive\par}
+\vspace{.4em}{\normalsize Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger\par}
+\vspace{.4em}
+
+\textbf{Abstract.}
+How large can the finite group \(K_{2e}(\mathcal O_F)\) be, and how much does its order change with the weight \(e\)? A degree-two argument using arithmetic lattices gives the paper bound
+\(\log|K_2(\mathcal O_F)|\le 2^{47[F:\QQ]}|\Delta_F|^{3/2}\), including the primes 2 and 3. A different argument determines individual cyclic factors throughout families of cyclotomic towers. In one dyadic family, a single Legendre symbol separates towers having constant wild kernel in each layer from towers having unbounded wild orders as the weight varies. Each alternative occurs for half the eligible primes. In some cubic fields the corresponding odd-primary groups can be written down in every positive degree divisible by four. These results give more information than a numerical exponent alone can express.
+
+\textbf{Origin of the question.}
+A counting and height argument in the Lean GRH archive uses a bound for the order of an arithmetic cohomology group. Let \(F\) be totally imaginary, \(d=[F:\QQ]\), \(D=|\Delta_F|\), and \(S\) the archimedean places and the places above a prime \(p\). Assume \(\mu_p\subset F\) if \(p\) is odd and \(\mu_4\subset F\) if \(p=2\). For \(e\ge1\) put
+\begin{equation}
+ A_e=H^2_{\mathrm{cts}}(G_{F,S},\ZZ_p(e+1)),\qquad
+ \log |A_e|\ \le\ (2D)^{(2ed)^C}.                         \tag{1}\label{eq:archive}
+\end{equation}
+Quillen--Lichtenbaum and localization identify \(A_e\) with \(K_{2e}(\mathcal O_F)\{p\}\), where braces denote the primary subgroup. The rank and size comparisons needed to put this identification to quantitative use are a separate matter. Logarithms are natural unless the base is indicated. Write \(C_n=\ZZ/n\ZZ\). \cite{kahn,lim}
+
+\textbf{How to read the results.}
+Sections 1--6 give hypotheses and proof outlines for the arithmetic conclusions. Sections 7--8 treat homological stability, cellular detection and the 18 interfaces originally investigated using homotopy type theory. Sections 9--11 give further field-specific bounds, the uniform exponent, and its Lean status. The precise field and the order of quantification matter. For example, a sharp exponent of order \(10^{-19}\) below concerns one infinite family, whereas \(2.00599\) concerns a proposed uniform comparison over all admissible fields.
+
+\textbf{Evidence.}
+A paper result is a derivation in the accompanying project files from the cited mathematical inputs. A finite certificate checks its stated computation. Lean and Agda claims refer to the particular declarations or callers listed in the verification records. This note collates those records and derivations. An independent audit of the mathematical arguments remains open. Filenames in italics identify derivations in the supplementary archive. They include intermediate calculations and links to the source theorems.
+\clearpage
+\section{The full tame kernel and higher torsion}
+
+Let $F$ be a number field of degree $d$ and absolute discriminant $D$.
+Its tame kernel $K_2(\mathcal O_F)$ is finite. For every signature, our
+rank-two argument gives the paper bound
+\[
+  \log |K_2(\mathcal O_F)|\le 2^{47d}D^{3/2}.
+\]
+The estimate includes every prime. For totally imaginary $F$ the coefficient
+improves to $2^{38d}$, and to $2^{140}$ in degree four. Absorbing the
+coefficient into the discriminant gives $(2D)^{38}$ in every signature
+and $(2D)^{24}$ in totally imaginary signature. For comparison, Emery
+records a bound of order $D^2\log D$ for imaginary quadratic fields
+after inverting six. \cite{emery}
+
+\textbf{Where the power $3/2$ comes from.}
+Put $R=\mathcal O_F[1/30]$. At level seven the group
+$\mathrm{SL}_2(R)$ has a torsion-free subgroup whose classifying space
+admits a model with $O_d(D^{3/2})$ cells. The discriminant power comes from
+the covolume of the archimedean lattice at a vertex of the product of
+Bruhat--Tits trees. Truncating its cusps gives a core with a uniformly
+separated net. Choosing compatible nets for incident cubes realizes
+both face maps of each edge on the same diagram of nerves. This controls
+the integral boundary matrix of the assembled space. Bounds on two-cells
+and boundary column norms control homology torsion, and transfer bounds
+the loss in returning to the full group. For the explicit constants one retains the primes over 2 and 3 and adds one place over 5 only if needed to reach finite rank three.
+
+Hutchinson's stabilization surjects from $H_2(\mathrm{SL}_2(R);\mathbb Z)$
+onto $K_2(R)$. At real places orientation reversal acts by a minus sign
+on the real area classes and trivially on the target. Thus integral
+homology torsion maps onto a subgroup containing $2K_2(R)$. A separate
+mod-two dimension bound controls $K_2(R)/2K_2(R)$, and localization embeds
+the integral tame kernel into $K_2(R)$. \cite{hutch} \src{rank-two-s-arithmetic-core}
+
+\textbf{Higher degrees.} For totally real or CM fields and every $m\ge1$,
+one absolute $c$ gives
+\[
+ \log |\operatorname{tors}K_m(\mathcal O_F)|
+ \le \exp\!\big(c m^2 d\log(2md)\big)(2D)^{c m^2}.
+\]
+This extends the growth bound of de la Torre Durán's Theorem~4.5 to the
+small primes omitted there. In even degree, compose stable Hurewicz with
+transfer to the level-three cover of $\mathrm{GL}_{2m+1}$. The cover
+index times Arlettaz's annihilator kills the kernel. Bounds on the
+number of generators of its primary parts then control its order.
+Odd-degree torsion is bounded separately by higher roots of unity.
+At fixed $d,m$, a split congruence cover gives
+$A(d,m)D^{2m(m+1)}$ in every signature, for both log torsion orders in
+$K_m$ and in $H_m(\mathrm{GL}_{2m+1}(\mathcal O_F);\mathbb Z)$.
+\cite{dlt,arl} \src{all-prime-even-k}
+
+\clearpage
+\pdfbookmark[2]{Hurewicz before cellular detection}{parameter-detail-0}
+\subsection*{The Hurewicz comparison before passing to cells}
+Let \(R=\mathcal O_F\), and let \(X=B\mathrm{GL}(R)^+\). For a number ring the determinant identifies \(K_1(R)\) with \(R^\times\). The map from \(X\) to its first Postnikov stage \(B(R^\times)\) has a section given by diagonal matrices. Write \(P\) for its fiber. Translation by the value of the section identifies each fiber with \(P\), giving an equivalence of pointed spaces \(X\simeq P\times B(R^\times)\). In particular \(H_i(P;\ZZ)\to H_i(X;\ZZ)\) is split injective. For \(i\ge2\), \(P\) and \(X\) have the same homotopy groups. This is the step that lets the arithmetic argument use the Hurewicz bound for a spectrum with two degrees of connectivity. \src{determinant-and-arithmetic}.
+
+\textbf{When Hurewicz detects the whole primary group.}
+Under the admissibility assumptions of (1), let \(A=K_{2e}(R)\{p\}\). At \(e=1\) the first Hurewicz theorem for \(P\) gives injectivity into stable integral group homology at every prime. At odd \(p\) the same injectivity holds for every \(e<p\), including \(e=p-1\): the first \(p\)-primary stable stem is above degree \(2e-2\). In the remaining cases one may annihilate the Hurewicz kernel by \(p^b\), with \(b=e+2\) at two and \(b=\lceil(2e+1)/(2p-2)\rceil+1\) at odd primes. At \((e,p)=(2,2)\) one may take \(b=2\). Thus the arithmetic comparison loses at most a factor \(|A/p^bA|\) on returning from the homology image to \(A\). \href{https://arxiv.org/abs/1501.07561}{Mathew, Theorem 6.3}. \src{determinant-and-arithmetic}.
+
+\textbf{Finite rank and the first filtration step.}
+There is an actual injection \(K_2(R)\to H_2(\mathrm{GL}_5(R);\ZZ)\) inducing stable Hurewicz. At rank four there is a finite subgroup of \(H_2(\mathrm{GL}_4(R);\ZZ)\) mapping onto the stable image. For a prime power \(n=p^a>1\), suppose \(F\) contains a primitive \(n\)-th root. In every matrix rank \(N\ge\max(5,n+1)\), the image of \(K_2(R)[n]\) lies in filtration one for the barycentrically subdivided well-rounded complex and maps to zero in ordinary orbit-space homology. The proof represents arithmetic symbols by surfaces supported on a graph of finite groups. Over \(\QQ(i,\sqrt{-7})\) a class of order four retains its order in the first filtration quotient. Thus its image in group homology and its image in the orbit complex can be determined separately. \src{rank-five}, \src{rank-four-and-stability}, \src{heisenberg-arithmetic-symbols}.
+
+\textbf{A Selmer consequence of the Voronoi bound.}
+For an odd prime \(\ell\) and a Dirichlet character \(\psi\) of modulus \(N\) and order \(r\) prime to \(\ell\), let \(\lambda V_\ell(\psi,e)\) denote the archive's normalized unramified Selmer length with its prescribed local condition over \(\ell\). The paper estimate gives
+\(\lambda V_\ell(\psi,e)\log\ell\le(2e\ell N)^{c e^2r(\ell-1)}\) with an absolute \(c\). The splitting field enlarged by \(\mu_\ell\) is CM of degree at most \(r(\ell-1)\); restriction at \(\ell\) loses no length. This transfers the geometric estimate to a character-by-character inequality. \src{all-prime-even-k}.
+\clearpage
+\pdfbookmark[2]{Which torsion can the original cells detect?}{parameter-detail-1}
+\subsection*{Which torsion can the original cells detect?}
+Fix a number field \(F\) of degree \(d\) and discriminant of absolute value \(D\), a positive even \(m\), \(n=2m+1\), \(r=nd\), and \(G=\mathrm{GL}_n(\mathcal O_F)\). Let \(X\) be a contractible cellular \(G\)-complex with finite stabilizers and finitely many cell orbits in degrees \(m,m+1\). The Hurewicz map, homological stability and the cellular edge give a map to the homology of the original signed cellular chains. On paper,
+\[
+ \begin{gathered}
+ f:K_m(\mathcal O_F)\longrightarrow H_m(C_*(X)_G;\ZZ),\\
+ \log|\ker f|\le r\log_2(IR_m)\bigl(\log D+d\log(8(r+1)^2)\bigr).
+ \end{gathered}
+\]
+Here \(I\le 3^{dn^2}\) is the index of the principal level-three subgroup, and \(R_m\) is Arlettaz's annihilator for the stable Hurewicz kernel. In particular, \(f\) detects the entire \(p\)-primary subgroup injectively for every \(p>r+1\). This criterion applies in all signatures, without a roots-of-unity assumption. \cite{arl} \src{all-prime-even-k}.
+
+On the torsion-free cover the cellular edge is an isomorphism. Transfer shows that \(IR_m\) kills the kernel downstairs. A stabilizer containing an element of order \(p\) has a rational integral representation of dimension \(r\), hence \(p-1\le r\). The Hurewicz annihilator is supported at primes at most \(m+1\). Only primes up to \(r+1\) can contribute, even if the index has larger prime divisors. A separate bound on the number of generators at each remaining prime turns annihilation into the displayed order bound. If \(E_j\) is the original orbit count and \(B\ge1\) bounds the column norms into the free part of the degree-\(m\) chains in the \(\ell^1\) norm, then \(\log |K_m|\le E_{m+1}\log B+E_m\log2\) plus the displayed kernel bound. Orientation-reversing orbits account for \(E_m\log2\); this term drops out when the chains in degree \(m\) are free.
+
+\textbf{Retaining the discriminant power in the Voronoi estimate.}
+For every \(m\ge1\), take \(n=2m+1\) and let \(F\) be CM or totally real. The paper estimate for full integral homology torsion is
+\[
+ \log|\operatorname{tors}H_m(\mathrm{GL}_n(\mathcal O_F);\ZZ)|
+ \le \exp\!\big(O(n^2d\log(2nd))\big)D^{\beta_F(n)}(1+\log D),
+\]
+where \(\beta_F(n)=4n^2+2n\) for CM fields and \(4n(n+1)\) for totally real fields. In positive even degree the same profile holds for \(K_m(\mathcal O_F)\). The exponents are those in the geometric orbit counts. The transfer correction retains every primary component, including two. In the real case the odd matrix rank gives trivial orientation character. The dyadic generator bound uses the real \(K\)-group rank table: if \(s\) counts the primes over two and \(t=\dim_{\mathbb F_2}(\mathrm{Pic}(\mathcal O_F[1/2])/2)\), the rank is at most \(d+s+t-1\). This accounts for the real places without assuming the totally imaginary dyadic cohomology formula. \cite{dlt,kahn} \src{all-prime-even-k}.
+
+Section 6 gives the two rank-eight applications of Voronoi cells to counting, followed by the separate rank-two argument. Section 2 uses Hurewicz in a different way: an explicit degree-two class detects a low-weight generator, which a cyclotomic specialization propagates across all even degrees.
+\clearpage
+\section{How the groups vary with the weight}
+
+Let $F$ be totally imaginary and fix $p$ with $\mu_p\subset F$ for odd $p$
+and $\mu_4\subset F$ at two. Put $A_e=K_{2e}(\mathcal O_F)\{p\}$ and
+$\lambda_e=v_p(|A_e|)$ for $e\ge1$. Let $a$ be the largest integer with
+$\mu_{p^a}\subset F$, and let $h$ be one less than the number of places above
+$p$. Étale comparison identifies $A_e$ with
+$H^2(G_{F,S},\mathbb Z_p(e+1))$, for $S$ consisting of infinity and the
+places above $p$. \cite{lim,kahn}
+
+\textbf{One specialization determines all weights.}
+Suppose the $p$-part of $\mathrm{Pic}(\mathcal O_F[1/p])$ vanishes.
+Then $\lambda_e\ge h(a+v_p(e))$. Equality at any one positive weight
+is equivalent to the isomorphism
+\[
+ A_e\simeq \big(\mathbb Z/p^{a+v_p(e)}\mathbb Z\big)^h \qquad(e\ge1).
+\]
+Indeed these groups specialize one finitely presented cyclotomic
+module over $\Lambda=\mathbb Z_p[[T]]$. The zero-weight specialization is
+$\mathbb Z_p^h$ by Kummer theory and the Brauer invariant sum, so the
+relation module is $TR'$ inside $\Lambda^h$. Equality forces $R'$ to
+surject after specialization. Nakayama gives $R'=\Lambda^h$.
+
+\textbf{Products and moments over intervals.} Allow an arbitrary localized
+class group. Choose any positive weight $e_*$, take $s=\lambda_{e_*}$ and
+$k=\lfloor s/a\rfloor$. In any interval of $N>k$ consecutive positive
+weights remove its $k$ largest lengths. For the remaining set $J$,
+\[
+ \sum_{e\in J}\lambda_e\le (N-k)s+k\,v_p((N-1)!).
+\]
+One maximal presentation minor attaining the valuation $s$ has at most
+$k$ roots on the rescaled cyclotomic disk, counted with multiplicity.
+Removing one nearest weight per root bounds its remaining contribution
+by the factorial valuation. The trimmed mean has a limit uniform in
+the starting weight. For $k>0$ the trimmed averages of $|A_e|^\theta$
+obey the bound $N^{-1}\sum_{e\in J}|A_e|^\theta\le p^{s\theta}(p-1)/(p-p^{k\theta})$ for $0<\theta<1/k$. Over
+$\mathbb Q(\zeta_3,\sqrt{13})$ a cubic Hilbert symbol detects a generator
+at weight one, giving $|A_e|=3^{1+v_3(e)}$. Here one deletion is necessary,
+the trimmed mean length tends to $3/2$, and the order moment diverges at
+$\theta=1$.
+
+\textbf{Bounds attained by fields.} For $F=\mathbb Q(\omega,z)$,
+$\omega=\zeta_3$, $z^2-z+1-\omega=0$, one has $D=333$ and the same
+cyclic groups at three. The weight $e=3^{1545}$ forces
+$C\ge0.00007916200430\ldots$ in the uniform inequality
+$\log|A_e|\le(2D)^{(2de)^C}$. This weight maximizes the required exponent
+for this field and prime. Across all admissible quartics with $D<7569$,
+certified logarithmic class-group computations give $|A_e|\le9e$.
+Two fields attain equality at every power of three. For all admissible
+sextics with $D<200000$ the corresponding estimate is $16e^2$.
+\src{hurewicz-anchors-and-weight-averages}
+\clearpage
+\section{A residue test for even \texorpdfstring{\(K\)}{K}-groups in dyadic towers}
+Fix primes \(q\equiv3\bmod 8\) and \(r\equiv7\bmod16\). For \(m\ge0,\ e\ge1\), write
+\[
+ F_m=\QQ(\mu_{2^{m+2}},\sqrt{-q},\sqrt{-r}),\quad
+ G_{m,e}=K_{2e}(\mathcal O_{F_m})\{2\},\quad v=v_2 .
+\]
+Let \(W_{m,e}\) be the kernel of the localization of \(H^2\) at dyadic and infinite places. The two dyadic primes and the single relation between their local invariants give
+\(\log_2 |G_{m,e}|=\log_2 |W_{m,e}|+m+2+v(e)\).
+
+\textbf{Layer growth.}
+Extension \(G_{m,e}\to G_{m+1,e}\) is injective. From \(m=2\) its image is \(2G_{m+1,e}\), and each of the three nontrivial cyclic factors doubles in order at every step. Under \(q\mid r+1\) the factor-doubling law already starts at \(m=1\). The integral calculation keeps the full extension, with the split rank-two Iwasawa module as submodule and the rank-one localization term as quotient. Orders alone would leave several elementary-divisor patterns possible. The input is Mizusawa's description of the tower. \cite{mizu} \src{dyadic-elementary-divisors}.
+
+\textbf{Weight variation.}
+Assume now \(q\mid r+1\). Write \(q=a^2+2b^2\) with \(a,b>0\), and take \(s^2\equiv q\bmod r\). The Legendre symbol \(\delta=((q+as)/r)\) is independent of the choice of \(s\). For each fixed \(q\), both signs have relative natural density \(1/2\) among primes \(r\) in the indicated progression.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item If \(\delta=-1\), the class numbers of \(\QQ(\sqrt{-qr})\) and \(\QQ(\sqrt{-2qr})\) both have 2-adic valuation three. In every layer and weight,
+\[
+ W_{m,e}\cong C_{2^{m+1}}^2,\qquad
+ G_{m,e}\cong C_{2^m}\oplus C_{2^{m+1}}\oplus C_{2^{m+3+v(e)}} .
+\]
+Here \(C_1\) contributes the trivial group.
+\item If \(\delta=+1\), both class-number valuations are at least four. In each fixed layer the wild orders are unbounded over positive weights. For \(m\ge1\) their lengths are \(2m+4+v(e-z_+)+v(e-z_-)\) for two 2-adic weight parameters; neither parameter is a positive integer.
+\end{itemize}
+
+\textbf{Why the two alternatives have the same frequency.}
+The two class numbers have a common entry in the calculation of their 8-ranks. Rédei reciprocity identifies it with Frobenius in
+\(\QQ(\sqrt q,\sqrt2,\sqrt{q+a\sqrt q})\). This dihedral extension has maximal abelian subfield \(\QQ(\sqrt q,\sqrt2)\). The prescribed cyclotomic progression has exactly two central lifts of equal size, giving the density by Chebotarev. For the archive's moving primes one also needs uniformity in \(q\). Applying Thorner--Zaman over \(\QQ(\sqrt2)\) gives the same exceptional-character term for the two lifts. Consequently either sign can occur for the same admissible first prime at every sufficiently large reference height. \cite{stev,tz} \src{dyadic-two-roots}.
+
+\clearpage
+\section{A sharp family exponent and a distribution of orders}
+
+\textbf{A tower with unbounded wild orders.}
+For \(q=11,r=263\) the sign is positive and \(z_+\equiv7,\ z_-\equiv3\pmod8\). Put \(u=v(e-z_+)\), \(v'=v(e-z_-)\), \(w=v(e)\). The base group \(G_{0,e}\) has cyclic factors of lengths \(2,\,3+u+w\). For \(m\ge1\) the three lengths are
+\[
+        m+1,\qquad m+2+\min(u,v'),\qquad m+3+\max(u,v')+w.
+\]
+Thus \(K_2(\mathcal O_{F_0})\{2\}\cong C_4\oplus C_{16}\). For every \(m\ge1\), \(j\ge5\), the natural density of weights satisfying
+\(v_2(|G_{m,e}|)\ge3m+6+j\) equals \(9\,2^{-j}\). The event consists of three disjoint residue classes, one near zero and one near each root. On deleting the three largest orders in any block of \(N>3\) consecutive weights, the sum of the remaining orders divided by \(N2^{3m+6}\) is \((9/2)\log_2 N+O(1)\), uniformly in the start of the block. The proof sums the tail with its integer endpoint errors. \src{dyadic-two-roots}.
+
+\textbf{How small can the exponent be?}
+For the entire congruence family of Section 3 with \(q>3\) and \(q\mid r+1\), \(C=1/100\) suffices in \eqref{eq:archive} for all layers and positive weights. At layer one the wild determinant is controlled by just two nonzero rational values \(L(-e,\eta)\) of quadratic characters of conductor at most \(8qr\). Clearing their Bernoulli denominators bounds the 2-adic valuations by the logarithms of ordinary integers. The exact growth from layer one then gives uniformity in the layer.
+
+On the negative-sign branch one can compute the \emph{least} \(C\). Set \(H=2|\Delta_{F_0}|=2(4qr)^4\), \(L=\log H\), \(x_k=(k+4)\log2\). The minimum weight with valuation \(k\) is \(2^k\); all higher layers impose a weaker constraint. Hence
+\[
+ C_*(q,r)=\max_{k\ge0}\frac{\log(\log(x_k)/L)}{x_k}
+       \ \sim\ \frac{1}{\exp(1)\,H\log H}.
+\]
+This one-variable maximum is unimodal. Directed rounding of the two flanking lattice values gives \(3.24944266773405\ldots\times10^{-20}\) for \((11,439)\). The least uniform \(C\) on this entire branch with \(q>3\) is \(2.74885903616208\ldots\times10^{-19}\), attained for \((19,151)\) at \(m=0,\ k=134323110536313726\). This sharpness is for the congruence family; an actual analytic window imposes further size conditions. \src{dyadic-sharp-exponent}.
+
+\textbf{The input needed by the height estimate.}
+Thus \(C=0\) suffices on the negative-sign branch for the strict group in every weight. For the full group on that branch the term \(v_2(e)\) forces \(C_*>0\). The wild and full lengths summed through weight \(M\) are exactly \((2m+2)M\) and \((3m+5)M-s_2(M)\), respectively, where \(s_2\) is the binary digit sum. Across both signs the wild sum is \(O(M(m+\log(64(M+2)qr)))\). Each 2-adic root contributes one maximal term and a factorial valuation for the other weights. The weaker pointwise bound \(\log |G_{m,e}|\le2|\Delta_{F_m}|\) already holds for \(e\le 2|\Delta_{F_m}|/(5\log(2|\Delta_{F_m}|))\), which eventually includes every weight sampled in the window.
+\clearpage
+\section{Odd primes, Selmer groups, and height}
+
+Fix an odd exceptional prime \(\ell\), a base character of conductor \(q\), and an admissible host of level \(N\). At weight \(e\), the archive sums normalized lengths of strict Selmer groups \(V_{\psi,e}\) for certain characters \(\psi\). Their classes vanish on decomposition groups at primes dividing \(\ell N\) and on inertia elsewhere. Write \(\lambda\) for length divided by the ramification index of the coefficient ring. If the common splitting layer has total normalized length at most \(B_\ell\) through weight \(t-1\), then on paper
+\[
+ \sum_{1\le e<t}\ \sum_{\psi\ \mathrm{distinguished}}\lambda V_{\psi,e}
+ \ \le\ B_\ell+q^3(t-1)\ \le\ B_\ell+N(t-1).
+\]
+Restriction puts the character images into eigenspaces of the same module. Products of operators \(g-\psi(g)\) bound their intersections integrally. The error vanishes if \(\ell\) is prime to the base character order. The original depth-\(j\) error was \((Nt)^{\ell q\ell^j+3}\); the new error bound \(N(t-1)\) has exponent one uniformly in \(j\). Thus each layer contributes \(B_\ell\log\ell\) just once to the height estimate.
+
+For a primitive cubic character of prime conductor \(p\), its two nontrivial powers contribute at three only if \(p\equiv1\bmod9\) and three is a cube modulo \(p\). The whole distinguished contribution vanishes for a relative density \(8/9\) of primes \(p\equiv1\bmod3\). On the complement the bound is \(B_3+\tfrac32\lfloor(t-1)/2\rfloor\). More generally, for a product of order-\(\ell\) tame characters at \(s\) distinct primes, the strict Selmer socle of the principal cyclotomic twist has the nullity law of a uniform \((s+1)\times s\) matrix over \(\mathbb F_\ell\). This uses uniform local character choices and successive prime limits. The simultaneous vanishing probability is \(\prod_{j=2}^{s+1}(1-\ell^{-j})\). \src{wild-character-descent}
+
+The residue tests also determine ordinary groups. For a real cyclic field \(F\) of degree \(\ell^a\) with full-order local characters at these primes, require that the character value at \(\ell\) have full order and that the power-residue difference equations have rank \(s-1\) on the quotient by constants. Here the conductor primes are distinct and congruent to \(1\bmod\ell^a\). Then \(K_{2e}(\mathcal O_F)\{\ell\}\cong(\mathbb Z/\ell^a)^{s-1}\) whenever \((\ell-1)\ell^{a-1}\mid e\). The cubic field \(x^3-x^2-30x+64=0\), of conductor \(91\), has \(K_{4j}(\mathcal O_F)\{3\}\cong\mathbb Z/3\) for every \(j\ge1\). \src{cubic-layer-descent}
+
+For \(f=7,9\), let \(F_m\) be the degree-\(\ell^m\) cyclotomic layer over \(\mathbb Q(\mu_f)^+\). Certified class and unit calculations, followed by Kummer theory and global duality, give the following paper results for \(j\ge1\). \src{cubic-height-and-even-k}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\(f\)&\(\ell\)&\(K_{4j}(\mathcal O_{F_m})\{\ell\}\)\\ \hline
+\(7\)&\(3,7,11\)&\(0\)\\
+\(7\)&\(13\)&\(0\) if \(6\nmid j\), otherwise \((\mathbb Z/13^{m+1+v_{13}(j)})^2\)\\
+\(9\)&\(3,7,13\)&\(0\)
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{Counting and the zero window}\label{sec:count}
+\textbf{Two checked counting bounds for quadratic characters.}
+Fix a primitive character \(\chi\) of order two and prime conductor \(q>7\). Let \(A\) be a sufficient exponent in the archive's weight-one Case Vs: its normalized Selmer length times \(\log\ell\) is bounded by \((\ell N)^A\) for the admitted hosts of level \(N\). The original construction combines the field-degree cap \(128q^{13}\) with a polynomial of degree 151. Its sufficient exponent grows as \(q^{1963}\). The local integral proofs give the following comparison.
+
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\hline
+Counting proof & All prime \(q>7\) & \(q\not\equiv\pm1\bmod 2^k\), fixed \(k\ge3\)\\ \hline
+Direct community patch & \(O(q^{21})\) & \(O_k(q^{15})\)\\
+126-file integral stack with supplement & \(O(q^{14})\) & \(O_k(q^{10})\)\\ \hline
+\end{tabular}
+\end{center}
+
+\textbf{Where the powers come from.}
+In both proofs the exceptional primes are \(3,7,q\). The auxiliary field degree admits either of the caps
+\[
+ n_1=32q^5(q+1)^2,\qquad
+ n_2=\max\{702464q^2,\ 8\cdot4^{v_2(q^2-1)}q^5\}.
+\]
+The first is \(O(q^7)\). In the indicated residue classes \(v_2(q^2-1)\le k\), since one of \(q-1,q+1\) has valuation one and both valuations are less than \(k\). The second cap is therefore \(O_k(q^5)\). For either cap \(n\), the direct proof takes \(A=4{,}000{,}000{,}000n^3+3\). The separate integral homology estimate gives \(A=17{,}000{,}000n^2+5\). Squaring the cap accounts for the second row. On \(q\equiv3,5\bmod8\), the integral proof checks the single witness \(4{,}739{,}328{,}000{,}005\,q^{10}\), including \(q=11\).
+
+\textbf{How often does the better power apply?}
+The eligible classes have relative prime density \(1-2^{2-k}\) by the prime number theorem in arithmetic progressions. Thus \(k=8\) gives the degree-ten bound on a set of density \(63/64\). For any positive \(g(q)\to\infty\), the sufficient bound \(A\le q^{10}g(q)\) holds on a set of relative density one: at each fixed \(k\) the implicit constant is eventually absorbed by \(g\), and the complementary density is at most \(2^{2-k}\). The same argument gives \(q^{15}g(q)\) for the direct patch. These density conclusions are paper corollaries of the checked valuation estimates.
+
+\textbf{Which code proves it.}
+The direct quadratic-character comparison was checked on the community Lean~4.33.1 baseline. The second row uses the 126-file base on the original 4.33.1 archive plus a four-file supplement. Its receipt records nine affected modules rebuilt and axiom checks through the counting and window callers. The proof uses the archive's integral homology estimates without a separate weight-one hypothesis or \(K\)-theory bridge. The later community 4.36 patch also supplies the \(21/15\) powers at fixed character order with order-dependent constants in its large-conductor range. \src{lean-patches/community-4.33/README}, \src{lean-patches/community-4.36/README}.
+
+\clearpage
+\pdfbookmark[2]{Three degree-seven conductor bounds}{parameter-detail-2}
+\subsection*{Degree seven from Voronoi cells and from the tame kernel}
+For the same prime-conductor family, three geometric calculations make the counting exponent linear in a degree cap \(n=2048q^5(q+1)^2\). They give the following explicit witnesses. Each row is a paper deduction with a conditional Lean theorem at the counting endpoint.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\hline
+Arithmetic quantity estimated & Sufficient \(A\)\\ \hline
+Full torsion of \(H_2(\mathrm{GL}_8(\mathcal O_F);\ZZ)\), level-three cover & \(23{,}776{,}089q^7\)\\
+Finite arithmetic image under Hurewicz and transfer, rank eight & \(18{,}761{,}973q^7\)\\
+Full \(K_2(\mathcal O_F)\) through \(S\)-arithmetic \(\mathrm{SL}_2\), level seven & \(6{,}273q^7\)\\ \hline
+\end{tabular}
+\end{center}
+
+\textbf{Rank eight.}
+For the totally complex cyclotomic subfields in the count, the minimal conductor \(f\) satisfies \(d^d\le f^d\le D^2\), where \(d=[F:\QQ]\). This absorbs the degree dependence in the Voronoi cell and facet counts into a fixed power of \(2D\). On the level-three cover, the signed degree-three cellular differential bounds the torsion upstairs. Transfer and a bound for mod-\(p\) homology of the finite quotient control what returns at primes dividing the index. This yields the first row. For the second, transfer only the finite image supplied by the arithmetic Hurewicz comparison. Bounding the generators of its transfer kernel removes the need to estimate mod-\(p\) homology of the full group and gives \(\log|A_1|\le(2D)^{2289}\). Both Lean deductions take the archive's \(K\)-theory comparison and duality inputs. The first needs the integral Voronoi--Koecher presentation with orbit and facet bounds; the second needs only the cover's torsion presentation. Constructing these presentations from the actual fan remains open in Lean. \cite{dlt} \src{all-prime-even-k}.
+
+\textbf{Rank two.}
+Section 1 gives \(\log|K_2(\mathcal O_F)|\le 2^{38d}D^{3/2}\) for every totally imaginary \(F\). For a test field in \(\QQ(\zeta_M)\) one has \(D\le M^d\) and \(d\le\min(M,n)\). For \(n\ge4\), \(d\log n\le n\log M\). The explicit counting consequence is
+\[
+ A=\left\lceil\left(\tfrac32+\frac{38\log 2}{\log n}\right)n\right\rceil+3
+ \ \le\ 6273q^7,\qquad
+ A\le(3072+\eta)q^7\quad(q\text{ sufficiently large},\ \eta>0).
+\]
+Lean derives the intermediate weight-one estimate. Its two new hypotheses are an exact quantitative level-seven cover, including real degree-two vanishing, and a tame-kernel comparison supplying residue exactness and epimorphisms to odd-primary finite-coefficient arithmetic \(H^2\). The counting deduction uses the original duality and finiteness assumptions and is independent of the archive's separate \texttt{KBridge}. The two new inputs still require concrete constructions in Lean. \src{lean-patches/rank-two-port}, \src{downstream-window}.
+
+\clearpage
+\pdfbookmark[2]{From counting exponents to windows for zeros}{parameter-detail-3}
+\subsection*{From counting exponents to windows for zeros}
+
+\textbf{A separate Gaussian argument.} For the prime quadratic family, the Gaussian frame bound and a weight-one splitting-field comparison give an \(O(q^3)\) counting exponent; a checked implication gives \(O(q^2)\) under \(4^{v_2(q^2-1)}\le8q\). On paper only \(O(\sqrt X)\) candidate conductors up to \(X\) fail that test. A weight-one Bernoulli congruence and fourth-difference argument give the uniform \(O(q^2)\) conclusion on paper with the stated inputs. \src{lean-patches/quadratic-host-proof}, \src{quadratic-bernoulli-cubic}.
+
+\textbf{Uniformity in the character.} The local community Lean patch proves an all-character bound independent of the numerical arithmetic witness in the weight-one case. For conductor \(Q\) it supplies a sufficient exponent \(\ll Q^{18+30s}\), with \(s\) a fixed integer upper bound for Linnik's exponent. For quadratic base characters the paper height argument removes every odd-layer input. It gives a polynomial in \(Nt\) with an absolute exponent, allowing the auxiliary prime thresholds to depend on the character. The height theorem can choose its exponent and auxiliary primes before the layer schedule and weight-growth parameter are specified.
+
+\textbf{Position of a square window.} In the square-window theorem \(X^{1/J}\le Y\le\sqrt X\). Put \(u=C_t/\epsilon\), where \(C_t\) sets the weight cutoff, and let \(R_2,R_o\) be the dyadic and total odd exceptional-weight budgets. The local Lean patch gives \(J=2((88/3)u)^{R_2}((704/35)u)^{R_o}\) at weight rate \(8.01\) with a degree allowance. For quadratic characters, or cubic characters of conductor \(7\) or \(9\) times a dyadic character, the odd factor drops out on paper. For every fixed primitive character of \(2\)-power conductor the dyadic calculation gives the optimal \(J=2\) and \(Y=\sqrt X\) at every sufficiently large admitted \(X\). Holding both budgets and \(u\) fixed, the checked gain in \(1/J\) from the original rate \(150\) to the 4.36 split formula is exactly \(2(225/11)^{R_2+R_o}(35/24)^{R_o}\). The starting threshold is existential. \src{chi4-dyadic-window}, \src{lean-patches/community-4.36/README}.
+
+\textbf{The starting threshold.} In the terminal scalar error estimate the sufficient power of the height constant \(H\) falls from \(5/\epsilon\) to \(4/(3\epsilon)\); testing the largest permitted argument gives the matching necessary power for nonnegative coefficients. Other cutoffs also enter the starting height. For the level of \(\chi_4\), a bound on the weighted, smoothed Chebyshev function \(G_m(x)\le x^{5/8}\) throughout \([Y,Y^{3/2}]\) with \(\log Y\ge10^9\) excludes zeros of \(\zeta\) and Dirichlet's beta function in \(3/4\le\Re s\le1,\ |\Im s|\le10^8\). With the required prime-sum estimate on the selected window and \(\log X\ge 10^9J\), the paper height guarantee grows as \(X^{1/(20{,}000{,}000J)}\). The finite calculation covers only \([1024,32768]\). The arithmetic argument still needs a numerical threshold to reach the required large interval. \src{downstream-window}
+\clearpage
+\pdfbookmark[2]{Which window improvements use a smaller C?}{parameter-detail-4}
+\subsection*{Which window improvements use a smaller \(C\)?}
+\textbf{A use of \(2.9\) that avoids the small-degree cases.}
+The moving dyadic field contains \(i\) at the base and has relative degree at least eight, hence field degree at least sixteen. The \(2.9\) theorem in Section 10 already covers degrees at least fourteen in all weights, under its \(K\)-theory and duality hypotheses. At fixed exceptional-weight budget \(R_2\) and the same cutoffs, using \(2.9\) in this one place would multiply \(1/J\) by \((8.01/2.9)^{R_2}\) after the odd budgets are removed. This application still requires the bridge for the fields in question. For general characters the odd budgets can also be avoided on a cofinal sequence of outer heights on paper: among \(R_o+1\) disjoint weight bands, one contains no odd exception. The stronger claim at \emph{every} sufficiently late admitted height requires the special character hypotheses on the preceding page. \src{downstream-window}.
+
+\textbf{Weight growth with the degree scale made explicit.}
+For the original \(K\)-theory comparison and archive duality inputs, a checked implication gives, for every \(\eta>0\),
+\[
+ \log |A_e|\le (2D)^{(2s e d)^{2+\eta}}
+ \quad\text{if}\quad (2s)^2\ge120,\quad \eta(2s)^2\ge36 .
+\]
+The underlying exponent is at most \((ed)^2(120+36\log(ed))\) outside the vanishing cases. One may take \(s=32\) for the weight rate \(2.0108\), or \(s=30\) for \(2.01\). The rescaling \(d\mapsto sd\) is permitted by the window's degree cutoff. With the original pair-window hypotheses and the same total exceptional budget \(R\), the rate \(2.0108\) gains a factor \((7250/5027)^R\) in \(1/J\) over \(2.9\). More generally let \(J_2\) be the original denominator evaluated at rate two. For each \(a<1/J_2\), eventually one pair serves \([Z,Z^{3/2}]\) with \(Z\ge X^a\) and \(Z^{3/2}\le X\). The onset may depend on \(a\). The uniform true-degree arithmetic exponent in (1) is a different question. \src{downstream-window}.
+
+\textbf{Keeping the discriminant at the start of the interval.}
+In the original \(K\)-theoretic paper calculation, the discriminant contribution can be charged at \(X^{1/J}\) while selecting the window. An exceptional band then moves its right endpoint by a dilation plus a fixed additive term in log height. Summing the resulting geometric progression gives \(J=4(4C_t/(\gamma\epsilon))^R\) for \(R>0,\ C_t\ge1,\ 0<\epsilon<1/52\). The joint window takes \(\gamma=4/5\); the final zero-location window takes \(\gamma=1\), a factor \(3^R\) in \(1/J\) over its former parameter three. For \(R=0\) one can take \(J=2\). At the final tolerance on the community quadratic-character route, the paper bound using its separated degree/weight estimate admits every
+\[
+ J>2\left[b^{R_2}+\tfrac15\sum_{j=0}^{R_2-1} b^j\right],\qquad
+ b=16C_t/\epsilon,\quad R_2>0,
+\]
+once the separate height estimate removing the odd layers is supplied. These are gains in the guaranteed location of a window with an existential onset. \src{downstream-window}.
+\clearpage
+\section{Integral stability and cellular detection}
+
+\textbf{Integral slope-one stability.}
+Let $R$ be a commutative domain in which $2$ is a unit. Assume every stably free module is free and every complex of partial bases of $R^n$ is Cohen--Macaulay of dimension $n-1$. This includes $R=\mathcal O_L[1/2]$ for every totally imaginary number field $L$. On paper the inclusion $\mathrm{GL}_{n-1}(R)\to\mathrm{GL}_n(R)$ induces a surjection on integral $H_j$ for $j<n$ and an isomorphism for $j<n-1$. Bernard--Miller--Sroka obtain this range for the larger class of rings in their Assumption 1.2 using $\mathbb Z[1/2]$ coefficients. Here the extra unit in $R$ permits an integral apartment calculation. Subdivide the last ordered pair of a relative apartment at its midpoint. Scaling the last basis vector by two and translating it identify each oriented half with the original in coinvariants. Its class thus equals twice itself and vanishes. The split-building filtration and the associative bar construction give the stated range. The integral bar argument retains the rank-one stabilization generator. A torsion lift at the surjective endpoint additionally uses rational comparison. \cite{bms,gkrw} \src{integral-slope-one}
+
+\textbf{A sharp bound on finite stabilizers.}
+For a finite group $G$, a prime $\ell$, $u=v_\ell(|G|)$ and $r>0$, the paper argument gives
+\[
+ \log_\ell |H_r(G;\mathbb Z)[\ell^\infty]|
+ \ \le\ [z^r]\frac{(1-z)^{-u}-1}{1+z}.
+\]
+Transfer reduces to a Sylow subgroup. Quotienting successively by central groups of order $\ell$, the mod-$\ell$ cohomology spectral sequence bounds the Betti series by $(1-z)^{-u}$. With $\mathbb Q/\mathbb Z$ coefficients the positive fiber rows occur only in odd degrees. Summing those rows gives the displayed coefficient. Integral Künneth and universal coefficients give equality for $(\mathbb Z/\ell)^u$ simultaneously in every positive degree. \src{stability-and-links}
+
+\textbf{Counting cells and detecting a class.}
+Fix a totally imaginary field of degree $d$. For sufficiently large $N$, the number $b_j$ of original $j$-cell orbits in its rank-$N$ well-rounded retract satisfies
+\[
+ \log b_j\ge \tfrac d8 N^2\log N-O_d(N^2),\qquad
+ 0\le j\le dN^2/2-N.
+\]
+High-distance residue codes supply free lattices with the same coordinate minima. Counting their markings bounds the multiplicity of each cell orbit. Thus charging every middle-dimensional cell a positive constant overshoots the quadratic budget at fixed field. Actual torsion depends on the boundary maps. Over $\mathbb Q(i,\sqrt{-7})$ the Hurewicz image of the order-four $K_2$ generator vanishes in subdivided orbit homology but has order four in $F_1H_2/F_0H_2$. A genus-two surface carried by a graph of finite Heisenberg groups places it in $F_1$. In rank five, the classification of finite handles with a common central commutator of order four rules out a fixed-graph path of this form representing the generator or its double. Its order in the original signed boundary quotient is open. \src{unsubdivided-cell-counts} \src{heisenberg-arithmetic-symbols}
+
+\clearpage
+\section{What survives of the synthetic argument}
+
+The inventory follows the proofs that use each comparison. Lean and Agda checks below concern the declarations indicated. The archive's original arithmetic proof instantiates a chain construction. Adopting its alternative K-theory interface also requires a witness relating the arithmetic group to the selected K-theory model. \src{README}
+
+\textbf{1--3. Étale K-theory, plus construction and Hurewicz.}
+Under the cyclotomic hypotheses, if $a$ is the largest depth with $\mu_{\ell^a}\subset L$, reduction from coefficient level $j+a+v_\ell(e)$ to $j$ recovers precisely $A_e/\ell^j A_e$ inside the finite étale K-group. This delay is sharp. Lean checked the finite diagram chase. A pushout compares plus models through the homological degree used by Hurewicz. The signed-cube naturality calculation passed Lean replay. Identifying its fundamental class and constructing the arithmetic comparison require further work in Lean. \src{etale-k-edge}
+
+\textbf{4--7. Stability, cells and Galois deformations.}
+A checked stability induction gives integral surjectivity from rank $2i+s$ for a stable-range bound $s$. In the original Gaussian square the order-eight reflection subgroup has a nonzero cellular differential killing its top-column term in every even row. Passing to the full arithmetic group changes even the bottom-row differential. A single checked Selmer restriction lemma covers all closed local cyclotomic images. For two identical cochain restrictions with allowed changes $U,V$, Lean checked that merging frames has cokernel $Z_D^1/(U+V)$, where $Z_D^1$ is the space of local cocycles. A saving in Count~V requires such a coincidence. \src{framed-obstruction}
+
+\textbf{8--13. Coefficients, étale descent and Hodge comparison.}
+Agda checked restriction and composition for the stabilizer action on local coefficients. The de Rham argument still uses finite-isotropy averaging and a horizontal primitive. Lean identified the archive's signed Alexander--Whitney projective-bundle map in every degree, Tate twist and rank from a universal unit and first Chern cocycle. The atlas comparison giving bijectivity is at paper level. In the Hodge argument a nonzero point class on each geometric component suffices for the signed diagonal contraction. Lean checked the weighted contraction and the revised vanishing lemma. \src{projective-bundle-by-density} \src{geometric-diagonal}
+
+\textbf{14--18. Correspondences, descent and volume.}
+Lean checked Hecke fiber multiplicities with finite stabilizers, normalization of a descended Picard line along two axes, and pointed rigidity at the closed fiber. The full adelic Hecke formula and prismatic action still require their geometric comparisons. For repeated flag weights the paper fiber integral of the staircase line's top power is $f!$ in relative dimension $f$. Finally, coordinate circles determine the metaplectic sign and a determinant twist gives local trace correction $0$ or $1/2$ modulo integers. Compatibility with the prescribed adelic splitting is open. \src{flag-polarization} \src{analytic-comparisons}
+\clearpage
+\section{Further field and weight bounds}
+
+\textbf{A test using one finite class group.}
+Keep the hypotheses of \eqref{eq:archive}. Let \(a,a_v\) be the maximal global and local depths of \(p\)-power roots of unity, \(a_*=\max_{v\mid p}a_v\), and \(g=\#\{v\mid p\}\). For \(t\ge a_*\) put \(E=F(\mu_{p^{t+1}})\) and \(c=v_p|\mathrm{Pic}(\mathcal O_E[1/p])|\). If \(c\le t-a_*\), then for \emph{every} \(e\ge1\), with \(h=v_p(e)\),
+\[
+ p^{t+h}A_e=0,\qquad v_p|A_e|\le c+\sum_{v\mid p}a_v-a+(g-1)h .
+\]
+The local contribution stabilizes at depth \(a_*+h\). Any cyclic factor extending through depth \(t+1+h\) would contribute more than \(c\) to the difference of two truncated lengths. When \(g=1\), another consequence of Kummer theory is \(A_e\simeq P\) whenever \(a+h\ge1+\log_p\exp P\), where \(P=\mathrm{Pic}(\mathcal O_F[1/p])\{p\}\). For example \(F=\QQ(\sqrt{-3},\sqrt{-31})\) has \(A_e\cong C_3\) at \(p=3\) for all \(3\mid e\). \src{finite-layer-growth}, \src{arithmetic-weight-variation}.
+
+\textbf{The localization extension can be nonsplit in every weight.}
+For \(F=\QQ(i,\sqrt{697})\) and \(p=2\), logarithmic class-group data and finite-coefficient comparison give
+\[
+ W_e\cong C_2^3,\quad A_e/W_e\cong C_{2^{2+v_2(e)}},\qquad
+ A_e\cong C_2^2\oplus C_{2^{3+v_2(e)}} .
+\]
+The nonsplitting follows already from the number of generators modulo two. For \(F=\QQ(i,\sqrt{-7})\), by contrast, the full group is cyclic of order \(2^{2+v_2(e)}\). On any fixed admissible \(F,p\), the interval argument of Section 2 gives at most \(O_{F,p,C}(1+\log^*X)\) possible exceptions to \eqref{eq:archive} through weight \(X\), for every fixed \(C>0\). Iterating intervals of the form \([E,E+2^E]\) gives the iterated logarithm. \src{twist-specialization}.
+
+\textbf{CM fields.}
+Let \(F/\QQ\) be abelian CM, \(d\ge4\), and \(p\) an admissible odd prime. If the plus part of the Kuzmin--Tate module vanishes, critical special values, with their Bernoulli denominators retained, give \(C=1/2\) in all weights. A sufficient condition is that the maximal real subfield have class number prime to \(p\) and a unique prime above \(p\), totally ramified throughout its cyclotomic tower. A related finite calculation bounds the real twisted quotient by four for the 331 admissible biquadratic quartic field--prime pairs of discriminant \(<1{,}418{,}481\). The critical-sign argument then gives \(C=1/2\) there, including the eligible dyadic cases. For nonsquare quartic discriminants the separate finite-layer test gives \(|A_e|\le32e\) at two for \(D<63{,}632\), and \(|A_e|\le81e\) at three for \(D<59{,}481\). \src{cm-critical-twists}, \src{quartic-nonsquare-upper}.
+
+\textbf{Higher character order.}
+If a primitive character of order \(3^a\) has prime conductor \(p\ne3\), put \(r=a-\log_3\operatorname{ord}(\chi(3))\) for \(p\equiv1\bmod9\), and \(r=0\) otherwise. At every even weight exactly \(3^r-1\) distinguished twists survive at three. For \(r>0\) their total through weight \(t-1\) is at most \(B_3+(r3^r/2)\lfloor(t-1)/2\rfloor\). This bounds the loss by the character value at three. \src{cubic-layer-descent}.
+
+\clearpage
+\section{The uniform exponent}
+
+\textbf{An all-prime route.}
+For totally imaginary \(F\), the paper transfer argument of Section 1 also gives
+\(\log|K_{2e}(\mathcal O_F)|\le(2D)^{(2ed)^9}\) in every positive weight. For the single admissible primary part in \eqref{eq:archive}, the roots-of-unity restriction improves the exponent to \(8\). This deduction uses arithmetic comparison from the literature directly. For abelian CM fields of conductor \(f\) and \(1\le e\le f^b\), the separate perfect-form estimate gives the full-group bound \((2D)^{O((1+b)e^2)}\) for the logarithm, with an absolute implied constant. \src{all-prime-even-k}.
+
+\textbf{A separated integral bound.} With the original arithmetic hypotheses the community patch checks \(\log |A_e|\le\exp(32{,}000{,}000{,}004\,e^8 d^3\log(2ed)\log(2D))\). At the true degree, \(C=8+\delta\) works whenever \(96{,}000{,}000{,}012\le2048\delta d^5\), including \(8.01\) for \(d\ge86\). Keeping \(e\) and \(d\) separate gives the window estimates in Section 6. \src{lean-patches/community-4.36/README}.
+
+\textbf{Approaching two.}
+Put \(x=2ed\). On the project's localized \(K\)-theory comparison, transfer bounds the part of \(\log|A_e|\) lost on passing to signed cellular homology by \(12x\log(2D)\). Recovering the field action from shortest vectors gives the paper exponent \(2.43\). Working at rank \(2e\) gives \(2.0285\). Replacing the full list of well-rounded cells by a sampled convex cover of the Hermitian quotient gives
+\[
+ C=2.00599\ \text{in all weights},\qquad
+ C=2\ \text{when }x^8\le(2D)^{41}.
+\]
+The construction uses a finite cover whose nerve contains the required homology as a direct summand through the target degree. Transfer to a level-three subgroup controls the finite index loss; the signed simplicial columns have Euclidean norm at most \(\sqrt{2e+2}\). The numerical certificate checks the final inequalities. The rank comparison, its maps for the actual number ring, and the geometric construction that supplies the nerve bounds are mathematical inputs to that certificate. The Section 7 cell-count lower bound explains the choice of a different cover. \src{stabilizer-survivors}, \src{localized-matrix-rank}, \src{marked-cover-exponent}.
+
+\textbf{What is known about sharpness.}
+The weight-one tame-kernel estimate, together with the low-degree field computations, gives \(C=11/10\) at \(e=1\). The discriminant-333 example in Section 2 supplies a positive universal lower bound. The dyadic family maximum in Section 4 is sharp within its family. None determines the least uniform exponent over all fields. In particular the general \(C=2\) statement is open in this project. The order-four class tests the proposed cancellation mechanism. \src{rank-two-s-arithmetic-core}, \src{native-dyadic-generator}.
+
+\textbf{The two conditional Lean endpoints.}
+At \(2.90\) the original patch covers \(e\ge3\), or any \(e\ge1\) in degree \(d\ge14\), on the archive's duality and \(K\)-theory inputs. The uniform version also asks for a rank-four comparison at weight one in degrees at most 12, and a rank-nine comparison at weight two for the remaining quartic inputs at 2 and 3. The latter range has \(256\le D<304{,}548\) before the additional filters. At \(2.0108\) Lean checks an implication using the concrete Hermitian quotient and nerve estimates, the localized comparison at rank \(2e\), and separate weight-one orbit and torsion estimates. Neither number is presently available as a complete replacement for the public arithmetic theorem. \src{lean-patches/README}.
+
+\clearpage
+\section{What the archive can use today}
+
+\textbf{The public and local witnesses.}
+The public community arithmetic theorem \texttt{ZK.lemmaK} is existential. Its chain construction supplies \(150\) in the source examined at revision \texttt{51d9b1a280}; the downstream statement hides that number. There is also a \(K\)-theory interface in the archive. Supplying the arithmetic comparison to it is substantive work. The local Lean~4.36 patch based on \texttt{1cc42d2c90} instead proves a smaller witness through the integral chain construction, under the public theorem's original hypotheses. The figures refer to the true degree unless an allowance is displayed. \cite{public,bridge}
+
+\begin{center}\small
+\begin{tabular}{@{}p{.28\linewidth}p{.66\linewidth}@{}}
+\hline
+Arithmetic witness & Scope and verification\\ \hline
+\(49.03,\ 26.03\) & Separate local replacements on the original Lean~4.33 source. Public theorem preserved; verification files report the affected arithmetic proofs.\\
+\(4709/300=15.6966\ldots\) & Local community Lean~4.36 witness, all admitted fields and positive weights.\\
+\(8.01\) & Same revision at true degree \(d\ge86\). In all degrees a distinct estimate has weight exponent \(8.01\) with the degree parameter replaced by \(26d\).\\
+\hline
+\end{tabular}
+\end{center}
+
+\textbf{Counting and the window.}
+The original counting polynomial in the field-degree cap has degree \(\lceil C\rceil+1\). The checked witness \(4709/300\) changes its degree from 151 to 17. A uniform \(2.9\) would give degree four. The actual weight-one result in the local community patch uses a separate proof. Its fixed-order prime-conductor bounds are \(O_o(q^{21})\), and \(O_{o,k}(q^{15})\) away from \(q\equiv\pm1\bmod 2^k\) in the stated large-conductor range. The paper all-character height argument gives \(D_\chi\ll q^{18+15s}\), where \(s\) bounds Linnik's exponent. For the window, an independent four-file change halves \(J\) with the same arithmetic witness. For \(R\) exceptions and a common dilation \(2C_t/\alpha>1\), the optimal denominator guaranteed by avoidance alone is \(2(2C_t/\alpha)^R\). Sharpness for arbitrary exceptional positions and attainability by actual arithmetic weights are distinct questions. \src{downstream-window}, \src{sol-plans/06-layer-uniform-height}.
+
+\textbf{Net production lines.}
+The two historical patches removed 1,567 and 1,159 lines respectively against the pristine 4.33 source. In both patches, 1,569 lines came from compacting the same coboundary file that \texttt{agulerman} simplified in community PR~57. Subtracting that part of our historical diffs gives \(+2\) and \(+410\) lines respectively in this historical comparison. These are historical counts. An actual rebase can change the totals. The PR did not install the new arithmetic witnesses. The four-file window diff is \(+8/-8\). The combined local 4.36 patch is \(+2725/-603\), or 2,122 additional lines. The demonstrated payoffs on the community base are stronger estimates. \cite{pr57}
+
+\textbf{Verification boundary.}
+For the combined patch, the receipts record recompilation of 111 affected modules in a 2,213-module dependency closure, independent kernel replay of six production-caller declarations and checks of seven public signatures. The public GRH entry point was traced on the stock build. A full patched rebuild through that entry point and a new end-to-end comparator run remain open. \src{lean-patches/community-4.36/README}.
+\clearpage
+\section*{Additional explicit comparisons}
+
+\textbf{A checked all-prime bound in integral group homology.}
+If \(F\) is a totally complex cyclotomic subfield, \(d=[F:\QQ]\), \(N\ge1\), \(j\ge0\), the local Lean development proves
+\[
+ \begin{gathered}\log|\operatorname{tors}H_j(\mathrm{GL}_N(\mathcal O_F),\ZZ)|
+ \le D^{d\kappa},\\
+ \kappa=2\bigl(6N^2(2+\lceil\log_2(2(j+2)(N+1)^2)\rceil)
+                 +(j+1)N^2+2j\bigr).\end{gathered}
+\]
+It includes primes dividing the order of the roots of unity. The theorem takes its input from integral homology and has no arithmetic \(H^2\)-comparison premise. In the fixed-degree paper argument of Section 1, the exact level-three decomposition also separates units from the determinant-one group: the product subgroup has index \([\mathrm{GL}_N:\mathrm{GL}_N[3]]\,N^{r_1+r_2-1}\), where brackets denote the principal level-three subgroup. The decomposition and index calculation passed Lean checking. For \(S\)-integers in positive even degree, standard localization adds exactly \(\sum_{v\in S}\log((Nv)^e-1)\) to \(\log|K_{2e}(\mathcal O_F)|\) for finite \(S\) consisting of finite places. \src{downstream-window}, \src{all-prime-even-k}.
+
+\textbf{Testing boundedness of the wild kernel.}
+For fixed admissible \(F,p\), if \(p^{a-1}W_1=0\), all positive-weight wild kernels are isomorphic to \(W_1\). Their common specialization modulo \(p^a\) determines every invariant factor. More generally a finite-depth test succeeds at some depth exactly when the wild orders are bounded over all positive weights. Equivalently the maximal presentation minors of the cyclotomic module have no common zero on the weight disk \(p^a\ZZ_p\), in the parameter used for the specialization. On the other side of this criterion, Section 4 describes explicitly how two such zeros affect both the tail and the average order. \src{twist-specialization}.
+
+\textbf{Two distinct density statements at odd primes.}
+In the successive prime limits of Section 5 the mean cardinality of the Selmer socle for order-\(\ell\) twists is \(1+\ell^{-1}-\ell^{-s-1}\). For the cyclic degree-\(\ell^a\) fields there, the joint probability of the full-order and rank hypotheses is instead \(\prod_{j=1}^s(1-\ell^{-j})\) under the stated iterated sampling of primes and primitive local characters. For \((\ell-1)\mid e\) on this event, the \(s-1\) elementary divisors of \(K_{2e}(\mathcal O_F)\{\ell\}\) each have length between \(\min(a,1+v_\ell(e))\) and \(a\). At the weights singled out in Section 5 this determines the group exactly. \src{wild-character-descent}, \src{cubic-layer-descent}.
+
+\textbf{Finite witnesses for the window.}
+Fix a primitive character, a closed rectangle with left edge \(\sigma_0>1/2\) and finite height, a prime-sum exponent \(0<\theta<\sigma_0\), a width \(\lambda>1\), and \(J>1\), all rational as appropriate. Under the archive's analytic implication, a terminating parallel search returns either a certified zero-free covering of the rectangle or finitely many rational violations of the prime-sum bound. In the second case their windows cover every possible start in one sufficiently late block \([A,A^J]\). The sharp worst-case number of probes for this covering problem is \(1+\lfloor\log J/\log\lambda\rfloor\). Disjoint open windows give the lower bound and a multiplicative grid gives the upper bound. This supplies a certificate format even when the arithmetic theorem gives only an existential starting height. \src{downstream-window}.
+\clearpage
+\section*{Sources and reproducibility}
+The supplement preserves the paper derivations, finite checkers, and patch verification records with their project-relative paths. The bibliography identifies inputs from the literature; the accompanying derivations identify where each input enters. The following are convenient starting points for verification.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item For the rank-two constant, start with the level-seven displacement and the final integral inequality in \src{rank-two-s-arithmetic-core}. For the dyadic sign, follow the shared 8-rank entry in \src{dyadic-two-roots} and the Smith minors in \src{dyadic-elementary-divisors}.
+\item For the global numerical exponent, \texttt{marked\_cover\_certificate.py} checks the scalar estimates. Its rational arithmetic and the directed-rounding calculations for both sharp dyadic examples were rerun for this note. For the low-discriminant results see the quartic and sextic scripts; the notes specify external field tables and PARI inputs. The seven class and unit checks for Section 5 appear in \src{cubic-height-and-even-k}.
+\item The supplement guide locates the receipts for both integral counting bounds, both rank-eight Voronoi deductions, and the rank-two degree-seven implication. Each record specifies the revision to which its patch applies.
+\end{itemize}
+{\small
+\begin{thebibliography}{99}\setlength{\itemsep}{.04em}\setlength{\parskip}{0pt}
+\bibitem{emery} V. Emery. \href{https://arxiv.org/abs/1303.6132}{Torsion homology of arithmetic lattices and \(K_2\) of imaginary fields}. Math. Z. 277 (2014).
+\bibitem{hutch} K. Hutchinson. \href{https://arxiv.org/abs/1412.0953}{The second homology of \(\mathrm{SL}_2\) of \(S\)-integers}. See in particular Section 6.
+\bibitem{dlt} A. de la Torre Durán. \href{https://arxiv.org/html/2611.06300v2}{Perfect forms and torsion bounds in algebraic \(K\)-theory over totally real and CM fields}. Version 2, in particular Theorems 3.9, 3.10 and 4.5.
+\bibitem{arl} D. Arlettaz. \href{https://mat.uab.es/pubmat/fitxers/download/FileType\%3Apdf/FolderName\%3Av44\%281\%29/FileName\%3A44100_01.pdf}{Algebraic \(K\)-theory of rings from a topological viewpoint}. Publ. Mat. 44 (2000), Corollary 7.19.
+\bibitem{lim} M. F. Lim. \href{https://arxiv.org/abs/2210.00168}{On the structure of even \(K\)-groups of rings of algebraic integers}. Sections 3.2--3.4.
+\bibitem{kahn} B. Kahn. \href{https://webusers.imj-prg.fr/~bruno.kahn/preprints/QL2.pdf}{The Quillen--Lichtenbaum conjecture at the prime 2}, Theorem 1. See also C. Weibel, \href{https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.VI.pdf}{The \(K\)-book, VI.8}.
+\bibitem{mizu} Y. Mizusawa. \href{https://www.numdam.org/item/JTNB_2010__22_1_115_0/}{On the maximal unramified pro-2-extension over the cyclotomic \(\ZZ_2\)-extension of an imaginary quadratic field}. J. Théor. Nombres Bordeaux 22 (2010), 115--138.
+\bibitem{stev} P. Stevenhagen. \href{https://arxiv.org/abs/1806.06250}{Rédei reciprocity, governing fields, and negative Pell}. Sections 5 and 7.
+\bibitem{tz} J. Thorner and A. Zaman. \href{https://arxiv.org/abs/1803.02823}{A unified and improved Chebotarev density theorem}. Theorem 1.4.
+\bibitem{bms} C. Bernard, J. Miller and R. J. Sroka. \href{https://arxiv.org/abs/2405.09998}{Partial bases and homological stability of \(\mathrm{GL}_n(R)\) revisited}. Assumption 1.2 and the split-building results.
+\bibitem{gkrw} S. Galatius, A. Kupers and O. Randal-Williams. \href{https://arxiv.org/abs/1805.07184}{Cellular \(E_k\)-algebras}. The bar construction and homological stability.
+\bibitem{public} Lean community GRH archive. \href{https://github.com/leanprover-community/riemann-hypothesis/blob/51d9b1a28026d458aef9c9af3df8b083276e3d2d/src/Development/AutomorphicArithmetic/AutomorphicVarieties/ModularityArgument/ClassCounting/LemmaKOfLitN.lean}{The arithmetic theorem and its chain witness}.
+\bibitem{bridge} Original GRH archive. \href{https://github.com/CocoSgt/riemann-hypothesis-lean/blob/7cbf7a0c32fca1badf05931879a37c3f8a2b03b4/src/Development/AutomorphicArithmetic/AutomorphicVarieties/GeneratorCountTuples/Bridge.lean}{The \(K\)-theory comparison interface}.
+\bibitem{pr57} \texttt{agulerman}. \href{https://github.com/leanprover-community/riemann-hypothesis/pull/57}{Simplify explicit typeclass dumps in 5 CapelliIdentities files}, community PR~57.
+\end{thebibliography}
+}
+\end{document}
