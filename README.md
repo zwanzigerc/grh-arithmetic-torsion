@@ -1,5 +1,23 @@
 # Torsion in number-field K-groups and quantitative bounds in the GRH archive
 
+## A conceptual answer to Matt Greenberg’s question
+
+**[Three characters and a quartic bound (PDF)](greenberg-notes/three-characters-revised.pdf)** · [LaTeX source](greenberg-notes/three-characters-revised.tex) · [All Greenberg notes](greenberg-notes/)
+
+[Greenberg asked](https://rh-polymath.zulipchat.com/#narrow/channel/658376-Human-written-links-of-interest/topic/a.20blog.20post.20by.20Frank.20Calegari/near/644383743) how much of the original Alpöge–Claude argument one needs to obtain a polynomial bound by studying deformations of a reducible Galois representation. The note derives
+
+$$
+\log \lvert K_{4m}(\mathbb Z)\rvert \ll m^4 \qquad (m\ge 1).
+$$
+
+**How can traces bound a Selmer group when its classes leave every trace unchanged?** Over $\mathbb Q(\sqrt{-3})$, each class appears below the diagonal in a deformation of $\varepsilon_\ell^{2m}\oplus 1\oplus\varepsilon_\ell^{-2m}$. Solving the linearized equations at the split point modulo every power of $\ell$ bounds the length of the strict Selmer group. Maximal minors of the equations compare this bound with the sum of the depths of trace congruences with rigid characteristic-zero representations.
+
+One Frobenius, at the prime above 2, works for every relevant $\ell$. The fourth power comes from multiplying the $O(m^3)$ dimension of a space of definite unitary forms by an $O(m)$ bound on the logarithmic size of each Hecke factor.
+
+This is a paper argument. Section 8 identifies the inputs from the original proof, including pro-modularity, automorphy and rigidity. The [graded intersection audit](greenberg-notes/graded-intersection-audit.pdf) explains why the integral deformation problem admits a shorter proof.
+
+## The November research note
+
 How large can an even K-group of a number ring be, and how does its order vary with the field and the weight? The note grew out of a bound on arithmetic cohomology in the Lean GRH archive. It gives paper arguments for torsion bounds that include the small primes, studies individual cyclic factors in cyclotomic towers, and traces consequences for Selmer groups, counting, and the interval used to locate zeros.
 
 **[Read the research note (PDF)](arithmetic-torsion-research-note.pdf)** · [LaTeX source](arithmetic-torsion-research-note.tex) · [Full supplement (zip)](https://github.com/zwanzigerc/grh-arithmetic-torsion/releases/download/paper-v1/arithmetic-torsion-supplement.zip)
