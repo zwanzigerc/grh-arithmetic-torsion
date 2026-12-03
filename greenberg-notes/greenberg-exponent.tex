@@ -1,0 +1,362 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.96in,top=0.92in,bottom=0.95in,headheight=14pt,headsep=19pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,xcolor,fancyhdr}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.89]{helvet}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={The exponent in Greenberg’s bound},pdfauthor={Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger}]{hyperref}
+\definecolor{teal}{HTML}{096767}
+\definecolor{ink}{HTML}{18334A}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\linespread{1.02}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal} ARITHMETIC\enspace / \enspace RESEARCH NOTE}
+\fancyhead[R]{\small\sffamily\color{ink}2 DECEMBER 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}The exponent in Greenberg's bound}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\sect}[1]{\section*{\color{ink}\sffamily #1}}
+\newcommand{\subt}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathbb A}\newcommand{\F}{\mathbb F}
+\newcommand{\GL}{\mathrm{GL}}\newcommand{\OO}{\mathcal O}
+\newcommand{\U}{\mathrm U}\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Aut}{\operatorname{Aut}}\newcommand{\len}{\operatorname{length}}
+\newcommand{\cP}{\mathcal P}\newcommand{\cF}{\mathcal F}
+\newcommand{\grhpath}{https://github.com/leanprover-community/riemann-hypothesis/blob/original/src/Development/AutomorphicArithmetic/AutomorphicVarieties/}
+\newcommand{\arch}[2]{\href{\grhpath#1.lean}{\texttt{#2}}}
+\newcommand{\dense}[2]{\arch{ModularityArgument/ThresholdArguments/DenseThresholdCases/#1}{#2}}
+\newcommand{\refitem}[2]{\par\noindent\hangindent=1.9em\hangafter=1\makebox[1.9em][l]{\textbf{#1}}#2\par}
+\newcommand{\hv}[1]{\arch{HeightAndVanishing/#1}{#1}}
+\newcommand{\pnote}[2]{\href{https://github.com/zwanzigerc/grh-arithmetic-torsion/blob/main/arithmetic-torsion-research-note.tex\#L#1}{#2}}
+\newcommand{\Ks}{\mathcal K}
+\newcommand{\Sel}{\mathcal S}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\sa}{\mathfrak S}
+\newcommand{\twr}{\Q(\zeta_{2^{a+2}})^+}
+
+\newcommand{\guide}[2]{\par\noindent\makebox[3.8em][l]{\color{teal}\sffamily\bfseries #1}{\small #2}\par}
+\newcommand{\dfmark}[2]{\pdfbookmark[1]{#2}{pg#1}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Nm}{\operatorname{N}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\begin{document}
+\dfmark{1}{The reduction}
+{\sffamily\bfseries\color{ink}\fontsize{22}{26}\selectfont
+The exponent in Greenberg's bound\par}
+{\color{teal}\large A reduction to relative Hecke discriminants and a sharper quartic estimate\par}
+{\normalsize Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger\par}
+\medskip
+Put \(e=2m\), \(K=\Q(\sqrt{-3})\) and \(L(m)=\log|K_{4m}(\Z)|\).
+The compact unitary count costs \(O(e^3)\) systems. A single cleared
+Frobenius difference costs \(O(e)\) per system. We can remove the genuinely
+self-dual systems at a total cost of \(O(e^2)\). The question is how
+often the others become self-dual after reduction, and to what depth.
+
+\subt{Proposed reduction}
+For each Galois orbit \(\Pi\) of non-self-dual cuspidal systems in the
+rank-three list, write \(L_\Pi/F_\Pi\) for its CM coefficient field over
+its real subfield. For a good rational prime \(\ell\), let
+\(\mathfrak d_{\Pi,\ell}\) be the relative discriminant of the order
+generated over \(\OO_{F_\Pi}\otimes\Z_\ell\) by the cleared Hecke traces
+away from \(\ell\). Write \(a_3=3^e t_3\) for the cleared trace at the
+unique place over 3, and \(b_3=3^{2e}+3^e+1\). Define
+\[
+ B_\Pi=\prod_{\ell\ {\rm good}}\ 
+ \Nm\!\left(\mathfrak d_{\Pi,\ell}+
+             (a_3-b_3)^2(\OO_{F_\Pi}\otimes\Z_\ell)\right).
+\]
+Here \(\Nm\) is the cardinality of the local quotient. Addition of ideals
+takes the minimum of valuations. The discriminant alone gives a weaker
+test. With the inputs below, we obtain
+\[
+ \boxed{\qquad L(m)\ \le\ O(m^2)+2\sum_\Pi \log B_\Pi .\qquad} \tag{1}
+\]
+The sum counts each orbit once. Since \(\sum_\Pi [F_\Pi:\Q]\ll m^3\),
+an average cost per real embedding of \(O(m^{1-\delta})\) for any fixed
+\(0<\delta<1\) would give \(A\le4-\delta\). A polylogarithmic cost would
+give every \(A>3\). The missing estimate is a bound on this average.
+The earlier torsion paper's fixed-prime estimate across weights leaves
+open precisely the weight-by-weight control needed here.
+
+\subt{What can already be sharpened}
+Independently of this target, using two successive minima in place of
+one short relation improves the remainder in the rank-three draft to
+\[
+ L(m)\le (2\log48/27)m^4+O(m^3).
+\]
+Pages 2--4 prove the reduction. Page 5 proves the remainder estimate. Page 6 gives a two-operator test.
+The arguments take the joint trace inequality (J), automorphic
+comparisons and stated counting inputs of \emph{Greenberg's deformation
+problem} as hypotheses. These are paper deductions without a new Lean
+verification. No power saving in the main term is claimed.
+\newpage
+\dfmark{2}{Which systems cost only a quadratic term?}
+\sect{Which systems cost only a quadratic term?}
+Let \(c\) denote the nonidentity automorphism of \(K/\Q\). Use the
+Galois-stable list on pp. 30--32 of the rank-three draft, with one copy
+of each distinct system. It contains \(O(e)\) classical systems, and
+cuspidal \(\GL_3/K\) systems with trivial central character, spherical
+finite part, centered weights \(e,0,-e\), and
+\(\Pi^c\simeq\Pi^\vee\). The classical contribution is already
+\(O(e^2)\), by the trace at 3. Here we remove the cuspidal systems
+satisfying the extra equality \(\Pi\simeq\Pi^\vee\).
+
+\subt{Descent and the central character}
+Such a \(\Pi\) is invariant under \(c\). By cyclic base change it is
+the base change of a cuspidal \(\tau\) on \(\GL_3/\Q\), unique up to
+the quadratic twist by \(\eta=\chi_{K/\Q}\). Its central character is
+\(1\) or \(\eta\), by compatibility with the norm. Twist by that
+character to make the central character trivial, which preserves the
+base change since the rank is odd. Now \(\tau^\vee\) has the same base
+change. The twist \(\tau\otimes\eta\) has nontrivial central character,
+so \(\tau^\vee\simeq\tau\).
+
+By \href{https://math.uchicago.edu/~fcale/papers/Ramakrishnan.pdf}{Ramakrishnan,
+Theorem A and Corollary B}, \(\tau=\Ad(\pi)\) for a cuspidal
+\(\GL_2/\Q\) system with finite-order central character. Its archimedean
+parameter has ratio of the two characters equal to the outer character
+of \(\tau\), giving classical weight \(e+1\). We can arrange that
+\(\pi\) is unramified away from 3, since \(\tau\) is unramified there.
+Indeed local base change at an unramified place preserves inertia and
+monodromy, and at a split place it preserves the whole parameter.
+
+\subt{A uniform level at 3}
+Restriction to \(K_3\) makes the adjoint parameter unramified with zero
+monodromy. The monodromy in rank two is then zero, since a nilpotent
+scalar is zero. Wild inertia at 3 acts by scalars, since it is contained
+in the inertia of \(K_3\) and the adjoint action has scalar kernel.
+If this scalar is \(s\), then \(s^2=\det\pi\) on wild inertia, and
+\(s\) has 3-power order. Let \(\nu\) be the 3-primary part of the
+finite central character, unramified away from 3. Twisting by the
+unique square root of \(\nu^{-1}\) in its odd-order character group
+kills \(s\) and preserves the adjoint. The tame conductor exponent is
+at most two. Thus level dividing 9 suffices.
+
+The classical dimension estimate now gives \(O(e)\) possibilities
+including conjugates, since each distinct newform system contributes
+at least one independent vector at level 9. The fixed trace at 3
+has logarithmic cost \(O(e)\) for each, proving the assertion.
+
+{\footnotesize For cyclic descent and the fibre statement see
+\href{https://archive.intlpress.com/site/pub/files/_fulltext/journals/mrl/2002/0009/0004/MRL-2002-0009-0004-a009.pdf}{Rajan,
+\emph{On the image and fibres of solvable base change}, introduction}.
+Only the cyclic quadratic case is used.}
+\newpage
+\dfmark{3}{The local congruence calculation}
+\sect{The local congruence calculation}
+Take a non-self-dual orbit. At a finite place \(v\) let
+\(q_v=\Nm v\), \(a_v=q_v^e t_v\), \(b_v=q_v^{2e}+q_v^e+1\).
+The rank-three comparison gives integral \(a_v\) and unitary parameters
+of absolute value one in every embedding. Conjugation \(j\) on the
+coefficient field \(L=\Q(a_v:v\text{ finite})\) carries \(a_v\) to
+\(a_{cv}\) by purity and polarization, in every embedding. This
+involution is nontrivial. Indeed the trace and the inverse trace
+determine the degree-three Satake polynomial with determinant one,
+so equality at every place would imply self-duality by strong
+multiplicity one. Thus \(L\) is CM with real subfield \(F=L^j\).
+The same reasoning applied to two embeddings shows that omitting
+the places above any fixed \(\ell\) still generates \(L\).
+Consequently the embeddings count exactly the distinct conjugate systems.
+
+\subt{The ideal seen by the joint estimate}
+Take \(\ell\) odd with \(\ell-1\nmid 2e\), so \(\ell\ne3\).
+Set \(R=\OO_F\otimes\Z_\ell\), \(S=\OO_L\otimes\Z_\ell\), and
+\[
+ A=R[a_v:v\nmid\ell]\subseteq S,\qquad
+ I=(a_v-b_v:v\nmid\ell)S.
+\]
+This \(A\) is a full quadratic order over \(R\). Adjoining the full
+real order is important. It does not enlarge the ideal already generated
+in \(S\). The sum of joint minimum valuations over all embeddings into
+\(\overline\Q_\ell\) is
+\[
+ \sum_{\iota:L\hookrightarrow\overline\Q_\ell}
+ \min_{v\nmid\ell} v_\ell\big(\iota(a_v-b_v)\big)
+   =\log_\ell |S/I|.
+\]
+Indeed each prime of \(L\) occurs with its ramification index times
+its residue degree, and normalized valuation divides by its ramification
+index. A finite sublist realizes the ideal since \(S\) is Noetherian.
+One can unite these lists across the finitely many systems and include
+the separating probe at 3. At places away from \(\ell\) clearing
+denominators leaves valuations unchanged. Thus (J) bounds this orbit's
+cost by \(2\log |S/I|\), after weighting by \(\log\ell\). Enlarging
+from the actual witnesses to all embeddings only increases the bound.
+
+\subt{Eliminating the imaginary part}
+Write \(a_v^+=(a_v+j a_v)/2\) and \(a_v^-=(a_v-j a_v)/2\).
+The conjugate place has the same target \(b_v\). Hence
+\[
+ I=\big( a_v^+-b_v,\ a_v^-:v\nmid\ell\big)S.
+\]
+The anti-invariant submodule \(A^-\) is generated over \(R\) by the
+\(a_v^-\), since every pairwise product of anti-invariants belongs to
+\(R\). This explains why a residual self-duality condition can be used
+at its full congruence depth.
+\newpage
+\dfmark{4}{The relative discriminant and the open estimate}
+\sect{The discriminant and the open estimate}
+Work at one local factor \(R_{\mathfrak p}\) of \(R\). The rank-one
+module \(A^-\) is free there. Choose a generator \(u\). Then
+\(A=R\oplus Ru\) locally and the determinant of the trace pairing in
+this basis is \(4u^2\). Since 2 is a unit, the relative discriminant
+\(\mathfrak d=\disc(A/R)\) is generated locally by \(u^2\). This
+also holds in the split quadratic algebra, where \(j\) exchanges the
+two factors. Define \(J=(a_v^+-b_v:v\nmid\ell)R\).
+The ideal identity of the preceding page now gives
+\[
+ I^2=(\mathfrak d+J^2)S,\qquad
+ |S/I|=|R/(\mathfrak d+J^2)|.
+\]
+For the first equality compare valuations in every DVR factor of
+\(S\), where twice a minimum is the minimum of the doubles. For the
+second, the norm of \(I^2\) is the square of the norm of \(I\),
+and \(S\) has rank two over \(R\). Equality of the positive square
+roots proves the formula.
+
+The place over 3 is fixed by \(c\), so \(a_3\) is real and
+\(a_3-b_3\in J\). Retaining just this element of \(J\) proves (1)
+after summing over the orbits and the good primes. The product is
+finite since \(a_3-b_3\ne0\) by purity. The excluded primes make no
+contribution to the rational group by the calculation on p. 30 of the
+rank-three draft.
+
+\subt{A concrete target for an exponent saving}
+Write \(\mathfrak f\) locally for the index ideal of \(A^-\) inside
+\(S^-\). Changing the second basis vector in the trace determinant gives
+\[
+ \mathfrak d=\disc(S/R)\,\mathfrak f^2 .
+\]
+At odd residue characteristic the quadratic field discriminant has
+exponent \(0\) or \(1\), by the tame different formula. Thus if
+\(h=\operatorname{ord}_{\mathfrak p}(a_3-b_3)\), the local cost in
+\(\log B_\Pi\) is exactly
+\[
+ \min\{2h,\ \mathbf 1_{\mathfrak p\ {\rm ramified}}+
+             2\operatorname{ord}_{\mathfrak p}\mathfrak f\}
+              \log\Nm\mathfrak p .
+\]
+In particular the maximal-order part charges a ramified prime once,
+irrespective of trace depth. This separates two possible sources of
+large contributions. Either many ramified primes also satisfy the
+trace congruence, or the anti-invariant generators have large common
+index there or elsewhere. Bounding their joint contribution by
+\(O(m^{4-\delta})\) would suffice. A bound for the discriminants of
+the fields alone would leave the index term uncontrolled. The exact
+identity with \(J\) permits adding further real trace tests.
+
+{\footnotesize For local differents see
+\href{https://www.math.u-bordeaux.fr/~dbenoua/Documents/Hodge2025-M2.pdf\#page=15}{local fields notes, Proposition 3.7}.
+All orders on this page use only places away from the coefficient prime.}
+\newpage
+\dfmark{5}{Two independent short relations}
+\sect{Two independent short relations}
+We retain the hypotheses and notation of the height argument on
+pp. 30--35 of the rank-three draft. Write
+\[
+ R=3^e,\quad S=4^e,\quad a=R^2+R+1,\quad b=S^2+S+1,
+ \qquad D_3=a-Rt_3,\quad D_4=b-St_4 .
+\]
+The constants \(R,S\) here are real numbers. The cuspidal list has
+size at most \(d_e=e^3/216+O(e)\). Its systems in any interval for
+\(t_3\) of length \(O((3/4)^e)\) number \(o(d_e)\), uniformly in
+the center, by the compact trace estimate (T) and the atomless tree
+measure. This weaker consequence of (T) suffices.
+
+\subt{Use the second relation only at the zeros of the first}
+Take the lattice \(\{(Rc,ac+bd): c,d\in\Z\}\) with the sup norm.
+Let \(\lambda_1\le\lambda_2\) be its successive minima and choose
+independent pairs attaining them. By
+\href{https://sites.lsa.umich.edu/barvinok/wp-content/uploads/sites/1434/2025/05/latticenotes669.pdf}{Minkowski's second theorem, \S22},
+\(\lambda_1\lambda_2\le Rb\). For either pair of norm \(\lambda\),
+\[
+ |c|R\le\lambda,\qquad
+ |d|S\le\frac{S(1+a/R)}{b}\lambda\ll(R/S)\lambda,\qquad
+ |cD_3+dD_4|\ll\lambda.
+\]
+Since \(\lambda_1\le\sqrt{Rb}<\min(a,b)\) for large \(e\), both
+coefficients in the first pair are nonzero. A zero of that relation
+forces
+\[
+ |d|(S-1)^2\le |c|(R+1)^2,\qquad
+ \left|t_3-\frac{ca+db}{cR}\right|
+       \le 3\frac{|d|S}{|c|R}\ll R/S .
+\]
+Thus the first relation vanishes at \(r=o(d_e)\) systems. The second
+cannot vanish on any of them, by independence and \(D_3\ne0\).
+
+Choose the first relation off its zero set and the second on it.
+This choice respects Galois conjugation. The product is a nonzero
+integer and each local valuation dominates the corresponding joint
+minimum. Use \(D_3\) for the classical systems as before. For large
+\(e\), \(r\le d_e/2\), so the bound from (J) becomes
+\[
+\begin{aligned}
+ L(m)&\le 2\big((d_e-r)\log\lambda_1+r\log\lambda_2\big)+O(e^3)\\
+ &\le d_e\log(Rb)+O(e^3)
+  =\frac{2\log48}{27}m^4+O(m^3).
+\end{aligned}
+\]
+The improvement comes from charging the exceptional systems at the
+second minimum while retaining the actual first minimum on the others.
+Even the shortest nonzero lattice vector has norm at least \(R\).
+A uniform bound by this norm still costs order \(e\) per system.
+\newpage
+\dfmark{6}{A two-operator test}
+\sect{A two-operator test}
+There is a way to start with just two rational Hecke operators.
+Over \(K\) the prime 7 splits as \(w\bar w\). On each cuspidal
+system in the rank-three list put
+\[
+ U=a_3-b_3,\qquad V=a_w-a_{\bar w}.
+\]
+The target at \(w\) is identical to that at \(\bar w\), so their
+difference is an allowed integral combination. Form the polynomial
+\[
+ P_e(X,Y)=\prod_{\rho}\big(U(\rho)X+V(\rho)Y\big),
+ \qquad C_e=\gcd\{\text{coefficients of }P_e\}>0,
+\]
+over all systems including coefficient conjugates. The coefficients
+are rational integers by Galois stability and integrality, and
+\(P_e(1,0)\ne0\). A rational realization on simultaneous eigenspaces
+gives the same polynomial as \(\det(XU+YV)\). Extra systems or extra
+multiplicities are harmless for an upper bound provided the added
+factors together give a nonzero integral polynomial.
+
+\subt{Why the coefficients matter}
+For every prime \(\ell\) one has
+\[
+ v_\ell(C_e)=\sum_\rho
+ \min\{v_\ell(U(\rho)),v_\ell(V(\rho))\}.
+\]
+In a common local splitting field divide each linear factor by its
+coefficient of smaller valuation. The reduced factors are nonzero
+polynomials over the residue field, so their product is nonzero.
+This proves the formula even if some factors are proportional or
+some skew traces vanish. Taking just the two endpoint coefficients
+would put the minimum outside the sum.
+
+For good \(\ell\ne7\) the right side bounds the joint cost before
+the factor two in (J). At \(\ell=7\), if good, a residual strict
+class restricts injectively to the kernel field of
+\(\bar\varepsilon_7^{-e}\). Indeed the quotient has order prime to 7
+and the local and global invariants vanish. The character is even and
+nontrivial, so the field is the real cubic of conductor 7. The restricted
+class is unramified everywhere by the strict local condition. Minkowski's
+bound \(14/9<2\) gives class number one, ruling it out. The excluded
+primes are as on p. 4. Paying separately for the classical systems gives
+\[
+ \boxed{\qquad L(m)\le O(m^2)+2\log C_{2m}.\qquad}
+\]
+
+This provides a sufficient test for a power saving without factoring
+Hecke polynomials or constructing the CM fields. One can add more
+skew operators, omitting the probe at the coefficient prime when
+taking the local content. The outstanding issue is an asymptotic
+upper bound on the content. Even very small values in finitely many
+weights would not by themselves prove such a bound.
+
+\end{document}

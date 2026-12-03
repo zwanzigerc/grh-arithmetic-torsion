@@ -1,0 +1,1469 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.96in,top=0.92in,bottom=0.95in,headheight=14pt,headsep=19pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,xcolor,fancyhdr}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.89]{helvet}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={Deformations at exceptional primes},pdfauthor={Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger}]{hyperref}
+\definecolor{teal}{HTML}{096767}
+\definecolor{ink}{HTML}{18334A}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\linespread{1.02}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal} ARITHMETIC\enspace / \enspace RESEARCH NOTE}
+\fancyhead[R]{\small\sffamily\color{ink}2 DECEMBER 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Deformations at exceptional primes}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\sect}[1]{\section*{\color{ink}\sffamily #1}}
+\newcommand{\subt}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathbb A}\newcommand{\F}{\mathbb F}
+\newcommand{\GL}{\mathrm{GL}}\newcommand{\OO}{\mathcal O}
+\newcommand{\U}{\mathrm U}\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Aut}{\operatorname{Aut}}\newcommand{\len}{\operatorname{length}}
+\newcommand{\cP}{\mathcal P}\newcommand{\cF}{\mathcal F}
+\newcommand{\grhpath}{https://github.com/leanprover-community/riemann-hypothesis/blob/original/src/Development/AutomorphicArithmetic/AutomorphicVarieties/}
+\newcommand{\arch}[2]{\href{\grhpath#1.lean}{\texttt{#2}}}
+\newcommand{\dense}[2]{\arch{ModularityArgument/ThresholdArguments/DenseThresholdCases/#1}{#2}}
+\newcommand{\refitem}[2]{\par\noindent\hangindent=1.9em\hangafter=1\makebox[1.9em][l]{\textbf{#1}}#2\par}
+\newcommand{\hv}[1]{\arch{HeightAndVanishing/#1}{#1}}
+\newcommand{\pnote}[2]{\href{https://github.com/zwanzigerc/grh-arithmetic-torsion/blob/main/arithmetic-torsion-research-note.tex\#L#1}{#2}}
+\newcommand{\Ks}{\mathcal K}
+\newcommand{\Sel}{\mathcal S}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\sa}{\mathfrak S}
+\newcommand{\twr}{\Q(\zeta_{2^{a+2}})^+}
+
+\newcommand{\guide}[2]{\par\noindent\makebox[3.8em][l]{\color{teal}\sffamily\bfseries #1}{\small #2}\par}
+\newcommand{\dfmark}[2]{\pdfbookmark[1]{#2}{pg#1}}
+\begin{document}
+{\sffamily\bfseries\color{ink}\fontsize{23}{27}\selectfont
+Deformations at exceptional primes\par}
+{\color{teal}\large II\quad Symplectic lifts, residual tests and totally real fields\par}
+{\normalsize Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger\par}
+\medskip
+The three-character argument requires separation of the inertia characters. At primes where this fails, the original Alp\"oge--Claude proof has a second construction. An auxiliary odd character separates blocks in a symplectic representation of dimension four. The strict class still occupies one negative root. We reconstruct the argument for Cases II and III, then apply it to the polynomial bound for totally real fields.
+
+\subt{Main application}
+Let
+\[
+ B=\Q(\zeta_7)^+\Q(\zeta_9)^+,\qquad
+ M=\Q(\sqrt{1957},\sqrt{817}),\qquad Q_a=\Q(\zeta_{2^{a+2}})^+.
+\]
+The superscript \(+\) denotes a maximal real subfield. For an absolute exponent \(C\), for every \(a\ge0\), every \(F\subseteq BMQ_a\) and every \(m\ge1\), the argument gives
+\[
+ \boxed{\quad\log|K_{4m}(\OO_F)|\ll ([F:\Q]m)^C .\quad}
+\]
+This resolves the mixed conductor-63 characters left aside in the earlier totally real note. The proof uses the original counting estimates, a change of the primitive base, explicit ray class calculations and a dyadic norm argument. The treatment of the mixed fields does not require a conjectural class-number stabilization theorem. We also get infinitely many choices of \(M\), allowing the constants to depend on \(M\).
+
+\subt{Reading guide}
+\guide{02}{Where the exceptional cases enter the arithmetic problem}
+\guide{03--09}{The four characters, the local conditions, the frames and the Selmer class}
+\guide{10--16}{Invariants, component shapes, modularity, rigidity and the remaining torus}
+\guide{17}{The symplectic trace inequality and a simultaneous version}
+\guide{18--19}{A finite ray class test, including the split quadratic case}
+\guide{20--24}{The conductor-63 fields, the dyadic tower and two quadratic generators}
+\guide{25--27}{Averaging the witnesses and optional explicit exponents}
+\guide{28}{Sources, arithmetic checks and limitations}
+
+\vfill
+{\footnotesize\color{ink}This is a companion to \emph{Greenberg's deformation problem}. It invokes the original archive's pro-modularity, local chart, residual vanishing and lifting results, and the graded intersection lemma described in Part I. There is no new Lean verification. The exponents in the final counting refinement require additional automorphic comparisons.}
+\newpage
+\dfmark{2}{Where the exceptional primes enter}
+\sect{Where the exceptional primes enter}
+Let \(F/\Q\) be totally real abelian, \(e=2m>0\), and \(\ell\) an odd prime. For a character \(\psi\) of \(F\), put \(\Psi=\varepsilon_\ell^e\psi\). The target \(V_\ell(\psi,e)\) is the length, divided by the absolute ramification index of the coefficient DVR, of the strict group for \(\Psi^{-1}\) with divisible coefficients. We write \(v_\ell(\ell)=1\). The character reduction and Poitou--Tate give, for \(N_0\) divisible by 4 and the conductor of \(F\),
+\[
+ \begin{split}
+ v_\ell|K_{2e}(\OO_F)|\le {}&
+ \sum_{\psi}V_\ell(\psi,e)+
+ \mathbf1_{\ell\mid[F:\Q]}[F:\Q](N_0e)^6\\
+ &+\sum_{w\mid\ell}\len H^0(F_w,\Q_\ell/\Z_\ell(-e))
+     -\len H^0(F,\Q_\ell/\Z_\ell(-e)).
+ \end{split}
+\]
+Here one first restricts to \(F(i)\) and keeps the plus part. The character error is the original \hv{RedPrime}, \hv{RedAll} and \hv{LossLe} bound. At primes not dividing the degree, integral idempotents suffice. In the fields considered below the odd ramification indices are bounded. The local term summed with \(\log\ell\) costs \(O([F:\Q](1+\tau(e))\log(2e))\), by the cyclotomic inertia image and lifting the exponent. Only fixed ramifiers and \(\ell-1\mid e\) contribute.
+
+\subt{Quantifiers in the count}
+Fix a primitive base \(\chi\) of conductor \(f\) and order \(o\). Let \(k\) be the least prime at least 7 congruent to 3 modulo 4 and prime to \(f\). Let \(u\) be the least prime congruent to 1 modulo the odd part of \(o\) and prime to \(2fk\). The exceptional set \(B_\chi\) consists of 3 and the odd prime divisors of \(ofku\,h(\Q(\sqrt{-k}))\). In the archive these two auxiliary primes are \texttt{pK} and \texttt{pOne}.
+
+A host is the auxiliary level and character family used in \hv{Counts}. With \(t=e+1\) and dyadic exponent \(b\ge2\), its level is \(\operatorname{lcm}(2^{b+2},f)Q_1 Q_2\). Choose \(Q_1\equiv3\bmod8,\ Q_2\equiv7\bmod16\) above the fixed base thresholds, the two Case I test primes and \(2t+1\). The prime number theorem in fixed progressions gives \(N\ll_\chi2^b t^2\). The family contains the parity-compatible powers of the base with dyadic twists of the allowed conductor. For \(\ell\notin B_\chi\) with \(\ell-1\nmid2e\), Count I bounds the sum of normalized lengths times \(\log\ell\) by \((Nt)^{C_\chi}\). The other moving primes satisfy \(\ell\le2e+1\). The next pages give the two symplectic cases. The remaining fixed primes require a separate argument.
+\newpage
+\dfmark{3}{The rank-four auxiliary characters}
+\sect{The rank-four auxiliary characters}
+
+Work in Case II or III of the original host construction. Write \(N\) for
+the host level, \(f\) and \(o\) for the conductor and order of its primitive
+base \(\chi\), and \(B_\chi\) for its exceptional set. Take a host character
+\(\psi\) at \(2\le e<t\), with \(\psi(-1)=(-1)^e\), and a host big for \(t\).
+The applications here have \(e=2m\). Fix an odd prime \(\ell\). In
+\(\psi^{(\ell)}\) remove the part of \(\psi\) of \(\ell\)-power \emph{order}.
+Write \(\psi_2\) for the dyadic component of \(\psi\), which survives this
+operation, and put
+\[
+ \tau=\psi^{(\ell)}/\psi_2,\quad
+ \chi_P=\psi^{(\ell)}/(\psi^{(\ell)})_\ell,\quad
+ c_2=v_2(\operatorname{cond}\psi_2).
+\]
+The subscript \(\ell\) removes a different factor, the component of
+\(\ell\)-power \emph{conductor}. Let \(d\) be the order of \(\ell\) modulo
+\(\operatorname{lcm}(4,\ord\tau)\), and \(n_0=v_2(\ell^d-1)\).
+
+\subt{Two choices of auxiliary level}
+In each case \(2^n\) is the smallest power of two satisfying the indicated
+bound. Choose a primitive odd character \(\xi\) modulo \(2^n\).
+\begin{itemize}
+\item In Case II, \(\ord\chi_P\) is even and either \(\ell\in B_\chi\) or
+\(\ell-1\mid 2e\). Put \(P=1,\ \xi_0=1\), and take
+\[
+ 2^n\ge\max\{\ell N4^{n_0},\,2^{c_2+6}o\ell^3 f^2\}.
+\]
+\item In Case III, \(\ell\notin B_\chi,\ \ell-1\mid 2e\), and \(\psi\) has
+odd order greater than one. Put \(P=\texttt{pOne}(\chi)\), take a
+character \(\xi_0\) modulo \(P\) of order \(\ord\psi\), and use
+\[
+ 2^n\ge\max\{\ell fP4^{n_0},\,8\ell^2\}.
+\]
+Here \(\ord\psi\) divides the odd part of \(o\), which divides \(P-1\).
+\end{itemize}
+
+Use a sufficiently large finite extension of \(\Q_\ell\) with integers
+\(O\) and residue field \(k\). Write \(\varepsilon_\ell\) for the
+cyclotomic character and \(\omega\) for its Teichm\"uller part. View
+Dirichlet characters as Galois characters, and set
+\[
+ \Psi=\varepsilon_\ell^e\psi,\qquad
+ \alpha=\varepsilon_\ell\omega^{-1}\xi_0\xi,\qquad
+ \beta=\Psi/\alpha,\qquad \theta=\alpha\Psi .
+\]
+The character called \(\xi\) in the archive's raw datum is the product
+\(\xi_0\xi\). The twist to be estimated is \(\Psi^{-1}\) in both cases.
+
+{\footnotesize See \arch{HeightAndVanishing/DirichletPrimeToLPartMulLPowerPart}{Host},
+\hv{Counts}, \arch{AutomorphicCases/SymplecticGSp4}{OfCase} and
+\arch{SymplecticGSp4/DataEx}{DataEx}.}
+\newpage
+
+\dfmark{4}{The symplectic split point and the marking}
+\sect{The symplectic split point and the marking}
+
+Put \(G=G_\Q\) and take the alternating form with anti-diagonal
+\((1,1,-1,-1)\). Fix the similitude character \(\theta\). Write
+\[
+ d(u,v)=\operatorname{diag}(uv,v,u,1),\qquad
+ r_0=d(\alpha,\Psi)=\operatorname{diag}(\theta,\Psi,\alpha,1).
+\]
+We deform its reduction \(\bar r_0\). The tangent module for the group
+with multiplier fixed is \(\mathfrak{sp}_4(k)\). Under conjugation by
+\(d(u,v)\) the positive roots and corresponding vectors are
+\[
+\begin{array}{c|c|c|c}
+ &\text{weight}&\text{vector}&\text{character at }r_0\\ \hline
+ w_\alpha &(1,0)&E_{12}-E_{34}&\alpha\\
+ w_\beta &(-1,1)&E_{23}&\beta\\
+ w_\Psi &(0,1)&E_{13}+E_{24}&\Psi\\
+ w_\theta &(1,1)&E_{14}&\theta
+\end{array}
+\]
+Transposition gives the opposite roots. The zero space is
+\(\operatorname{diag}(x,y,-y,-x)\). Complex conjugation acts in weight
+\((i,j)\) as \((-1)^i\), so six of the eight roots are odd.
+
+\subt{The local and global elements}
+Let \(\Sigma\) be the prime divisors of \(2\ell NP\), and set
+\[
+ S_b=\{v\in\Sigma\setminus\{\ell\}:\ell\mid\#\psi(I_v)\},\qquad
+ T=S_b\cup\{\ell\},\qquad b=\#S_b.
+\]
+Each \(v\in S_b\) is \(1\bmod\ell\) by tame inertia and abelianity.
+No prime of \(T\) divides \(2P\). In Case III, \(S_b\) is empty.
+Choose arithmetic Frobenius lifts \(\sigma_v\) for \(v\in T\), adjusting
+\(\sigma_\ell\) by inertia so that \(\varepsilon_\ell(\sigma_\ell)=1\).
+The next page proves
+\[
+ \overline{\xi_0\xi\Psi^i}(\sigma_v)\ne1
+      \qquad(v\in T,\ i\in\Z).
+\]
+Consequently the residual eigenvalues on the index sets
+\(\mathcal A=\{1,3\}\) and \(\mathcal B=\{2,4\}\) are disjoint.
+The same holds at \(\phi=\lim_{j\to\infty}\sigma_\ell^{\,\ell^{j!}}\),
+since in every finite cyclic quotient this limit keeps the part of
+order prime to \(\ell\). Also \(\bar\Psi\ne1\) since \(\chi_P\ne1\).
+Choose \(g_0\) with \(\bar\alpha(g_0),\bar\Psi(g_0)\ne1\). Two proper
+subgroups cannot cover \(G\).
+
+{\footnotesize See \arch{SymplecticGSp4/MapRepApply}{MapRepApply},
+\arch{SymplecticGSp4/DecompSigmaOrd}{Raw.Good} and
+\arch{SymplecticGSp4/ResidueCharMemLevelPrimes}{ResidueCharMemLevelPrimes}.}
+\newpage
+
+\dfmark{5}{Residual vanishing in the six odd roots}
+\sect{Residual vanishing in the six odd roots}
+
+\subt{Separation at the marked Frobenius elements}
+Choose \(2^a u\), with \(u\) odd, killing both \(\psi\) and \(\xi_0\).
+In Case II take \(a=c_2+1+v_2(o)\) and \(u\) the odd part of \(o\)
+times a power of \(\ell\) killing the \(\ell\)-primary part of \(\psi\).
+Indeed \(\ord\tau\mid 2o\) and the dyadic order divides \(2^{c_2}\).
+In Case III use \(a=0,\ u=\ord\psi\). For every \(v\in T\),
+\[
+ v^2 2^a\le 2^n .
+\]
+This follows from \(v\mid\ell f\) in Case II and \(v=\ell\) in Case III.
+Since \(\bar\varepsilon_\ell(\sigma_v)=1\), a failure of separation gives
+\(\xi(v)^{2^a u}=1\), by injectivity of reduction on dyadic roots of
+unity. A primitive character modulo \(2^n\) is faithful on the subgroup
+\(1+4\Z/2^n\Z\). Squaring to land there gives
+\(v^{2^{a+1}u}=1\bmod 2^n\). The valuation of the difference from one
+is \(v_2(v^2-1)+a\), strictly less than \(n\), a contradiction.
+
+\subt{Residual vanishing}
+We use the archive's Corollary X. Suppose a character is a product
+of a primitive character of odd conductor \(F\) and order dividing
+\(\ell^d-1\), and a primitive character of conductor \(2^n\). Suppose
+the product is odd, \(4\mid\ell^d-1\) and \(F4^{n_0}\le 2^n\).
+For its reduction \(\gamma\) and the inverse, every continuous
+\(k(\gamma)\)-cocycle vanishing on \(I_v\cap\ker\gamma\) at all finite
+places is a coboundary. This is an arithmetic input to the construction.
+
+For \(\bar\alpha,\bar\beta,\bar\theta\) use the primitive characters
+underlying these three pairs, respectively.
+\[
+ (\xi_0,\xi),\qquad
+ (\omega^e\tau\xi_0^{-1},\psi_2\xi^{-1}),\qquad
+ (\omega^e\tau\xi_0,\psi_2\xi).
+\]
+The dyadic parts stay primitive since \(n>c_2\). The odd conductors
+divide \(P\ell\operatorname{cond}\tau\), and their orders divide
+\(\ell^d-1\). In Case III, \(\tau=\psi\) has conductor dividing \(f\).
+Thus both size bounds suffice. Away from \(T\) it suffices that the
+cocycle kill \(N_v=I_v\cap\ker\bar r_0\). Its index in
+\(I_v\cap\ker\gamma\) is prime to \(\ell\), and there the cocycle is
+additive. At \(T\) a local coboundary already vanishes on that kernel.
+
+{\footnotesize See \arch{LevelCohomology/UnramifiedCocycleIsCoboundaryOfBernoulliUnit}{CorX},
+\arch{SymplecticGSp4/DecompSigmaOrd}{XVan} and
+\arch{SymplecticGSp4/DataEx}{DataEx}, especially the proof of \texttt{core}.}
+\newpage
+\dfmark{6}{The local equations and their charts}
+\sect{The local equations and their charts}
+
+Consider actual continuous lifts \(r\) of \(\bar r_0\) with multiplier
+\(\theta\) over complete Noetherian local \(O\)-algebras with residue
+field \(k\). Away from \(T\), require \(r(N_v)=1\). This gives
+unramifiedness outside \(\Sigma\). At each \(v\in S_b\), require
+\(r(I_v\cap\ker\psi)=1\). The latter kernel can be smaller than \(N_v\).
+
+\subt{The ordered flag at \(\ell\)}
+Write \(D_v\) for the decomposition group. Choose
+\(s_0\in I_\ell\cap\ker\psi\cap\ker\omega\) with cyclotomic value of
+infinite order. This is possible since the intersection has finite
+index in inertia. Put
+\[
+ (\lambda_1,\lambda_2,\lambda_3,\lambda_4)=(\theta,\Psi,\alpha,1),
+ \qquad P_i=\prod_{j\ne i}(r(s_0)-\lambda_j(s_0)1_4).
+\]
+The ordinary equations are
+\[
+\begin{aligned}
+ \det(X-r(s_0))&=\prod_i(X-\lambda_i(s_0)),\\
+ P_j r(g)P_i&=0 &&(i<j,\ g\in D_\ell),\\
+ P_i(r(s)-\lambda_i(s)1_4)P_i&=0 &&(s\in I_\ell).
+\end{aligned}
+\]
+The four cyclotomic exponents are \(e+1,e,1,0\), distinct since
+\(e\ge2\). After inverting \(\ell\), division of \(P_i\) by
+\(\prod_{j\ne i}(\lambda_i(s_0)-\lambda_j(s_0))\) gives the projector
+onto the \(i\)-th eigenline. Thus in that eigenbasis the matrices are
+upper triangular, with prescribed diagonal on inertia. The integral
+equations above require no unit differences.
+
+\subt{The local input}
+Let \(B\) represent the simultaneous framed local equations at \(T\).
+We use the local smoothness and dimension theorems at \(r_0\) over
+\(\operatorname{Frac}(O)\). The dimensions in each weight are
+\[
+\begin{array}{c|ccc}
+ &\text{each positive root}&\text{each negative root}&0\\ \hline
+ \ell&2&1&2\\
+ v\in S_b&1&1&2
+\end{array}
+\]
+At every place the root directions include change of basis. At \(\ell\)
+each positive root has an extra extension direction. The diagonal has
+two unramified parameters. For the later point condition each local
+lift and the split one must specialize from a common complete local
+domain satisfying the local equations. The ambient ring constructed
+below supplies such a domain.
+
+{\footnotesize See \arch{SymplecticGSp4/MapRepApply}{Ord},
+\arch{SymplecticGSp4/DecompSigmaOrd}{IsPt},
+\arch{SymplecticGSp4/LocDefs}{LocDefs},
+\arch{PadicHodgeTheory/SpChartL}{SpChartL},
+\arch{PadicHodgeTheory/SpChartP}{SpChartP} and
+\arch{SymplecticGSp4/LocBase}{LocBase}.}
+\newpage
+
+\dfmark{7}{The relative count with several frames}
+\sect{The relative count with several frames}
+
+Let \(\rho_v\) denote the local matrices obtained from \(B\). First adjoin
+auxiliary symplectic frames \(A_v\equiv1\) at \(v\in T\), imposing
+\[
+ A_\ell=1,\qquad r(g)A_v=A_v\rho_v(g)\quad(g\in D_v).
+\]
+Work over \(B\) before any global normalization. For a weight \(j\) put
+\(V=\mathfrak{sp}_4(k)_j\), with the residual adjoint action. Write
+\(\Gamma=G_{\Q,\Sigma\cup\{\infty\}}\). The relative tangent consists of
+a cocycle \(z\in Z^1(\Gamma,V)\) and \(y_v\in V\) for \(v\in T\) such that
+\[
+ y_\ell=0,\quad z(g)=g y_v-y_v\quad(g\in D_v,\ v\in T),
+ \qquad z|_{N_v}=0\quad(v\in\Sigma\setminus T).
+\]
+Indeed, write \(A_v=1-\epsilon y_v\) and linearize the frame equations.
+Write \(a_j\) for this dimension. In an odd root, Corollary X makes
+\(z\) a global coboundary. Its primitive is fixed by \(D_\ell\), hence
+zero by separation at \(\sigma_\ell\). Each \(y_v\) is then fixed by
+\(D_v\), hence zero by the same test. Thus \(a_j=0\) in all six odd roots.
+
+\subt{Relative relations}
+Use the framed obstruction calculation of Lemma P as in rank three.
+In that exact sequence replace \(H^0_\ell\) by
+\(\bigoplus_{v\in T}H^0_v\), and replace \(A^1\) by
+\[
+ \bigoplus_{v\in T}H^1_v\ \oplus\
+ \bigoplus_{v\in\Sigma\setminus T}H^1_v/U_v,\qquad
+ U_v=\ker(H^1_v\to H^1(N_v,V)).
+\]
+In fact the kernel over a trivial global class is given by choices of
+local primitives modulo a common global invariant, with the primitive
+at \(\ell\) used to fix the global representative. At the other places
+the finite inertia quotient has order prime to \(\ell\), giving
+\(\dim U_v=\dim H^0_v\). The final localization on \(H^2\) is surjective
+since \(V^\vee(1)\) has no global invariants. For even weights test
+complex conjugation, and for odd weights test \(\sigma_\ell\).
+The Euler characteristics again give
+\[
+ \dim\mathrm{Ob}_j-a_j=\dim V^{c=1}
+ =\begin{cases}2&j=0,\\1&j=\pm w_\Psi,\\0&\text{otherwise}.\end{cases}
+\]
+Use \(a_j\) relative variables and \(\dim\mathrm{Ob}_j\) relations, padding
+by zeros. There are no odd relative relations.
+
+{\footnotesize See \arch{SymplecticGSp4/ExDefs}{IsFr},
+\arch{SymplecticGSp4/NumsZero}{NumsZero},
+\arch{CommutativeAlgebra/FrameCount}{FrameCount} and
+\arch{CommutativeAlgebra/LemmaP}{LemmaP}.}
+\newpage
+
+\dfmark{8}{Cutting out the normalized chart}
+\sect{Cutting out the normalized chart}
+
+The normalization requires \(r(\phi)\) block diagonal for
+\(\mathcal A,\mathcal B\), and imposes
+\[
+ H_{13}=H_{31}=0,\qquad
+ H=r(g_0)+\theta(g_0)r(g_0)^{-1}.
+\]
+All frames \(A_v\) are to equal one. For a symplectic similitude
+reducing to a diagonal matrix, the six entries
+\[
+ 12,\quad14,\quad32,\quad21,\quad41,\quad23
+\]
+suffice to impose block diagonality. Indeed the column pairings of
+columns \(1,3\) and \(2,4\) force the two missing entries \(43,34\)
+to vanish, using the unit diagonal entries. For multiplier one the
+additional conditions \(13=31=0,\ 11=22=1\) then force the identity.
+
+\subt{Two stages of equations}
+Lift the six entries for \(r(\phi)\) and for each \(A_v\), \(v\in S_b\),
+homogeneously to the relative power series ring over \(B\).
+Their differentials are independent. Infinitesimal global conjugation,
+conjugating the local matrices as well, gives the commutator
+\([X,r_0(\phi)]\) and leaves the frames fixed. Each selected entry is
+the corresponding root coordinate times a unit eigenvalue difference.
+Varying just one frame and conjugating its local matrices accordingly
+gives the remaining independent directions.
+
+Use the archive's smooth quotient construction at the split point.
+After these \(6(1+b)\) cuts take the image in the resulting
+characteristic-zero formal chart. This gives a complete local domain
+\(R\) and preserves integral point derivations annihilating the cuts.
+Indeed such derivations extend to the rational first-order neighborhood
+and therefore kill the kernel of the chart map. This step does not
+require the naive integral quotient to be smooth.
+
+Keep the relative relations, the four remaining entries of each
+\(A_v-1\), and the two entries of \(H\) as equations in \(R\). Write
+\(S=R/(F_i,E_i,Z_i)\) for their quotient, with the letters in order of
+weights \(-w_\Psi,w_\Psi,0\). The counts are
+\[
+\begin{array}{c|ccccc}
+ &-w_\Psi&w_\Psi&0& w_\alpha,w_\beta,w_\theta&-w_\alpha,-w_\beta,-w_\theta\\ \hline
+ \text{chart}&r&r'&h&1\text{ each}&0\\
+ \text{equations}&r+1&r'&h&0&0
+\end{array}
+\]
+where \(r=1+b+a_{-w_\Psi},\ r'=2+b+a_{w_\Psi},\ h=2+2b+a_0\).
+All frames are now one, so the global matrices determine the local
+matrices and generate \(S\) topologically.
+
+{\footnotesize See \arch{SymplecticGSp4/SixBlock}{SixBlock},
+\arch{SymplecticGSp4/ExistsSmoothQuotientByWeightedEquations}{the smooth quotient},
+\arch{SymplecticGSp4/ExModel}{ExModel} and
+\arch{SymplecticGSp4/EntryMem}{EntryMem}.}
+\newpage
+
+\dfmark{9}{The strict classes in the negative even root}
+\sect{The strict classes in the negative even root}
+
+Put \(\lambda=\Psi^{-1}\), \(D=(\operatorname{Frac}(O)/O)(\lambda)\).
+Let \(\Sel\) be the strict group, locally zero at \(\Sigma\) and
+unramified elsewhere. At an extra unramified prime \(v\ne\ell\),
+\(\lambda(\operatorname{Frob}_v)-1\ne0\) acts surjectively on \(D\),
+so the extra local condition costs nothing. Represent a class by its
+unique cocycle \(z\) with \(z(g_0)=0\), subtracting the coboundary
+with primitive \(z_{\rm old}(g_0)/(\lambda(g_0)-1)\).
+Off \(T\), \(\lambda\) is trivial on \(N_v\), since \(\psi(I_v)\) there
+has order prime to \(\ell\). Thus \(z\) kills \(N_v\).
+
+\subt{Local primitives can require a larger modulus}
+Work with \(\Sel[b_0]\) for \(0\ne b_0\in O\). Normalization gives
+\(b_0z=0\). For \(v\in T\) write \(z|_{D_v}=(\lambda-1)y_v\) in \(D\).
+Choose \(s_v\in D_v\) with \(\lambda(s_v)\ne1\), using \(s_0\) at
+\(\ell\) and ramification of \(\psi\) elsewhere in \(T\). Then
+\[
+ a=b_0\prod_{v\in T}(\lambda(s_v)-1)\ne0
+\]
+kills both \(z\) and all \(y_v\). Identify \(D[a]\) with \(O/(a)\) as
+\(O\)-modules. This works even if \(\bar\Psi|_{D_v}=1\).
+
+Put \(P_-=E_{31}+E_{42}\). In \(O\oplus\epsilon(O/(a))\) take
+\[
+ r_z(g)=(1+\epsilon z(g)P_-)r_0(g),\qquad \epsilon^2=0.
+\]
+The adjoint action on \(P_-\) is \(\lambda\). This is a symplectic
+lift with the fixed multiplier, block diagonal at \(\phi\) and unchanged
+at \(g_0\). Take identity frames. At \(T\) conjugation by
+\(1-\epsilon y_v P_-\) gives the lift. Lifting each \(y_v\) to \(O\)
+gives an integral local tangent. Extend to the relative power series
+ring by lifting the derivatives of weight \(-w_\Psi\) variables and
+putting the others zero. It kills the six cuts per place by weight,
+hence descends to \(R\). Modulo \(a\) it kills the equations defining \(S\).
+
+On entries \(31,42\) the derivatives are \(\theta(g)z(g),\Psi(g)z(g)\)
+modulo \(a\). Both survive in \(A=\bigoplus_n R_{(0,n)}\). They recover
+\(z\) and give additivity since the universal entries generate \(S\).
+The integral lift kills the saturated square of the augmentation ideal
+of \(A\). Thus, as in rank three, \(\Sel[b_0]\) injects into
+\(\operatorname{Hom}_O(C,O/(a))\), with \(C\) the torsion-free cotangent
+in degree \(-1\) modulo the \(dF_i\). Hence \(\len_O\Sel\le\len_O C\)
+by passage to the union, with no loss from the enlarged modulus.
+
+{\footnotesize See \arch{SymplecticGSp4/ShaCoc}{ShaCoc},
+\arch{SymplecticGSp4/ExistsQuotientDerivationOfShaCocycle}{the local lift},
+\arch{SymplecticGSp4/ExModel}{ExModel} and \arch{SymplecticGSp4/MPrime}{MPrime}.}
+\newpage
+\dfmark{10}{How the symplectic chart reduces to one grading}
+\sect{How the symplectic chart reduces to one grading}
+
+Write \(R_{(i,j)}\) for the homogeneous pieces of the ambient
+presentation. For the intersection calculation use
+\(A=\bigoplus_n R_{(0,n)}\), with \(A_n=R_{(0,n)}\).
+The equations \(F_i,E_i,Z_i\) all have first coordinate zero.
+Projecting their coefficients to the required bidegrees therefore
+computes the kernel of \(A\to S\) inside \(A\). Over \(A_0\) the
+generators have degrees \(\pm1,\pm2\). Indeed, pair each generator
+of first coordinate \(1\) with one of first coordinate \(-1\),
+leaving those of first coordinate zero alone. Each second coordinate
+before pairing is in \(\{-1,0,1\}\). The same grouping works in the
+completed presentation by collecting the weight-zero coefficients.
+
+\subt{Two new coordinates in the rational chart}
+The only variable of negative first coordinate is \(X_\beta\).
+Consequently an invariant monomial in the three exceptional variables
+has the unique form
+\[
+ X_\alpha^i X_\beta^{i+j} X_\theta^j
+ =(X_\alpha X_\beta)^i(X_\theta X_\beta)^j .
+\]
+These two products are independent formal variables in the invariant
+chart, of weights \(1\) and \(2\). This is a statement about the
+chart over \(\operatorname{Frac}(O)\). The passage to the saturated
+cotangent uses the same pairing on the presentation generators.
+Modulo the square of the invariant augmentation ideal, only a single
+first-coordinate-zero generator or a single opposite pair can remain.
+Expand the generators in homogeneous chart lifts modulo the square of
+the full augmentation ideal, clearing denominators. In a pair, the
+error terms have ordinary order at least three and first weight zero,
+so they already lie in the square of the invariant augmentation ideal
+after saturation. This gives the chart and equation counts
+\[
+\begin{array}{c|ccccc}
+ n&-2&-1&0&1&2\\ \hline
+ \text{chart}&0&r&h&r'+1&1\\
+ \text{equations}&0&r+1&h&r'&0 .
+\end{array}
+\]
+In weights \(-1,0\) the map to the full cotangent is surjective
+and the rational ranks agree. Thus spanning by the equations transfers
+from the full chart. In weight \(-2\) it is automatic. The intersection
+argument applies with \(s=s'=0\), retaining the third grading for
+\(F_*^2\). In particular the factor two is unchanged.
+
+{\footnotesize See \arch{SymplecticGSp4/EntryMem}{EntryMem},
+\arch{SymplecticGSp4/WeightAlgebraGeneratedDegreeTwo}{WeightAlgebraGeneratedDegreeTwo},
+\arch{SymplecticGSp4/ASmooth}{ASmooth},
+\arch{SymplecticGSp4/QuotientSaturatedSquareTorsionFree}{QuotientSaturatedSquareTorsionFree}
+and \arch{SymplecticGSp4/GaloisRepIneqOfAllIrreducibleNonvanishing}{the application of Lemma M}.}
+\newpage
+\dfmark{11}{The three global inputs in rank four}
+\sect{The three global inputs in rank four}
+
+Work in Case II or III with the full host, size, character and marking
+hypotheses of \arch{AutomorphicCases/SymplecticGSp4}{OfCase} and
+\arch{SymplecticGSp4/DecompSigmaOrd}{Raw.Good}. A genuine point is a
+specialization of a complete local lift on the prescribed local components.
+Write \(E=\overline\Q_\ell\). We use the following deep assertion from
+the original argument, \dense{IsAut4}{SymplecticFourImageDense}.
+
+\refitem{1.}{For every such lift the \(O\)-algebra generated by monomials
+in its entries of bidegree \((0,0)\) is finite over \(O\) (\texttt{Fin0}).}
+\refitem{2.}{No genuine \(E\)-point is block diagonal for \(\mathcal A,\mathcal B\)
+with its \(\mathcal A\)-block spanning \(M_2(E)\) (\texttt{NoEnd}).}
+\refitem{3.}{For one identification \(E\simeq\C\), every irreducible
+\(E\)-point, over every imaginary quadratic field where it stays
+irreducible, has an attached regular algebraic cuspidal \(\GL_4\)
+representation and the auxiliary witness in
+\arch{ModularityArgument/AutomorphyLifting/IsAutCsdA}{IsAutQA}.}
+
+\subt{How the modularity argument supplies them}
+Here is the reduction, with the tower and cohomology theorems invoked.
+The pro-modularity argument starts with rank-two seeds in II and a
+rank-four tensor seed in III. A uniform Ferrero--Washington bound \(C\)
+and a layer of degree at least \(30(C+1)^2\) enter the propagation of
+modular ideal membership to the irreducible points and certain nonsplit
+extensions of the two blocks.
+
+In characteristic \(\ell\), finiteness on the specialized weight fibre
+forces residual characteristic polynomials on an open subgroup.
+Taking powers shows that all eigenvalues are roots of unity. Traces
+therefore equal their residual values, since reduction is injective on
+the algebraic constants. Thus \(\tr r(xgh)=\tr r(xhg)\) for all \(x,g,h\),
+impossible by the trace pairing if the image spans \(M_4\). For a block
+extension one inserts a polynomial in the separating matrix killing one
+block and invertible on the other, then uses the same pairing on \(M_2\).
+
+Failure of finiteness produces a characteristic-\(\ell\) valuation-ring
+specialization with a varying invariant. The archive's reduction to
+irreducibles and block extensions excludes this. Its extension lemma
+also replaces a putative characteristic-zero endpoint in 2 by a nonsplit
+extension with the same characteristic polynomials. Pro-modularity gives
+purity, impossible since the two determinant exponents are \(e+2\) and
+\(e\). At irreducibles the characteristic-zero comparison gives 3.
+
+{\footnotesize See \dense{Gsp4PromodularityCaseTwo}{Gsp4PromodularityCaseTwo},
+\dense{CuFinal}{main4\_alt}, \dense{VWinPm}{VWinPm} and
+\href{https://github.com/arhamzahid235711/alpoge-rh-exposition/blob/main/paper/sections/14-selmer-plus.tex}{Zahid,
+Part II, \S\S14.6--14.11}.}
+\newpage
+
+\dfmark{12}{The possible shapes of a genuine point}
+\sect{The possible shapes of a genuine point}
+
+Write \(\lambda=(\theta,\Psi,\alpha,1)\), and \(i^*=5-i\).
+By \arch{SymplecticGSp4/EptInt}{eptInt} we may work over a finite
+coefficient DVR \(O'\) with the given reduction. The \(O'\)-span of
+\(r(g)\) is an algebra stable under symplectic adjunction \(X\mapsto
+X^\#\). It contains all four \(E_{ii}\). Indeed the two characteristic
+polynomials of \(r(\phi)\) are residually coprime, giving both block
+projectors. Compress
+\(H=r(g_0)+\theta(g_0)r(g_0^{-1})\) to \(\mathcal A\). This is diagonal with
+difference reducing to
+\((\bar\alpha(g_0)-1)(\bar\Psi(g_0)-1)\ne0\). Interpolation separates
+\(1,3\) and adjunction supplies \(4,2\).
+
+Write \(i\leftarrow j\) if \(r_{ij}(g)\ne0\) for some \(g\).
+Sandwiching by the projectors identifies this with membership of
+\(E_{ij}\) in the span over \(E\). Thus arrows compose and
+\(i\leftarrow j\) implies \(j^*\leftarrow i^*\).
+
+\subt{Why a two-element component cannot cross blocks}
+Suppose \(\{s,u\}\) is such a mutually reachable component. Its matrices
+give a two-dimensional subquotient, since no outside index contributes
+to their products. At \(\ell\) the ordinary flag induces a stable line.
+Interchange \(s,u\) so the line is spanned by \((v,1)\), \(v\in O'\).
+Let \(b\) generate the ideal of the \(su\)-entries. Then
+\[
+ z(g)=\overline{r_{su}(g)/b}\ \bar\lambda_u(g)^{-1}
+\]
+is a nonzero cocycle of character \(\bar\lambda_s/\bar\lambda_u\).
+If a coboundary, the numerator would be a constant times the reduced
+diagonal difference. Both sides extend linearly to the integral span.
+Evaluation on \(E_{ss}\) forces the constant to vanish.
+
+On the decomposition group,
+\(r_{su}=(r_{uu}-r_{ss}+r_{us}v)v\).
+At \(\sigma_\ell\) the parenthesis is a unit by separation, so
+\(v\in bO'\), proving local triviality after division and reduction.
+At \(p\in S_b\), abelian tame inertia gives \(p\equiv1\bmod\ell\).
+Frobenius separation and local duality give \(H^0=H^2=0\), hence
+\(H^1=0\). Elsewhere the cocycle kills the residual inertia kernel.
+This contradicts \texttt{XVan} for one of
+\(\alpha,\beta,\theta\) or its inverse, extended to the residue field of \(O'\).
+
+{\footnotesize See \arch{SymplecticGSp4/EiiUnit}{eii},
+\arch{SymplecticGSp4/GeAlgTop}{geAlg},
+\arch{SymplecticGSp4/ExistsThirdIndexLinkedPair}{exists\_third\_index\_linked\_pair}
+and \arch{SymplecticGSp4/LocVanP}{locVanP}.}
+\newpage
+
+\dfmark{13}{One-sided points and the fixed fibre}
+\sect{One-sided points and the fixed fibre}
+
+A three-element component would be fixed by the fixed-point-free
+reflection \(i\mapsto i^*\), which is impossible. Thus either the span
+is \(M_4\), all components are singletons, or the components are \(\mathcal A,\mathcal B\)
+with arrows between them in at most one direction. In the last case
+taking the limit under \(d(t,1)\) or its inverse deletes these arrows
+and keeps the full \(\mathcal A\)-block. The graded limit admits a genuine
+representative after torus scaling, contradicting \texttt{NoEnd}.
+See \arch{SymplecticGSp4/TriComb}{tri},
+\arch{SymplecticGSp4/PtLimit}{ptLimit} and
+\arch{SymplecticGSp4/PtScale}{ptScale}.
+
+\subt{Singleton components}
+The diagonal entries are characters \(\delta_i\). On inertia at \(\ell\)
+they are \(\lambda_{m(i)}\). The ordinary labels are distinguished by
+\(s_0\), Frobenius separation preserves \(\mathcal A,\mathcal B\), and the paired labels
+have product \(\theta\). Hence \(m=1\) or \(m=(13)(24)\). With
+\(q=(e+1,e,1,0)\), each \(\delta_i\varepsilon_\ell^{-q_{m(i)}}\) has finite
+inertia everywhere and therefore finite image by class field theory.
+
+For a covering arrow \(i\leftarrow j\) there is no intermediate index.
+Thus \(r_{ij}/\delta_j\) is a cocycle of character \(\delta_i/\delta_j\).
+If \(m(i)>m(j)\), this has negative cyclotomic exponent. The ordinary
+flag on this subquotient gives a stable complementary line at \(\ell\)
+because the higher exponent comes first. Away from \(\ell\) the inertia
+image is finite. Such a cocycle is globally a coboundary. Indeed, kill
+its finite twist over a number field \(F\). For exponent \(-a<0\),
+Poitou--Tate gives the strict vanishing from
+\(H^2(G_{F,S},\Q_\ell(1+a))=0\) by finiteness of the even \(K\)-group,
+and restriction is injective. Evaluating on \(E_{ii}\) again contradicts
+the arrow. Transitivity now gives \(m(i)<m(j)\) for every strict arrow.
+
+Consequently the identity order excludes negative second weights and
+the other order excludes positive ones. In particular two-sided points
+are irreducible. A fixed point of the first-coordinate invariant algebra
+has both signs zero, so lifts have no \(13,31\) entries. Any point with
+the same degree-zero values has the same opposite-entry products, hence
+also singleton components. The value \(r_{11}(s_0)\) distinguishes the
+two orders. Thus the entire fibre excludes the same sign, as needed
+for the fixed-point hypothesis.
+
+{\footnotesize See \arch{SymplecticGSp4/DiagChar}{diagChar},
+\arch{SymplecticGSp4/ContentBoundLevel}{ContentBoundLevel},
+\arch{SymplecticGSp4/DiagCases}{diagCases} and
+\arch{SymplecticGSp4/TwoIrr}{twoIrr}.}
+\newpage
+
+\dfmark{14}{Tangents at the split and irreducible points}
+\sect{Tangents at the split and irreducible points}
+
+For a dual-number lift \(r+\tau\dot r\) with \(\tau^2=0\), set
+\(y(g)=\dot r(g)r(g)^{-1}\). The product law gives a cocycle for
+conjugation by \(r\), and the fixed multiplier puts it in
+\(\mathfrak{sp}_4\). At every prime away from \(\ell\) it is a
+coboundary on inertia by averaging over the common finite quotient.
+
+\subt{At the split point}
+In bidegree zero the diagonal variation is unramified also at \(\ell\)
+and hence vanishes by class field theory over \(\Q\). In degree
+\(-w_\Psi\) the two entries \(31,42\) are tied by the symplectic
+equation and give a single cocycle for \(\Psi^{-1}\). Straighten the
+ordinary flag over the dual numbers after inverting \(\ell\).
+The resulting upper triangular tangent has zero \(31\)-entry, so the
+original class is locally zero at \(\ell\). Negative-weight vanishing
+as above makes it a global coboundary. Then \(\dot H_{31}=0\) and the
+unit diagonal difference of \(H\) kill its primitive in this root space.
+This proves the rational spanning assertion used in the invariant
+chart. No assertion about integral smoothness at a repeated residual
+eigenvalue is needed. See \arch{SymplecticGSp4/TanGlob}{tanGlob}.
+
+\subt{At an irreducible point}
+The distinct eigenvalues of \(s_0\) give a lifted eigenbasis. The
+ordinary equations make the lift triangular with fixed labelled inertia.
+Write \(\chi_i\) for the four characters on the flag of \(r\).
+Pass locally to an open subgroup containing \(\sigma_\ell\) on which
+the finite inertia twists disappear. This is possible by dividing each
+finite character by its unramified part with the same Frobenius value
+and taking kernels. The \(\chi_i\) are now unramified twists of
+\(\varepsilon_\ell^{q_i}\).
+
+For \(i<j\) the ratio \(\chi_i/\chi_j\) cannot equal \(\varepsilon_\ell\).
+Only a gap of one needs checking. The pairs \(12,34\), and \(23\) if
+\(e=2\), cross blocks. The labelled Frobenius values are residually
+distinct there, while \(\varepsilon_\ell(\sigma_\ell)=1\).
+Each lifted graded piece is crystalline, being an unramified
+self-extension up to twist. In extending it by earlier pieces, the
+Hom representation has \(\mathrm{Fil}^0=0\) and dual twist with no
+invariants by the ratio check. Local Euler characteristic and the
+Bloch--Kato dimension formula give \(H^1_f=H^1\). Induction proves
+crystallinity of the lift on this subgroup, and transfer gives finiteness
+of the class of \(y\) downstairs.
+
+{\footnotesize See \arch{PadicHodgeTheory/SplAdjUnit}{spPtL} and
+\arch{SymplecticGSp4/TbTriDiag}{tanBK}.}
+\newpage
+
+\dfmark{15}{Polarized vanishing and the orbit tangent}
+\sect{Polarized vanishing and the orbit tangent}
+
+The deep adjoint input in
+\dense{ExistsCmFieldTwistH1}{exists\_cm\_field\_twist\_h1}
+gives an imaginary quadratic \(K\) for which the polarized adjoint
+of \(r|_{G_K}\) with multiplier \(\theta\) has zero Bloch--Kato Selmer
+group over \(\Q\). Here the archive chooses a linked solvable CM
+extension where irreducibility persists, uses automorphy over \(K\)
+and base change, and twists to the required polarization. The ordinary
+adjoint lifting theorem on the linked family and descent give the
+stated vanishing. We invoke this theorem with the Case II or III
+hypotheses and a level killing \(\psi,\xi_0\xi,\omega\), as in
+\dense{AdjointVanishingGsp4RigidPoint}{AdjointVanishingGsp4RigidPoint}
+and \dense{AdjointLiftingOfCohomology}{AdjointLiftingOfCohomology}.
+
+\subt{Extracting the symplectic summand}
+Let \(\eta_K\) be the quadratic sign. On \(M_4(E)\) put
+\[
+ P(X)=\tfrac12(X-X^\#),\qquad
+ R(g)X=\operatorname{Ad}(r(g))\big(PX+\eta_K(g)(X-PX)\big).
+\]
+Adjunction commutes with conjugation by a similitude. Thus \(R\) is a
+representation, acting by ordinary conjugation over \(K\) and by
+conjugation composed with \(X\mapsto-X^\#\) on the other coset.
+This is the polarized adjoint, with pairing matrix \(Jr(c)^{-1}\) at
+complex conjugation \(c\), where \(J\) defines the symplectic form.
+The map \(P\) from ordinary to polarized adjoint fixes \(y\).
+Functoriality gives a finite class in \(R\). Projecting a primitive
+back and changing sign gives \(\dot r(g)=[X,r(g)]\) with
+\(X\in\mathfrak{sp}_4\). See \dense{RigSp4}{rigSp4\_alt}.
+
+\subt{What survives the marking}
+The off-block parts of \([X,r(\phi)]\) vanish, so disjoint spectra
+make \(X\) block diagonal. The two marked entries of \([X,H]\) now
+make its \(\mathcal A\)-block diagonal, and symplectic adjunction does the same
+on \(\mathcal B\). Thus modulo scalars \(X\) is the differential of \(d(u,v)\).
+The same argument works for an intertwiner between irreducible points.
+Schur's lemma makes it a similitude, and the two spectral separations
+preserve the labels, so it is a scalar times \(d(u,v)\).
+
+{\footnotesize See \arch{SymplecticGSp4/RigidDiag}{rigidDiag} and
+\arch{SymplecticGSp4/ConjTorus}{conjTorus}.}
+\newpage
+
+\dfmark{16}{Passing rigidity to the invariant algebra}
+\sect{Passing rigidity to the invariant algebra}
+
+Write \(S^{\mathrm{gr}}=\bigoplus_{i,j}S_{(i,j)}\) for the algebra of
+finite sums of homogeneous elements in the completed quotient.
+Write \(B=\bigoplus_j S_{(0,j)}\), the image of \(A\) after imposing
+the equations. A point \(x:B\to E\) lifts to \(S^{\mathrm{gr}}\).
+Indeed projection to first weight zero is a \(B\)-linear retraction,
+so the fibre algebra over \(x\) is nonzero. It has finite type over \(E\)
+by homogeneous generation, hence an \(E\)-point.
+
+\subt{Why the lift gives an actual representation}
+The lift need not initially evaluate every completed series. By
+\texttt{Fin0}, invariant monomials in generators of the maximal ideal
+have strictly positive valuation whenever nonzero. Indeed they belong
+to the maximal ideal of the finite local degree-zero algebra. If a
+generator of weight \(w_i\) takes a nonzero value of valuation \(c_i\),
+we seek a rational pair \(h\) with
+\[
+                 c_i+\langle w_i,h\rangle>0\qquad\text{for all such }i .
+\]
+Infeasibility would give a nonzero tuple of nonnegative integers \(n_i\)
+with \(\sum n_iw_i=0\) and \(\sum n_ic_i\le0\), contradicting the
+monomial test. Scale by a torus element of valuation \(h\).
+The resulting values extend by convergence to the completion. For a
+dual-number point the same constant scaling suffices, since a product
+has at most one infinitesimal factor in its derivative. The archive's
+extension lemmas also give uniqueness on the graded algebra from
+the matrix entries.
+
+\subt{Lifting a tangent at a two-sided point}
+An irreducible lift has some nonzero entries \(u=r_{12}(g)\) and
+\(v=r_{21}(g')\). They have weights \((1,0),(-1,0)\). After inverting
+\(uv\) the graded ring is \(B[(uv)^{-1}][u,u^{-1}]\), since division by
+the appropriate power of \(u\) removes the first weight and distinct
+powers have distinct first weights. Any tangent at \(x\) thus lifts by
+keeping \(u\) constant. After scaling, the preceding rigidity calculation
+gives \(\dot x(f)=b\,n\,x(f)\) for \(f\in B_n\). The constant scaling
+cancels on both sides. Hence the tangent space has dimension one.
+Isomorphic irreducible lifts give the same remaining torus orbit,
+so one representative per orbit gives pairwise nonisomorphic witnesses
+in the trace inequality.
+
+{\footnotesize See \arch{SymplecticGSp4/PtLift}{ptLift},
+\arch{SymplecticGSp4/PtScale}{ptScale},
+\arch{SymplecticGSp4/TanScale}{tanScale},
+\arch{SymplecticGSp4/PtExt}{ptExt},
+\arch{SymplecticGSp4/TorusConjugateCornerEntryEq}{m3} and
+\arch{SymplecticGSp4/ExistsLiftOfDerivationOnIdeal}{m4}.}
+\newpage
+\dfmark{17}{The symplectic trace bound}
+\sect{The symplectic trace bound}
+Fix the raw datum, including the choice of auxiliary character. The weighted intersection lemma of Part I takes a graded ring with a smooth rational chart of sizes
+\((s,r,h,r'+1,s'+1)\) in weights \((-2,-1,0,1,2)\) and relations of sizes \((s,r+1,h,r',s')\). It compares the weight \(-1\) cotangent index with values on points having nonzero entries of both signs. It needs spanning in nonpositive cotangent weights, finite degree-zero image, the one-sided alternative over every other fixed fibre, and at most the orbit tangent at mixed points. These conditions were verified above with \(s=s'=0\), using the indicated inputs.
+
+A separating function of weight zero is obtained by lifting from the invariant ring the difference
+\[
+ d_g(r)=\tr r(g)-(1+\Psi(g))(1+\alpha(g)).
+\]
+Indeed the diagonal entries have bidegree zero. For \(v\) a suitable auxiliary prime, the irreducible systems are pure of weight \(e+1\) in arithmetic Frobenius normalization, and the product on the right has size at least \((v^e-1)(v-1)\). For \(v\ge7,e\ge2\) this exceeds \(4v^{(e+1)/2}\), giving separation.
+
+Combine the lower injection with the graded comparison. Taking a transversal of mixed orbits gives a set \(\mathcal X\) of pairwise nonisomorphic irreducible symplectic systems with
+\[
+ V_\ell(\psi,e)\ \le\
+ 2\sum_{r\in\mathcal X}v_\ell\big(d_g(r)\big).
+\]
+The conversion from length over \(O\) to normalized length divides both sides by the absolute ramification index. No extra block multiplicity is required.
+
+\subt{Using several elements simultaneously}
+For a finite list \(g_i\) containing a separating element the same reasoning gives
+\[
+ V_\ell(\psi,e)\ \le\
+ 2\sum_{r\in\mathcal X}\min_i v_\ell\big(d_{g_i}(r)\big).
+\]
+Indeed the graded comparison allows any invariant function zero at the split point and nonzero on all mixed orbits. Make a finite unramified coefficient extension large enough to avoid one residue hyperplane per orbit, after normalizing the list of differences there by an entry of least valuation. A linear combination then attains every minimum. Finite flat extension preserves the chart, the saturated cotangent index and the invariant algebra, and the geometric orbits do not change. This argument keeps the auxiliary character fixed. Averaging over different choices later uses separate presentations.
+
+{\footnotesize See \arch{SymplecticGSp4/GaloisRepIneqOfAllIrreducibleNonvanishing}{GaloisRepIneqOfAllIrreducibleNonvanishing},
+\arch{SymplecticGSp4/DecompSigmaOrd}{DecompSigmaOrd} and
+\arch{CommutativeAlgebra/OrbitVanishingLocal}{Lemma M}.}
+\newpage
+\dfmark{18}{A finite test before starting a deformation}
+\sect{A finite test before starting a deformation}
+
+Take an even Dirichlet character \(\psi\) of conductor \(f\), an odd prime
+\(\ell\) and \(e=2m>0\). Use a splitting DVR \(O\) with uniformizer
+\(\pi\), fraction field \(A\) and residue field \(k\). Put
+\[
+ \rho=\psi^{-1}\varepsilon_\ell^{-e},\qquad
+ D=(A/O)(\rho),\qquad \theta=\bar\rho,\qquad E=\overline\Q^{\ker\theta}.
+\]
+Let \(S\) contain exactly the finite primes dividing \(\ell f\).
+Write \(S(\psi,e)\) for classes in \(H^1(\Q,D)\) zero at \(S\) and
+unramified elsewhere. Its normalized length is the archive's
+\(V_\ell(\psi,e)\), from \arch{CharacterLevelBounds/ShaFamMono}{V'}.
+At an extra unramified prime \(q\ne\ell\), Frobenius minus one acts
+surjectively on \(D\), so enlarging the level changes nothing.
+
+\subt{Proposition}
+The dimension of \(S(\psi,e)[\pi]\) depends only on \(e\bmod(\ell-1)\).
+The following finite computation gives it even if \(\ell\mid\ord(\psi)\).
+A zero answer eliminates the entire progression at this prime.
+
+For \(H=G_\Q\) or \(G_{\Q_v}\), \(v\in S\), put \(B_H=0\) if
+\(\theta|_H\ne1\). Otherwise let \(B_H\subset H^1(H,k)\) be the line spanned by
+\[
+ g\longmapsto (\rho(g)-1)/\pi^{a_H}\bmod\pi,\qquad
+ a_H=\min_{g\in H}v_\pi(\rho(g)-1),\quad v_\pi(\pi)=1 .
+\]
+These minima are finite since the cyclotomic power has infinite image.
+The sequence for multiplication by \(\pi\) on \(D\) identifies \(B_H\)
+with the image of the connecting map from \(D^H/\pi D^H\).
+In particular the desired space is
+\[
+ \{x\in H^1(G_{\Q,S},k(\theta)):\ x_v\in B_{G_{\Q_v}}\ (v\in S)\}
+   / B_{G_\Q}.
+\]
+Here infinite places are understood. At omitted primes inertia acts
+trivially on \(D\), so a lift stays unramified.
+
+When \(\theta|_H=1\), the prime-to-\(\ell\) finite factors cancel on
+\(H\). If the \(\ell\)-power part of \(\psi|_H\) is nontrivial, its
+leading term alone gives the line, since a nontrivial \(\ell\)-power
+root of unity differs from one by valuation less than one in the
+normalization \(v_\ell(\ell)=1\). The principal cyclotomic factor
+differs from one by valuation at least one. Otherwise the line is the
+reduction of the cyclotomic logarithm divided by its common uniformizer
+power. Multiplication by \(-e\) only rescales its leading term.
+This proves the asserted independence of \(e\).
+
+\subt{Finite implementation}
+Restriction to \(E\) identifies residual classes with additive characters
+\(h\) satisfying \(h(\sigma x)=\theta(\sigma)h(x)\), since
+\([E:\Q]\) is prime to \(\ell\). Use the ray class group with modulus
+\(\prod_{w\mid\ell}w^{2e_w+1}\prod_{w\mid f,\,w\nmid\ell}w\),
+where \(e_w\) is the absolute ramification index. Hensel's lemma makes
+every unit congruent to one modulo \(w^{2e_w+1}\) an \(\ell\)-th power
+at \(w\mid\ell\). Away from \(\ell\) the principal units are
+\(\ell\)-divisible. Test the local conditions on units and
+a uniformizer by reciprocity. Local restriction is injective for the
+same degree reason. These are finite linear equations over \(k\).
+\newpage
+
+\dfmark{19}{Which quadratic characters still need rank four?}
+\sect{Which quadratic characters still need rank four?}
+
+Fix a nontrivial real quadratic character \(\psi\) and its real quadratic
+field \(K\). Let \(\ell\nmid 2f\) be sufficiently large with
+\(\ell-1\mid 2e\). The only possible nonzero strict group occurs when
+\[
+ \ell-1\mid e,\qquad \ell\text{ splits in } K,
+ \qquad q_\ell(u_w)=q_\ell(u_{w'})\quad
+        (u\in\OO_K[1/\ell]^\times).
+\]
+Here \(w,w'\) are the places over \(\ell\), and
+\[
+ q_\ell(x)=\frac{(x\ell^{-v_\ell(x)})^{\ell-1}-1}{\ell}\bmod\ell
+ \quad (x\in\Q_\ell^\times).
+\]
+When all three tests hold the strict group has \(\ell\)-rank exactly
+one. Its length can still exceed one.
+
+\subt{Proof}
+Take \(O=\Z_\ell\). If \(\ell-1\nmid e\), the residual character is
+\(\psi\) times the quadratic character of conductor \(\ell\). It is
+nontrivial locally at \(\ell\) and at every prime of \(f\). Thus a
+residual lift restricts to an everywhere unramified character of the
+real quadratic field of discriminant \(f\ell\). Minkowski's bound and
+\(\sum_{n\le x}\tau(n)\le x(1+\log x)\) give class number
+\(O_f(\sqrt\ell\log\ell)<\ell\). If \(\ell-1\mid e\) and \(\ell\)
+is inert, the same argument uses \(K\) and \(\ell\nmid h_K\).
+
+In the split case the global connecting space vanishes. At the two
+places over \(\ell\), local reciprocity identifies the connecting line
+with \(q_\ell\) up to a nonzero scalar. The local tuple must be
+\((c q_\ell,-c q_\ell)\) by the quadratic sign. The condition at a
+ramifier of \(K/\Q\) is automatic for an unramified character upstairs,
+since inertia acts trivially on the unramified quotient and the sign
+there is nontrivial.
+
+By the idèle sequence the two local characters extend to a global
+character unramified elsewhere precisely when their sum kills all
+diagonal \(\ell\)-units. Indeed the remaining quotient is
+\(\Pic(\OO_K[1/\ell])\), of order prime to \(\ell\), so extension is
+unique and preserves the sign. This proves both directions. One may
+test a fundamental unit and a generator of \(w^d\), where \(d\) is the
+order of \([w]\) in the class group. Together with \(\ell\) and
+\(-1\) they generate the \(\ell\)-units by the valuation sequence.
+See \href{https://www.jmilne.org/math/CourseNotes/CFT.pdf}{Milne,
+\emph{Class Field Theory}}, Chapters I and V, for reciprocity.
+
+\subt{A removable exceptional prime in the archive}
+In the notation of the totally real note, let \(\chi\) be primitive of
+order \(o\) and conductor \(f\). Suppose the odd prime \(\ell\) belongs
+to \(B_\chi\) solely because it equals \(u=\texttt{pOne}(\chi)\).
+Choose an odd prime \(D\nmid o\ell(\ell-1)\), a prime
+\(s>\texttt{pK}(\chi)\) coprime to \(f\ell\) with \(s\equiv1\bmod D\),
+and a character \(\nu\) of order \(D\) at \(s\).
+Replace the base by \(\chi\nu\). Its conductor is \(fs\), its order
+is \(oD\), and the auxiliary quadratic field is unchanged. The new
+\texttt{pOne} is \(1\bmod D\), so \(\ell\) is outside the new exceptional
+set. The original \(\chi\) is a power of \(\chi\nu\) by the Chinese
+remainder theorem. Thus it belongs to the new host family whenever
+its parity agrees with the weight. Counts I--III now apply for nontrivial
+\(\chi\), for example at \(13\) for the cubic characters of conductors
+\(7\) and \(9\). See \hv{BchiFacts} and \hv{Counts}.
+\newpage
+
+\dfmark{20}{An all-weight application at conductor 63}
+\sect{An all-weight application at conductor 63}
+
+Write \(B_f=\Q(\zeta_f)^+\) for \(f=7,9\), and \(B=B_7B_9\).
+Let \(Q_a=\Q(\zeta_{2^{a+2}})^+\), \(a\ge0\).
+For some absolute \(C\), every \(F\subset BQ_a\) satisfies
+\[
+ \boxed{\qquad \log|K_{4m}(\OO_F)|\ll ([F:\Q]\,m)^C
+       \qquad(m\ge1).\qquad}
+\]
+This includes the two mixed cubic characters up to inversion, which
+are absent from the two individual base calculations. We use the odd
+counting and transfer results of the totally real note. We give the
+finite arithmetic here independently of the earlier cubic table.
+
+\subt{The two mixed fields}
+The group of \(B/\Q\) is \(C_3^2\). Its two cubic subfields other than
+\(B_7,B_9\) have generators \(x\) satisfying, respectively,
+\[
+ E_1:\ x^3-21x-28=0,\qquad E_2:\ x^3-21x+35=0.
+\]
+Indeed set \(a_i=2\cos(2\pi 3^i/7)\), \(b_i=2\cos(2\pi 2^i/9)\),
+with indices modulo three. Take \(\sum_i a_i b_{-i}\) and
+\(\sum_i a_i b_i\) in that order. Substitution uses
+\(a_{i+1}=a_i^3-3a_i,\ b_{i+1}=b_i^2-2\) and
+\(a_i^3+a_i^2-2a_i-1=b_i^3-3b_i+1=0\).
+Both polynomials are irreducible by the rational root test. The two
+diagonal stabilizers give the mixed subfields, each of conductor 63
+and discriminant \(63^2\).
+
+Minkowski gives a representative of norm at most 14 in each ideal
+class. At \(3,7\) there is a unique prime, totally ramified. The
+splitting at the other primes up to 14 is
+\[
+\begin{array}{c|cccc}
+ &2&5&11&13\\ \hline
+ E_1&\text{split}&\text{inert}&\text{inert}&\text{inert}\\
+ E_2&\text{inert}&\text{split}&\text{split}&\text{inert}
+\end{array}
+\]
+Indeed for a prime \(s\nmid63\) compare its discrete logarithms
+base \(3\bmod7\) and \(2\bmod9\), reduced modulo three. Their sum
+vanishes for splitting in \(E_1\), their difference for \(E_2\).
+This avoids using a polynomial modulo a prime dividing its index.
+
+In \(E_1\), \(N(x+2)=-6\) makes one prime over 2 inverse in the
+class group to the prime over 3. Conjugation treats the others.
+The relation \(N(-7-2x)=21\) treats the prime over 7.
+In \(E_2\), \(N(1-x)=15\) and \(N(-1-x)=55\) successively express
+the primes over 5 and then 11 using the prime over 3, up to conjugation.
+Finally \(N(-x)=35\) treats the prime over 7. Inert primes are principal.
+
+Thus in each case the class group is generated by the totally
+ramified prime over 3, whose cube is principal. Conversely \(B/E_i\)
+is cyclic cubic unramified everywhere, since inertia at 3 and 7
+already has order three downstairs. Hence both class numbers equal
+three. The unmixed fields have class number one by Minkowski and
+inertness of 2.
+\newpage
+
+\dfmark{21}{The odd primes in the compositum}
+\sect{The odd primes in the compositum}
+
+The primitive nontrivial characters have order three and conductor
+\(7,9\) or \(63\). For these conductors the auxiliary primes
+\((\texttt{pK},\texttt{pOne})\) are respectively
+\((11,13),(7,13),(11,13)\). The auxiliary class numbers are one.
+The change of base removes 13. Counts I and III cover the moving
+primes. We check every other exception.
+
+\subt{The coefficient prime 3}
+Here \(\theta=1\), since \(e\) is even. By Kronecker--Weber,
+the space of additive characters unramified outside \(3,7\) is
+generated over \(k\) by the two cubic characters of conductors \(9,7\),
+written additively. The principal units at 3 have a unique quotient
+of order three, and the same assertion holds for the full unit group
+at 7. If \(7\mid f\), restriction of these two generators at 7 is
+independent. The conductor-7 generator ramifies, whereas the other
+takes nonzero Frobenius value since \(7\not\equiv\pm1\bmod9\).
+The allowed local line is the leading term of \(\psi^{-1}\), which
+is also the image of the global connecting line. The quotient is zero.
+For \(f=9\) the one global generator is already removed by that line.
+
+\subt{The coefficient prime 7 when \(7\mid f\)}
+The residual character cuts out a subfield of \(B\), since the even
+cyclotomic residue powers at 7 have order dividing three.
+When \(f=63\) it is nontrivial at 3 and at 7, even if its ramification
+at 7 cancels, because the cubic character of conductor 9 is nontrivial
+on Frobenius at 7. For \(f=7\) any nontrivial residual character
+ramifies at 7. The test thus reduces to unramified characters of the
+cubic fields above, and gives zero. If \(\theta=1\), necessarily
+\(f=7\), and the global connecting line exhausts the characters
+unramified outside 7.
+
+\subt{The prime \(\ell=\texttt{pK}\)}
+For \(\ell-1\nmid2e\) take the archive's \texttt{GD} at level \(2f\)
+with the imaginary quadratic field of discriminant \(-19\).
+It has class number one, is disjoint by ramification, and all the
+remaining conditions in \hv{Counts} follow from \(\ell\nmid 6f\)
+and \(\ell\ne19\). Use \arch{UnitaryThreeGroups/KatoUse}{CorGK}.
+
+Otherwise \(\ell-1\mid e\), since \(\ell\equiv3\bmod4\) and \(e\)
+is even. The prime is inert for both unmixed characters at their
+respective auxiliary primes, and for \(E_1\) at 11. The residual test
+gives zero as before. Only \(E_2\) at 11 splits. A possible local tuple
+has entries \(c\theta(\sigma)q_{11}\) at places \(\sigma w\).
+For \(x^3-21x+35=0\) the unit \(x-2\) has Fermat quotients
+\((2,6,3)\) at the three roots \(60,76,106\bmod121\). No ordering
+pairs to zero with \((1,\zeta_3,\zeta_3^2)\) in characteristic 11,
+since \(X^2+X+1\) is irreducible there. Global reciprocity forces
+\(c=0\), and \(11\nmid h_{E_2}\). This completes the odd-prime proof
+over \(B\) by the character comparison of the totally real note.
+\newpage
+
+\dfmark{22}{Three dyadic primes and the full tower}
+\sect{Three dyadic primes and the full tower}
+
+For every \(B'\subseteq B\) and \(j\ge0\), the ordinary class number
+of \(B'Q_j\) is odd. The only cubic subfield with more than one
+dyadic prime is \(E_1\). Its three primes contribute two independent
+local norm conditions, both detected by a single unit and its conjugates.
+
+\subt{The split cubic}
+Let \(x^3-21x-28=0\) and \(u=-3-2x\), of norm one. The roots in
+\(\Q_2\) are \(4,1,3\bmod8\). Indeed the first lifts from the simple
+even root, and at \(1,3\) the polynomial has valuations \(4,6\)
+while its derivative has valuation one in both cases. Hensel's lemma
+therefore gives three distinct lifts. Consequently
+\[
+ (u_w\bmod8)_{w\mid2}=(5,3,7),\qquad
+ \left((u_w^2-1)/8\bmod2\right)_{w\mid2}=(1,1,0).
+\]
+In \(L=E_1Q_j\) over \(E_1\) only these three primes ramify, each
+totally. For \(j\ge1\), local cyclotomic reciprocity on units is,
+up to inversion, projection to
+\((\Z/2^{j+2})^\times/\{\pm1\}\simeq\Z/2^j\).
+Reduction modulo two is precisely the displayed function of \(u_w\).
+Global units map into the kernel of summation in \((\Z/2^j)^3\)
+by reciprocity. The cyclic translates of the displayed vector span
+the sum-zero plane modulo two. Thus the conjugates of \(u\) generate
+the full kernel, of order \(2^{2j}\), by Nakayama's lemma.
+Every global norm is locally a norm, so \(2^{2j}\) divides the
+denominator in
+\href{https://arxiv.org/abs/1412.1458}{Chevalley's formula}
+\[
+ \big|\Cl(L)^{\Gal(L/E_1)}\big|=
+ \frac{2^{2j}h_{E_1}}
+ {[\OO_{E_1}^{\times}:\OO_{E_1}^{\times}\cap N_{L/E_1}(L^\times)]}.
+\]
+The quotient is odd. A nontrivial finite abelian 2-group acted on by
+a 2-group has a nonzero fixed element. Thus \(h_L\) is odd.
+For the three other cubics and for \(\Q\), the single totally ramified
+dyadic prime gives the same conclusion directly by Chevalley's formula.
+
+\subt{Transfer and the exact local term}
+For \(G=\Gal(BQ_j/Q_j)=C_3^2\), the four subgroup norms of order
+three sum to \(3\cdot1+N_G\). Each norm, including \(N_G\), acts
+as zero on the 2-class group by ideal norm and extension. Hence
+\(h_{BQ_j}\) is odd. Coprimality of degrees gives every subfield of
+\(BQ_a\) in the form \(F=B'Q_j\), \(j\le a\).
+The strict dyadic group vanishes by the tower argument in \S6 of
+the totally real note. Globally and at each dyadic place the
+cyclotomic image is \(\{\pm1\}(1+2^{j+2}\Z_2)\), since \(B'\) has
+odd degree. Thus for \(g=\#\{w\mid2\}\) in \(F\), formula (1) there gives
+\[
+ v_2|K_{4m}(\OO_F)|=(g-1)(j+3+v_2(m))+\delta,\qquad
+ 0\le\delta\le[F:\Q],\quad \delta=0\ \text{if }2\mid m.
+\]
+Here \(g=3\) for \(B'=E_1,B\) and \(g=1\) otherwise. The odd bound
+follows from the closure argument in \S5 there using only dyadic
+characters. Since \(2^j\le[F:\Q]\), this proves the uniform estimate.
+\newpage
+\dfmark{23}{An additional quadratic field}
+\sect{An additional quadratic field}
+
+The same uniform bound holds for every subfield of
+\[
+ B D Q_a,\qquad D=\Q(\sqrt{1957}),\qquad 1957=19\cdot103 .
+\]
+The two auxiliary primes cannot be inert in all four cubics. Instead
+we choose them to split in different cubics and use the units at the
+split primes. The odd-prime argument of \S5 of the totally real note
+applies directly with \(q=19,\ r=103\). We prove oddness of the
+ordinary class numbers in this larger tower.
+
+\subt{Ramification at the two odd primes}
+Let \(C\) be any of the four cubics, or \(\Q\). In \(CD/C\) the only
+ramifiers lie above 19 and 103. The prime 2 is inert in \(D\) since
+\(1957\equiv5\bmod8\). Among the four cubics, 19 splits only in
+\(B_9\), and 103 only in \(E_2\), by the discrete logarithms used
+above. At a ramified prime a norm unit reduces to a square. The
+following table gives roots of the indicated defining polynomials
+and quadratic residue signs of the units, in the same order.
+\[
+\begin{array}{c|c|c|c|c}
+ C & p & \text{polynomial} &\text{roots modulo }p&
+       \text{unit and signs}\\ \hline
+ B_9&19&t^3-3t+1&3,7,9&t:\ (-,+,+)\\
+ E_2&103&t^3-21t+35&34,77,95&t-2:\ (+,-,+)
+\end{array}
+\]
+In either row the three conjugates give independent signs at the
+three primes over \(p\). Thus the unit norm index is divisible by
+\(2^3\) when there are four ramified primes. In the remaining cases
+there are two ramified primes and \(-1\) is a nonsquare at both,
+since the residue degrees are odd. Chevalley's formula now gives
+odd class number for \(CD\) in every case. Except for \(C=E_1\),
+there is one dyadic prime, so the same holds throughout \(CDQ_a\).
+
+\subt{Lifting the unit at the split dyadic places}
+Put \(M=E_1D\) and let \(\tau\) generate \(\Gal(M/E_1)\). The unit
+\(u=-3-2x\) is a local norm everywhere. Indeed at either ramifier
+the residue field is \(\F_{p^3}\), and its residue norm to
+\(\F_p\) is one, so its residue is a square. Hensel lifting makes it
+a square locally. At unramified places all units are norms.
+The Hasse norm theorem gives \(u=N_{M/E_1}z\).
+Since \((z)\) has trivial norm, its valuations on each pair of
+conjugate primes are opposite and vanish at fixed primes. Thus
+\((z)=J/\tau J\) for a fractional ideal \(J\). Write
+\(J^{h_M}=(w)\). Then \(z^{h_M}\tau(w)/w\) is a unit of norm
+\(u^{h_M}\), with \(h_M\) odd.
+
+Each dyadic completion of \(M\) is unramified quadratic over \(\Q_2\).
+Local cyclotomic reciprocity factors through the norm to \(\Q_2\).
+The lifted unit therefore has the same mod-two vector as \(u\).
+The preceding three-prime argument gives odd \(h_{MQ_a}\).
+The four subgroup norms over \(DQ_a\) now give odd \(h_{BDQ_a}\).
+Every subfield \(F\) has the form \(B'W\) for \(W\subseteq DQ_a\).
+For \(b\ge a\), \(WQ_b\) equals \(Q_b\) or \(DQ_b\), so all high
+layers of \(F\) have odd class number. The strict dyadic group vanishes
+as before. Taking \(a\) minimal gives \(2^a\le[F:\Q]\) by \S9
+of the totally real note.
+
+The example gives infinitely many pairs. Keep the Frobenius classes of
+19 and 103 in the Galois closure of \(B(\zeta_8,\sqrt t,\sqrt{x-2})\),
+where \(t\) is the \(B_9\) unit and \(x\) is the \(E_2\) generator.
+This preserves splitting, the signs up to permutation and the residues
+modulo eight. Chebotarev gives infinitely many choices for each prime.
+\newpage
+\dfmark{24}{Two independent quadratic generators}
+\sect{Two independent quadratic generators}
+
+One can enlarge the preceding example to every subfield of
+\[
+ B M Q_a,\qquad
+ M=\Q\big(\sqrt{19\cdot103},\sqrt{19\cdot43}\big).
+\]
+Its three quadratic lines correspond to pairs of distinct primes in
+\(\{19,43,103\}\). Each nontrivial character of \(M\) has a quadratic
+component at two odd primes. Thus the proof in \S5 of the totally
+real note applies unchanged at odd coefficient primes, taking all
+four fixed characters of \(M\) before adjoining the dyadic characters.
+
+\subt{Checking all three quadratic lines}
+Among the four cubics, 43 splits only in \(B_7\). At the three roots
+\(8,15,19\bmod43\) of \(t^3+t^2-2t-1\), the unit \(t\) has signs
+\((-,+,-)\). Their translates span the even plane, and \(-1\)
+supplies the third independent sign. Therefore the preceding
+ramified-prime argument gives odd \(h_{CD}\) for every quadratic
+\(D\subset M\) and every \(C\) among the four cubics and \(\Q\).
+The prime 2 is inert in \(\Q(\sqrt{43\cdot103})\), so the proof
+for \(\Q(\sqrt{19\cdot103})\) applies to that line as well.
+
+For \(D=\Q(\sqrt{817})\) the prime 2 splits. The unit
+\(\epsilon=343+12\sqrt{817}\) has norm one and is \(3\bmod8\) at
+both dyadic places. If \(C\ne E_1\), there are two dyadic places of
+\(CD\) of odd local degree, so \(\epsilon\) spans the sum-zero line
+modulo two under local cyclotomic reciprocity.
+
+In \(E_1D\) group the six dyadic places into three pairs over \(E_1\).
+Modulo two the local symbols of units lie in the five-dimensional
+sum-zero space. Taking the sum within each pair maps this space onto
+the sum-zero plane of \(E_1\). Its kernel consists of equal entries
+in each pair. The conjugates of \(u\) from \(E_1\) span the even
+plane of these three common entries, and \(\epsilon\) adds the
+all-ones vector. To cover the image, the preceding norm argument
+again lifts \(u^{h_{E_1D}}\) to the norm of a unit, since both odd
+ramifiers remain inert in \(E_1\). Its conjugates give the required
+pair sums. Thus all five directions occur.
+
+In both cases Nakayama and Chevalley apply as before, now with unit
+index divisible by \(2^{(g-1)a}\) for \(g=2\) or \(6\) dyadic
+places. Thus every \(CDQ_a\) and by odd-degree transfer every
+\(BDQ_a\) has odd class number.
+
+\subt{Uniformity in the subfield}
+Over \(BQ_a\) the three quadratic subgroup norms sum to \(2\cdot1+N_G\)
+for \(G=\Gal(BMQ_a/BQ_a)\). On the dyadic part of \(K_{4m}\), the
+joint transfer kernel is therefore killed by two. The three targets
+have the preceding polynomial bounds. As in \S9 of the totally real
+note, the 2-rank in any subfield is \(O(2^a(1+a))\) by Kummer theory
+and the discriminant bound. Restriction to the full field has kernel
+killed by the degree, costing \(O(2^a(1+a)^2)\) in dyadic length.
+Taking \(a\) minimal gives a uniform polynomial in \([F:\Q]m\).
+Keeping 19 and 43 fixed and varying 103 in the preceding Frobenius
+class gives infinitely many such examples, with constants allowed
+to depend on the chosen primes.
+\newpage
+\dfmark{25}{Averaging the rank-four deformation inequalities}
+\sect{Averaging the rank-four deformation inequalities}
+
+Fix a character \(\psi\) with primitive inducing character \(\chi\). Take the
+hosts of \S2 of the totally real note with dyadic exponent fixed and
+\(t=e+1\). Thus the host level \(N\ll_\chi e^2\). Work only in
+Case II or III of \hv{Counts}. Write \(n\) for the prescribed
+\texttt{nII} or \texttt{nIII}, and put \(P=1\) or
+\(P=\texttt{pOne}(\chi)\), respectively. The rank-four inputs give the following coarse bound.
+\[
+ \boxed{\quad V_\ell(\psi,e)\log\ell
+     \ll_\chi e^9\ell^{32}(2^n)^{31}.\quad}
+\]
+The gain of one power of \(2^n\) comes from using many deformations
+of the same Selmer problem. It does not change the factor two in the
+graded intersection inequality.
+
+\subt{The input and its quantifiers}
+Let \(\omega\) be the Teichm\"uller lift of the residual cyclotomic
+character. Fix the auxiliary character \(\xi_0\) of conductor dividing
+\(P\) used in the archive. For each primitive odd \(\xi\) modulo \(2^n\)
+use the split point with diagonal
+\[
+ (\alpha\Psi,\Psi,\alpha,1),\qquad
+ \Psi=\varepsilon_\ell^e\psi,\qquad
+ \alpha=\varepsilon_\ell\omega^{-1}\xi_0\xi .
+\]
+Use a common coefficient ring containing all these values. There are
+\(2^{n-3}\) choices for \(n\ge3\), since the group of units modulo
+\(2^n\) is generated by \(-1\) and the cyclic factor generated by \(5\).
+The archive chooses one. Its
+\arch{SymplecticGSp4/DataEx}{DataEx}, lines 201--216 and 366 onward,
+works with any such choice. In the proof of \texttt{core}, keep the
+identity for the auxiliary character returned by \texttt{rawEx}.
+All subsequent size hypotheses there are independent of the choice.
+The input \dense{IsAut4}{SymplecticFourImageDense} quantifies over
+every resulting datum.
+
+Choose two fixed primes \(v\ge7\) congruent to one modulo \(fP\),
+taking the two host primes larger than both. Use one with \(v\ne\ell\).
+For arithmetic Frobenius \(g_v\) write \(z=(\omega^{-1}\xi_0\xi)(g_v)\).
+The rank-four inequality gives for each \(\xi\) a finite set \(X_\xi\)
+of pairwise nonisomorphic irreducible witnesses with
+\[
+ V_\ell(\psi,e)\ \le\
+ 2\sum_{r\in X_\xi}v_\ell\big(\tr r(g_v)-(1+v^e)(1+vz)\big).
+\]
+The separation needed here follows from the next page for every
+irreducible point. Each witness is symplectic with similitude
+\(\alpha\Psi\), hence \(\det r=(\alpha\Psi)^2\).
+A fixed isomorphism class determines \(\xi^2\), and therefore occurs
+for at most two odd \(\xi\). This is the multiplicity bound needed
+to sum the inequalities.
+
+{\footnotesize See \arch{SymplecticGSp4/DecompSigmaOrd}{Raw.Ineq},
+\dense{ConductorAtMapInjectiveCoeff}{main\_big}, lines 76--130,
+and \dense{CountS}{CountS}. The length comparison uses
+\texttt{shaEq} and is unchanged for every auxiliary character.}
+\newpage
+
+\dfmark{26}{Counting the witnesses once}
+\sect{Counting the witnesses once}
+
+\subt{The common level and the dimension}
+Use the archive's polarized automorphic comparison, integrality and
+purity at principal level. The level parameter in \dense{CountS}{CountS}
+can be any integer killing the three finite characters
+\(\psi,\xi_0\xi,\omega\) on the kernel of the cyclotomic character
+modulo that integer. Thus \(M=\ell fP2^n\) suffices. The host primes
+are absent from this product. The original larger level can still be
+used in the rigidity argument.
+
+Fix seventeen distinct imaginary quadratic fields in which both test
+primes split. For each irreducible \(r\), restriction to at least one
+field remains irreducible. Otherwise the seventeen quadratic signs give
+distinct character lines in the sixteen-dimensional \(\operatorname{End}(r)\)
+by Clifford theory. For any such restriction the archive gives a
+polarized cuspidal \(\GL_4\) system at principal level \(M\), with
+infinitesimal parameters \((e+1,e,1,0)\) at both embeddings. Use one
+fixed identification \(\overline\Q_\ell\simeq\C\) throughout.
+If automorphy was supplied using another identification, conjugate the
+entire algebraically normalized system by the change of identification,
+as in \dense{FrobeniusTraceCountBoundOfCmEigensystemCount}{countP\_alt}. The restricted representation is determined by
+this system by Chebotarev. It has at most two extensions up to isomorphism.
+
+The index of principal level \(3M\) inside level one is
+\(O(M^{32})\) by reduction of sixteen entries over a quadratic field.
+Above a fixed torsion-free level the number of cells in a finite
+Borel--Serre model grows by at most the covering degree. The cuspidal
+cohomology comparison in \dense{BrCardP}{BrCardP} therefore bounds
+the number of systems by this index times the coefficient dimension.
+The latter is
+\[
+ \left(\frac{(e+1)e^2(e-1)}{12}\right)^2
+\]
+by the Weyl formula. Thus \(O_\chi(M^{32}e^8)\) systems suffice.
+
+\subt{Matching the determinant before taking the norm}
+At a fixed place over \(v\), write \(T,B\) for the arithmetic trace and
+determinant in that normalization. Keep the systems for which
+\(B/v^{2(e+1)}\) is a root of unity. For each keep both solutions
+\(z^2=B/v^{2(e+1)}\) and form the product of
+\(T-(1+v^e)(1+vz)\). These are algebraic integers and the whole list
+is Galois stable. Purity gives \(|T|\le4v^{(e+1)/2}<(1+v^e)(v-1)\).
+The product is therefore a nonzero integer of logarithmic size
+\(O_\chi(M^{32}e^9)\). Every required difference occurs, with at most
+four uses per system by the two multiplicity bounds. Summing and dividing
+by \(2^{n-3}\) proves the estimate.
+
+For fixed \(\psi\), the residue order \(f_0\) in
+\hv{DirichletPrimeToLPartMulLPowerPart} is bounded. Lifting the exponent
+gives \(2^{v_2(\ell^{f_0}-1)}\ll_\psi\ell\), hence
+\(2^n\ll_\chi\ell^3e^2\) in II and \(\ll_\chi\ell^3\) in III.
+Summing over \(\ell-1\mid2e\) gives \(O_\chi(e^{196})\) and
+\(O_\chi(e^{134})\), since \(\sum_{d\mid2e}d^{125}\ll e^{125}\).
+A fixed prime in II costs \(O_\chi(e^{71})\). The argument gives
+no bound on a nonzero Case IV group.
+\newpage
+\dfmark{27}{An explicit exponent for conductor 63 and its tower}
+\sect{An explicit exponent for conductor 63 and its tower}
+
+The preceding principal-level argument yields, with its stated
+automorphic inputs, the uniform estimates
+\[
+ \log|K_{4m}(\OO_{B'})|\ll m^{134},\qquad
+ \log|K_{4m}(\OO_{B'Q_j})|\ll 2^{33j}m^{196}
+ \qquad(B'\subseteq B).
+\]
+These exponents record the cost of an elementary dimension bound.
+The all-weight polynomial conclusion above does not require this refinement.
+
+\subt{The generic primes}
+Write \(D=2^j\). There are at most \(9D\) characters
+\(\psi=\beta\delta\), where \(\beta\) comes from \(B\) and \(\delta\)
+from \(Q_j\). Use \dense{NumberU3US}{OneCharU\_s} at level
+\(N_0=252D\), with imaginary quadratic discriminant \(-19\) or \(-43\),
+choosing one different from the negative of the coefficient prime.
+Both fields have class number one by Minkowski. Ramification at their
+discriminant primes gives the disjointness in \hv{Counts}.
+Use two fixed test primes congruent to one modulo \(19\cdot43\), so that both split in both fields.
+For odd \(\ell\notin\{3,7\}\) with \(\ell-1\nmid2e\), \texttt{GD} holds.
+Retain the separate exponents in \dense{KeepNumU}{KeepNumU} as in the
+rank-four count. Over fixed imaginary quadratic fields the principal
+indices for ranks three and two are \(O(D^{18})\) and \(O(D^8)\).
+The respective Weyl dimensions at both embeddings together are
+\(e^6\) and \(4e^2\). For rank two use the same finite quadratic
+restriction argument as above, with bounded multiplicity.
+The Galois-stable trace product uses each of the at most \(9D\) character
+values with its multiplicity and costs \(O(e)\) per cleared difference.
+Thus the total is \(O(D^{19}e^7)\). The exponent in the statement
+of \arch{UnitaryThreeGroups/KatoUse}{CorGK} itself is existential.
+
+\subt{The untwisted terms}
+For \(\delta=1\) the preceding cubic argument covers the fixed exceptions
+at \(3,7\) and the auxiliary primes. At 13 in the exceptional progression,
+use the change of base and repeat the rank-four estimate in Case III.
+The new base and its auxiliary prime are fixed, and the conductor
+\(2^n\) in III is bounded independently of \(e\) at this fixed prime.
+Use the primitive conductor of the target character in the common level.
+All other moving terms with \(\beta\ne1\) use Case III and cost
+\(O(e^{134})\) in total. The trivial character is covered by the
+rational estimate.
+
+\subt{The dyadic twists}
+If \(\delta\ne1\), every remaining pair is in II. Indeed \(3\) is
+always exceptional and \(7\) divides the base conductor or equals
+\texttt{pK} for each of the bases \(1,7,9,63\), indexed by conductor.
+The dyadic component survives in \(\psi^{[\ell]}\). Take the host
+exponent \(\max(2,j)\). Its level is \(O(De^2)\), and
+\texttt{th1} removes the dyadic component. Thus \(f_0\) stays bounded
+and \(2^n\ll D e^2\ell^3\). Since \(n\) dominates the dyadic conductor
+exponent, \(M=63\ell\,2^n\) suffices.
+
+Take two fixed probes \(v\equiv1\bmod63\) as before. For each determinant
+root \(z_1\) include every \(z_2\in\mu_{3D}\) and use target
+\((1+v^e z_2)(1+v z_1/z_2)\). The same separation works with
+\((v^e-1)(v-1)>4v^{(e+1)/2}\). The extra factor \(3D\) for these
+choices and at most \(9D\) characters give total cost
+\[
+ \ll D^2 e^9\sum_{\ell\in\{3,7\}\,\text{or }\,\ell-1\mid2e}
+       \ell^{32}(De^2\ell^3)^{31}\ll D^{33}e^{196}.
+\]
+The error of (2) of the totally real note is \(O(D^7e^6)\) at the only
+possible odd degree prime 3. Its local terms and the dyadic formula
+above are smaller as well.
+\newpage
+\dfmark{28}{What the arithmetic input supplies}
+\sect{What the arithmetic input supplies}
+\subt{Dyadic descent and its cost}
+The strict group at 2 in this argument uses localization also at the real places. In the real cyclotomic tower the coefficients \(\Q_2/\Z_2(-2m)\) become trivial. Restriction to the tower is injective since the cohomology in degree one of the procyclic quotient is zero. Indeed a topological generator minus one acts by a nonzero scalar on this divisible group. At a sufficiently high finite layer, a cocycle and the finitely many original local primitives take values in a finite subgroup with trivial action. The restriction gives an ordinary class-group character, since it is locally zero at 2 and infinity. Thus odd class numbers at all sufficiently high layers kill every strict class.
+
+For a real field \(F\) the dyadic valuation then equals the sum of the invariant lengths at the dyadic places minus the global invariant length, up to the real correction in \href{https://sites.math.rutgers.edu/~weibel/archive/papers-dir/RognesWeibel.pdf}{Rognes--Weibel, Theorem 0.6}. The latter is at most \([F:\Q]\) and vanishes for \(m\) even. This is precisely the use of the dyadic argument from the earlier note. In the biquadratic extension we instead bound the joint transfer kernel. The norm identities hold on even \(K\)-groups of integers by passing to fraction fields, since the positive even groups of residue fields vanish.
+
+\subt{Checks on the field calculations}
+The mixed defining polynomials have discriminants \(4\cdot63^2\) and \(63^2\), respectively. The norm calculations can be reproduced by taking the resultant of each monic defining polynomial with the indicated linear polynomial. For example in the first field the three norms of \(x+2,-7-2x,-3-2x\) are \(-6,21,1\). In the second field the four norms of \(1-x,-1-x,-x,x-2\) are \(15,55,35,-1\). These small calculations, the residue tests and the Fermat quotients were checked directly. The calculations do not depend on identifying the two mixed fields from their discriminants alone.
+
+\subt{Scope and sources}
+The \pnote{234-L255}{November torsion paper, \S5}, supplies the starting character and cubic comparisons. This note gives a finite test adapted to the residual twists and treats the additional cubic fields directly. The \pnote{384-L405}{finite-layer and CM arguments} continue to give separate sufficient conditions for unresolved fixed primes. No all-weight assertion for every totally real abelian field follows. For the original inputs see \href{https://github.com/leanprover-community/riemann-hypothesis/tree/original}{the original branch}, \hv{Counts}, \dense{FOneCharU}{FOneCharU} and \dense{IsAut4}{IsAut4}. The pro-modularity and rigidity inputs are substantial imported results. The character averaging and explicit exponents are further paper deductions, separate from the existential bounds used for the field theorem.
+\end{document}

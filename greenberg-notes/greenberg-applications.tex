@@ -1,0 +1,104 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.96in,top=0.92in,bottom=0.95in,headheight=14pt,headsep=19pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,xcolor,fancyhdr}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.89]{helvet}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={Greenberg’s program and the arithmetic torsion note},pdfauthor={Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger}]{hyperref}
+\definecolor{teal}{HTML}{096767}
+\definecolor{ink}{HTML}{18334A}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\linespread{1.02}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal} ARITHMETIC\enspace / \enspace RESEARCH NOTE}
+\fancyhead[R]{\small\sffamily\color{ink}2 DECEMBER 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Selmer groups and arithmetic torsion}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\sect}[1]{\section*{\color{ink}\sffamily #1}}
+\newcommand{\subt}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathbb A}\newcommand{\F}{\mathbb F}
+\newcommand{\GL}{\mathrm{GL}}\newcommand{\OO}{\mathcal O}
+\newcommand{\U}{\mathrm U}\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Aut}{\operatorname{Aut}}\newcommand{\len}{\operatorname{length}}
+\newcommand{\cP}{\mathcal P}\newcommand{\cF}{\mathcal F}
+\newcommand{\grhpath}{https://github.com/leanprover-community/riemann-hypothesis/blob/original/src/Development/AutomorphicArithmetic/AutomorphicVarieties/}
+\newcommand{\arch}[2]{\href{\grhpath#1.lean}{\texttt{#2}}}
+\newcommand{\dense}[2]{\arch{ModularityArgument/ThresholdArguments/DenseThresholdCases/#1}{#2}}
+\newcommand{\refitem}[2]{\par\noindent\hangindent=1.9em\hangafter=1\makebox[1.9em][l]{\textbf{#1}}#2\par}
+\begin{document}
+{\sffamily\bfseries\color{ink}\fontsize{21}{25}\selectfont
+Greenberg's program and the torsion note\par}
+{\color{teal}\large A fixed-field simplification and two consequences for even \(K\)-groups\par}
+{\normalsize Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger\par}
+
+\subt{1\quad What the original question asks}
+In his \href{https://rh-polymath.zulipchat.com/\#narrow/channel/658376-Human-written-links-of-interest/topic/a.20blog.20post.20by.20Frank.20Calegari/near/644383743}{November 28 message} and \href{https://rh-polymath.zulipchat.com/\#narrow/channel/658376-Human-written-links-of-interest/topic/a.20blog.20post.20by.20Frank.20Calegari/near/644384779}{correction}, Matt Greenberg asks for a minimal exposition of the Selmer estimate for the deformation of \(\varepsilon_\ell^e\oplus1\oplus\varepsilon_\ell^{-e}\). Take \(E=\Q(\sqrt{-3})\), \(e=2m>0\), \(N=2\), trivial character and orbit, \(\ell\ge5\) and \(\ell-1\nmid 2e\). We use the imaginary field specified in the specialization. The final remark prints \(\Q(\sqrt{3})\), on which complex conjugation acts trivially.
+
+The earlier quartic draft assumes the pointwise inequality. It uses no new theorem from the \href{https://github.com/zwanzigerc/grh-arithmetic-torsion/blob/main/arithmetic-torsion-research-note.tex}{November 22 torsion note}. Its main contribution is the count after the inequality. Here we simplify one input before that inequality, give a consequence of the torsion note's \S2, and explain the other sign.
+
+\subt{Where the numerical estimate disappears}
+In the original archive, \dense{FOneCharU}{FOneCharU} invokes \dense{FPtHypU}{FPtHypU} for tangent rigidity. The nonpositive weights lead to \arch{UnitaryThreeGroups/BlochKatoNonpositiveWeight}{BlochKatoNonpositiveWeight}, lines 194--239. Follow \arch{LevelCohomology/FdAdjoinRange}{soBar} and \arch{LevelCohomology/IntIffNorm}{soVec} to \arch{LevelCohomology/ExistsAb}{soFin}, lines 76--78. The expression \texttt{(hK l L $\Omega$ D htc hmu e he).1} takes only finiteness. This use cannot propagate a better numerical witness for \texttt{lemmaK} into the trace estimate.
+
+\subt{A fixed-field replacement for this step}
+Write \(\eta=\chi_{-3}\). Projection to the matrix entries and their reflected entries in the archive leaves negative characters \(\theta\varepsilon_\ell^{-r}\), with \(\theta\in\{1,\eta\}\) and \(r\in\{e,2e\}\). In characteristic zero restriction to \(E\) is injective by corestriction and removes \(\theta\). For \(V=\Q_\ell(-r)\), the Bloch--Kato local dimension formula gives \(H_f^1(E_v,V)=0\) at every \(v\mid\ell\), since both \(H^0\) and \(D_{\rm dR}/\mathrm{Fil}^0\) vanish. The class is unramified elsewhere. With \(S=\{v\mid\ell\infty\}\), Poitou--Tate therefore places the dual of the remaining localization kernel in
+\[
+ H^2(G_{E,S},\Q_\ell(r+1))=0.
+\]
+Indeed the integral group is finite by Soul\'e, or by comparison with \(K_{2r}(\OO_E)\{\ell\}\). At weight zero restriction leaves an everywhere unramified additive character, zero by finiteness of the class group. Scalar extension gives the same vanishing over any finite coefficient extension.
+
+Thus this input requires neither a varying cyclotomic field nor a size estimate. The deformation-ring comparison, automorphy, and rigidity at other points remain separate work. See \href{https://arxiv.org/pdf/2009.01477\#page=9}{Lim, Corollary 3.2.3}, and \href{https://www.numdam.org/item/AST_2009__324__R1_0.pdf\#page=156}{Bella\"iche--Chenevier, Proposition 5.2.3} for the prototype at weights zero and minus one.
+
+\subt{How the other results of the torsion note apply}
+The all-prime geometric estimate in \S1 is exponential in a power of the weight even with the field fixed. Its character estimate grows with the coefficient prime. Neither yields a polynomial summed bound. The dyadic examples of \S\S3--4 concern other fields. The overlap error in \S5 is absent for a single trivial character. The counting and zero windows in \S6 lie downstream. Sections 7--8 and 10--11 improve or check arithmetic bounds beyond the finiteness used here. The interval bound on page two is independent of the quartic argument. Page three transfers any rational bound to imaginary quadratic fields.
+
+{\footnotesize\color{ink}These are paper deductions. No full reconstruction of the deformation argument or new Lean verification is claimed.}
+\newpage
+\sect{2\quad Small primes across an interval of weights}
+Write \(A_m=K_{4m}(\Z)\) and \(\lambda_p(m)=v_p(|A_m|)\). The method of \href{https://github.com/zwanzigerc/grh-arithmetic-torsion/blob/main/arithmetic-torsion-research-note.tex\#L130-L169}{\S2 of the torsion note} yields the following estimate without any GRH archive input. In any interval of \(X\) consecutive positive integers, for \(3\le Y\le X\), one can discard \(O(Y^2/\log Y)\) weights so that
+\[
+ \boxed{\quad\sum_{m\ \mathrm{retained}}\ \sum_{p\le Y}\lambda_p(m)\log p\ll XY.\quad}
+\]
+All constants are absolute. For \(Y=\sqrt X\) the discarded fraction is \(O(1/\log X)\) and the remaining mean is \(O(\sqrt X)\). This controls only a part of the order and allows exceptional weights.
+
+\subt{Use all the even characters at weight zero}
+Fix an odd prime \(p\), put \(d=(p-1)/2\), \(F=\Q(\mu_p)\), and write \(\omega\) for the Teichm\"uller character of \(\Delta=\Gal(F/\Q)\). For \(1\le b\le d\) put \(s_b=v_p|\big(\Cl(F)\{p\}\big)^{\omega^{-2b}}|\), taking the eigenspace on the primary group. In a block of \(N>s_b\) consecutive terms of \(m=b+dj\), delete the \(s_b\) largest lengths. For the remainder \(J\),
+\[
+ \sum_{m\in J}\lambda_p(m)\le (N-s_b)s_b+s_b\,v_p((N-1)!).
+\]
+
+Take the \(\omega^{-2b}\) summand of degree-two cyclotomic Iwasawa cohomology over \(F\) with coefficients \(\Z_p(1)\), unramified outside \(p\). This is a finitely presented module over \(\Lambda=\Z_p[[T]]\). Choose the generator \(1+T\) with cyclotomic value \(u\) generating \(1+p\Z_p\). Specializing at \(T_j=u^{-2m}-1\) gives \(A_m\{p\}\). Indeed twisting by \(2m\) cancels the displayed character, and taking \(\Delta\)-invariants is exact. Degree-two specialization is exact since the third cohomology vanishes. Equivalently, use the sequence given by multiplication by \(T-T_j\) on the Iwasawa coefficient module with inverse tautological action. See \href{https://arxiv.org/pdf/2009.01477}{Lim, Corollary 3.2.3 and Proposition 4.1.5}. At \(T=0\), Kummer theory gives the indicated class group summand. There is one prime above \(p\), so the localized Brauer group is zero, and this prime is principal.
+
+Choose a full presentation minor \(f\) with \(v_p(f(0))=s_b\) by the zeroth Fitting ideal. Then \(\lambda_p(m)\le v_p(f(T_j))\). In \(f(pX)\) the coefficient of \(X^i\) is divisible by \(p^i\), so after extracting the common power \(p^c\), \(c\le s_b\), Weierstrass preparation gives a unit times a monic polynomial of degree at most \(s_b\) with integral roots in \(\overline{\Q}_p\). The points \(x_j=T_j/p\) satisfy \(v_p(x_i-x_j)=v_p(i-j)\). For each root delete one nearest point \(x_k\). Its contribution at a remaining point is at most \(v_p(j-k)\), by the ultrametric inequality. Summing costs at most \(v_p((N-1)!)\) per root, since the two endpoint factorials have product dividing \((N-1)!\). Deleting the largest \(s_b\) lengths does at least as well.
+
+\subt{Sum over primes}
+Minkowski gives an ideal of norm at most \(B=(4/\pi)^{(p-1)/2}p^{(p-2)/2}\) in every class. Hence \(h_F\le B^2\zeta_F(2)\le B^2\zeta(2)^{p-1}\) and \(\sum_b s_b\le\log_p h_F\ll p\). Delete an entire progression if \(N\le s_b\). Each has \(N\ll X/p\), so each prime costs \(O(p)\) deletions and contributes \(O(X\log p)\) to the remaining sum. Take the union of the deletions and apply Chebyshev's estimates. The 2-part vanishes.
+\newpage
+\sect{3\quad Both signs over imaginary quadratic fields}
+The critical-value comparison in \href{https://github.com/zwanzigerc/grh-arithmetic-torsion/blob/main/arithmetic-torsion-research-note.tex\#L399-L400}{\S9 of the torsion note} suggests separating the two signs. Its stated field-degree and vanishing hypotheses do not cover the present case. The appropriate direct input is Kolster's higher relative class number formula in the abelian case, as recorded by \href{https://jvoight.github.io/articles/higherrel-062618.pdf\#page=4}{Voight, Proposition 1.3 and the paragraph following it}.
+
+\subt{Relative order}
+Let \(L\) be any imaginary quadratic field of absolute discriminant \(D\), let \(\chi_L\) be its primitive quadratic character, and put \(n=2m+1\). Then
+\[
+ \frac{|K_{4m}(\OO_L)|}{|K_{4m}(\Z)|}
+ =\frac{Q_n(L)w_n(L)}4\,|L(1-n,\chi_L)|,
+\]
+where \(Q_n(L)\in\{1,2\}\) is the higher unit index and \(w_n(L)=|H^0(L,\Q/\Z(n))|\). The exact formula at 2 uses the abelian case cited above. At odd primes restriction and corestriction identify the plus summand with the rational group. To see this even at ramified primes, first invert the ramified primes other than the coefficient prime, apply descent, and remove the local residue-field terms. At a ramified prime the residue fields agree and restriction on these terms is multiplication by the ramification index two, a unit. The ratio measures the relative contribution. It need not describe a splitting at 2.
+
+\subt{Comparison at 2}
+The formula concerns the products of the orders of the integral \(H^2\)'s. For \(L\) these agree with the \(K\)-group order at every prime by \href{https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.VI.pdf\#page=47}{Weibel, VI.8.2}. For \(\Q\) the \(K\)-group has odd order by VI.9.8. Also \(H^2(\Z[1/2],\Z_2(n))=0\) in \'etale cohomology. Indeed reduction modulo two maps the quotient by two into \(H^2(\Z[1/2],\mu_2)\), which injects at the real place by Kummer theory and the Brauer invariant sum. Integral restriction there is zero since \(n\) is odd. Finiteness gives the assertion.
+
+\subt{Growth and the field in Greenberg's post}
+An odd prime power \(p^a\mid w_n(L)\) requires the quadratic subfield of \(\Q(\mu_p)\) to equal \(L\), since \(n\) is odd. Hence there is at most one such prime and \(\varphi(p^a)\mid 2n\). The 2-part is at most four. Thus \(w_n(L)\le12n\). The functional equation gives
+\[
+ |L(1-n,\chi_L)|=\frac{2(n-1)!\,D^{n-1/2}}{(2\pi)^n}\,|L(n,\chi_L)|.
+\]
+The Euler product bounds the last factor above and below by absolute positive constants. Consequently, uniformly in \(L\),
+\[
+  \log\frac{|K_{4m}(\OO_L)|}{|K_{4m}(\Z)|}
+ =(2m+\tfrac12)\log D+\log\frac{(2m)!}{(2\pi)^{2m}}+O(\log(2m)).
+\]
+For \(E=\Q(\sqrt{-3})\), \(Q_n=1\) and \(w_n=2\cdot3^{1+v_3(n)}\) by Voight's Lemma 1.1 and Proposition 1.2. Thus each fixed imaginary quadratic field inherits the same quartic upper coefficient, conditional on the rational bound. For the field \(E\) the additional logarithm is \(2m\log m+O(m)\). The relative formula itself is independent of the GRH archive. Identifying the relative group with a particular strict Selmer group would also require checking its local terms.
+\end{document}

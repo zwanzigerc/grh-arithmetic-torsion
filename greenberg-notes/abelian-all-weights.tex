@@ -1,0 +1,1044 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.95in,top=0.90in,bottom=0.95in,headheight=14pt,headsep=19pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,xcolor,fancyhdr}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={All weights in real abelian fields},pdfauthor={Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger}]{hyperref}
+\definecolor{teal}{HTML}{096767}
+\definecolor{ink}{HTML}{18334A}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\linespread{1.02}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal} ARITHMETIC\enspace / \enspace RESEARCH NOTE}
+\fancyhead[R]{\small\sffamily\color{ink}3 DECEMBER 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}All weights in real abelian fields}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\sect}[1]{\section*{\color{ink}\sffamily #1}}
+\newcommand{\subt}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathbb A}\newcommand{\F}{\mathbb F}
+\newcommand{\GL}{\mathrm{GL}}\newcommand{\OO}{\mathcal O}
+\newcommand{\U}{\mathrm U}\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Aut}{\operatorname{Aut}}\newcommand{\len}{\operatorname{length}}
+\newcommand{\cP}{\mathcal P}\newcommand{\cF}{\mathcal F}
+\newcommand{\grhpath}{https://github.com/leanprover-community/riemann-hypothesis/blob/original/src/Development/AutomorphicArithmetic/AutomorphicVarieties/}
+\newcommand{\arch}[2]{\href{\grhpath#1.lean}{\texttt{#2}}}
+\newcommand{\dense}[2]{\arch{ModularityArgument/ThresholdArguments/DenseThresholdCases/#1}{#2}}
+\newcommand{\refitem}[2]{\par\noindent\hangindent=1.9em\hangafter=1\makebox[1.9em][l]{\textbf{#1}}#2\par}
+\newcommand{\hv}[1]{\arch{HeightAndVanishing/#1}{#1}}
+\newcommand{\pnote}[2]{\href{https://github.com/zwanzigerc/grh-arithmetic-torsion/blob/main/arithmetic-torsion-research-note.tex\#L#1}{#2}}
+\newcommand{\Ks}{\mathcal K}
+\newcommand{\Sel}{\operatorname{Sel}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\sa}{\mathfrak S}
+\newcommand{\twr}{\Q(\zeta_{2^{a+2}})^+}
+
+\newcommand{\Nm}{\operatorname{N}}
+\newcommand{\ch}{\operatorname{char}}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\core}{\operatorname{cor}}
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\dnote}[2]{\href{\grhpath ModularityArgument/ThresholdArguments/DenseThresholdCases/#1.lean}{\texttt{#2}}}
+\newcommand{\pgr}[1]{\par\smallskip\textbf{#1}\enspace}
+\begin{document}
+{\sffamily\bfseries\color{ink}\fontsize{23}{27}\selectfont
+All weights in real abelian fields\par}
+{\color{teal}\large Cyclotomic towers, quadratic twists and the remaining fixed primes\par}
+{\normalsize Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger\par}
+\medskip
+Write \(\Ks_F(m)=K_{4m}(\OO_F)\), \(L_F(m)=\log|\Ks_F(m)|\), \(d=[F:\Q]\).
+We want a polynomial bound for every integer \(m\ge1\). The three results
+below use different ways to isolate the part of \(L_F\) that can be large.
+The counting inputs from the original Alp\"oge--Claude archive are specified
+in the text. The deductions here are research arguments, with no new Lean verification.
+
+\subt{I.\quad A complete family with two unbounded conductor exponents}
+For every totally real abelian \(F/\Q\) ramified at finite places only at
+2 and 3, there are \emph{absolute} constants \(A,C\) such that
+\[
+                    \boxed{\, L_F(m)\le C(dm)^A \quad(m\ge1).\,}
+\]
+This includes the full real subfields of conductor \(2^a3^b\), including
+the quadratic character of \(\Q(\sqrt3)\) coupling the two signs.
+The proof uses Horie's theorem and an intermediate, uniform version
+of the symplectic count. It avoids a Diophantine hypothesis on any zero.
+
+\subt{II.\quad One finite extension for each finite set of ramified primes}
+For any finite set \(S\) of rational primes, there is a single finite
+totally real abelian field \(C_S\), ramified only in \(S\), such that
+simultaneously for every totally real abelian \(F\) ramified only in \(S\),
+\[
+                \boxed{\, L_F(m)=L_{F\cap C_S}(m)+O_S((dm)^{A_S}).\,}
+\]
+At each fixed coefficient prime the corresponding strict Selmer lengths
+differ by only \(O_{S,p}(\log(2d))\), using a field chosen for that prime.
+The result reduces the entire family to the all-weight question
+for \(C_S\). It does not make that last question automatic.
+
+\subt{III.\quad Density one in the field, all weights simultaneously}
+For a density-one set of real quadratic fields, ordered by discriminant,
+the strict dyadic groups are bounded over \emph{all} \(m\), and
+\[
+ v_2|\Ks_F(m)|=(g_2(F)-1)v_2(m)+O_F(1),
+\]
+where \(g_2(F)\) is the number of dyadic places. Together with the odd
+bound this gives \(L_F(m)\ll_F m^{A_F}\) for every \(m\) in each such
+field. The distribution input is Alexander Smith's theorem for twist
+families. In fact the strict dyadic groups are constant up to isomorphism
+and killed by 4 at every weight on a set of lower density at least 89.086\%.
+For every such \(F\), the exact formula on page 17 gives
+\[
+ v_2|K_{8n}(\OO_F)|=v_2|K_8(\OO_F)|+(g_2(F)-1)v_2(n)
+                    \qquad(n\ge1).
+\]
+
+\vfill
+{\footnotesize\color{ink}Research note, 3 December 2026.
+The unrestricted all-weight theorem for every fixed real abelian field remains open here.
+Pages 18--20 give a finite-layer criterion. Page 21 applies the signed Hecke note.}
+\newpage
+\sect{The arithmetic quantity and the counting inputs}
+Put \(e=2m\), \(D_m=(\Q_p/\Z_p)(-2m)\). Write \(\Sel_p(F,2m)\) for
+the strict group of classes with coefficients \(D_m\), unramified away
+from \(p\), zero at the places over \(p\) and at infinity. Its length
+is \(s_p(F,m)\). At a finite place away from \(p\), unramified classes
+are zero because Frobenius minus one acts surjectively on \(D_m\).
+Thus strict classes can equivalently be required to be locally zero
+everywhere. We use this equivalence also for finite character twists.
+
+\subt{Orders with multiplicities}
+With \(\varepsilon_p\) the cyclotomic character, set
+\[
+ b_p(F,m)=\sum_{v\mid p}\len H^0(F_v,D_m)-\len H^0(F,D_m).
+\]
+The comparison used throughout is
+\[
+ v_p|\Ks_F(m)|=s_p(F,m)+b_p(F,m)+c_p(F,m),\qquad
+ 0\le c_p(F,m)\le d\,\mathbf1_{p=2,\ m\ {\rm odd}}.                 \tag{1}
+\]
+Indeed localization and Quillen--Lichtenbaum identify the odd part
+with \(H^2(\OO_F[1/p],\Z_p(e+1))\). Poitou--Tate gives the strict dual
+as the localization kernel, and the local and global invariant terms
+as the length of the image. At 2 use modified real cohomology.
+The integral \(H^2\) at a real place vanishes for the odd twist, and
+the correction is from Rognes--Weibel. See
+\href{https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.VI.pdf}{Weibel, VI.8}
+and \href{https://sites.math.rutgers.edu/~weibel/archive/papers-dir/RognesWeibel.pdf}{Rognes--Weibel, Theorem 0.6}.
+
+At an unramified odd prime the invariant length at each place is zero
+unless \(p-1\mid e\), when it is \(1+v_p(e)\). At a fixed prime it is
+\(O_p(1+\log d+\log m)\), since the local image has index at most \(d\)
+in \(\Z_p^\times\). This follows by taking powers on the principal
+units and applying the lifting-the-exponent identity. Thus the total
+local cost for fixed ramification support is polynomial in \(dm\).
+
+\subt{Integral character comparison}
+For an even Dirichlet character \(\psi\) of \(F\), let \(V_p(\psi,e)\)
+be the strict length over \(\Q\) for the action
+\(\psi^{-1}\varepsilon_p^{-e}\) on \(A/O\), with \(O\) a splitting
+DVR of fraction field \(A\), divided by its absolute ramification index.
+Shapiro identifies the strict group over \(F\), after scalar extension,
+with the strict group for the regular representation tensored with the twist.
+Fourier evaluation to the direct sum of character modules, followed by
+the unnormalized inverse, is multiplication by \(d\). The identity holds
+on strict cohomology by functoriality. In particular if \(p\nmid d\),
+\(s_p(F,m)=\sum_\psi V_p(\psi,e)\). We retain the integral composition
+when \(p\mid d\). Local Shapiro applies to all places above each place.
+\newpage
+\sect{A uniform count as the conductor varies}
+Here are the precise conditional inputs from the
+\href{https://github.com/leanprover-community/riemann-hypothesis/tree/original}{original archive}.
+We use the hypotheses and intermediate estimates in the original proof.
+This distinction matters because an exponent depending on each primitive
+character would not prove uniformity.
+
+\subt{Generic coefficient primes}
+For a field of conductor \(f\) supported in a fixed finite set \(S\), use
+level \(N=\operatorname{lcm}(2,f)\). Choose \(K=\Q(\sqrt{-k})\)
+with prime \(k\equiv3\bmod4\), \(k\notin S\), and two fixed distinct
+test primes away from \(30Nk\). Enlarge a finite set \(P_S\) to contain
+\(2,3,S,k\), the prime divisors of \(h_K\) and of all \(q-1\) for \(q\in S\).
+The order of every character has prime factors in \(P_S\).
+For \(p\notin P_S,\ p-1\nmid2e\), the hypotheses
+\hv{Counts} (\texttt{GD}) hold. The component at \(p\) is trivial,
+and ramification at \(k\) gives the required disjointness.
+Apply \arch{UnitaryThreeGroups/KatoUse}{CorGK} once per kernel of
+a character, using the finite set of primes contributing to the group.
+Its constants depend on \(K\) alone. There are at most \(d\) kernels,
+each of index at most \(d\). This gives total logarithmic cost
+\(O_S((dm)^{A_S})\). Indeed \(f\ll_S d\), since \(q^b\Vert f\)
+forces \(q^{b-1}\mid d\) for odd \(q\), and \(2^{\max(0,b-2)}\mid d\)
+at 2, by the conductor on principal units.
+
+\subt{The two symplectic cases}
+For a primitive base \(\chi\) write \(f_0=\mathrm{cond}(\chi)\),
+\(o=\ord(\chi)\). Let \(k_\chi\) be the least prime at least 7
+congruent to 3 modulo 4 away from \(f_0\), and \(P_\chi\) the least
+prime \(1\bmod o_{\rm odd}\) away from \(2f_0k_\chi\).
+The exceptional set \(B_\chi\) consists of 3 and the odd prime divisors of
+\(o f_0 k_\chi h(\Q(\sqrt{-k_\chi}))P_\chi\).
+Use the archive's host, with dyadic exponent 2 and two auxiliary primes
+\(3\bmod8,\ 7\bmod16\), each larger than \(2(e+1)+1\) and all the
+listed host thresholds. Denote its level by \(N_h\).
+A power of \(\chi\) of the required parity belongs to the family.
+
+For \(p\) odd, remove the \(p\)-power order part of \(\psi\), then its
+component of \(p\)-power conductor, obtaining \(\psi^{[p]}\).
+Case II applies if \(\ord(\psi^{[p]})\) is even and
+\(p\in B_\chi\) or \(p-1\mid2e\), with the even-order requirement
+in both alternatives. Case III applies if \(p\notin B_\chi\),
+\(p-1\mid2e\) and \(\psi\ne1\) has odd order.
+\newpage
+\sect{Where uniformity enters the symplectic argument}
+In Cases II and III put \(P=1,P_\chi\), respectively. Let \(j\) be the
+dyadic conductor exponent of the target. Put
+\(h=\ord_{\operatorname{lcm}(4,\ord(\theta))}(p)\), where \(\theta\)
+is the prime-to-\(p\) part of the target with its dyadic component removed,
+and \(b=v_2(p^h-1)\). The host definitions in
+\hv{DirichletPrimeToLPartMulLPowerPart} give \(2^n\) as the least
+power of two at least
+\[
+ \begin{cases}
+ \max\{pN_h4^b,\ 2^{j+6}op^3 f_0^2\} &\text{in II},\\
+ \max\{pf_0 P4^b,\ 8p^2\} &\text{in III}.
+ \end{cases}
+\]
+Only polynomial size matters. We have \(h\le4\ord(\psi)\)
+and \(2^b\le 2ph\) by the usual formula for odd \(p\) and even \(h\),
+or directly for odd \(h\).
+Set \(M=p2^nN_h P\), \(k'=(p-1)2^n(2o)\).
+The intermediate estimate is
+\[
+ V_p(\psi,e)\log p\le 2C k'\,[M(e+1)]^A\log v,                   \tag{2}
+\]
+where \(v\) is the least prime at least 5 away from \(pN_h P\).
+The constants \(C,A\) precede the raw deformation datum in
+\dense{CountS}{CountS}, {\small\texttt{exists\_frob\_nonvanishing\_with\_sha\_bound}}.
+In \dense{ConductorAtMapInjectiveCoeff}{ConductorAtMapInjectiveCoeff},
+proof of \texttt{main\_big}, retain \texttt{hle'} and the comparison
+\texttt{hsha} before composition with \texttt{hb}. The latter step
+introduces the dependence on the fixed base. The proof allows enlarging
+the coefficient ring to contain the required roots. Normalized lengths
+are unchanged. We use (2) subject to those same inputs.
+
+\subt{Moving primes for any fixed support}
+Enlarge \(P_S\) by the possible \(k_\chi\)'s and prime divisors of their
+class numbers for conductors supported in \(S\). Only finitely many occur.
+For \(p\notin P_S,\ p-1\mid 2e\), take the primitive target as base.
+Even order gives II. For odd nontrivial order only \(p=P_\chi\) can
+block III. Choose a prime \(D>\max(p,o,f_0,k_\chi,3)\) within twice
+that maximum, then a prime \(s\equiv1\bmod D\) of polynomial size
+by Linnik. Multiply the base by a character of order \(D\) at \(s\).
+The old character is a power, \(k_\chi\) is unchanged and the new
+auxiliary prime exceeds \(p\). Linnik with residue 1 modulo
+\(2f_0 k_\chi o\) bounds each \(P_\chi\) polynomially in the updated
+parameters. The host primes are polynomial by the prime number theorem
+in fixed progressions, and \(v\) by Bertrand. Thus (2) sums polynomially
+over \(d\) targets and \(p\le2e+1\). For the trivial target see the next page.
+\newpage
+\sect{All real conductors supported at 2 and 3}
+Write \(Q_a=\Q(\mu_{2^{a+2}})^+\), \(B_b=\Q(\mu_{3^{b+1}})^+\)
+for \(a,b\ge0\), and
+\[
+ R_{a,b}=\Q(\mu_{2^{a+2}3^{b+1}})^+=Q_a B_b(\sqrt3).
+\]
+Indeed the product of the odd quadratic characters of conductors 4 and 3
+is the character of \(\sqrt3\), and the degrees give equality.
+The degree of \(R_{a,b}\) is \(2^{a+1}3^b\). For \(F\) in Theorem I
+take \(a,b\) minimal from its conductor, so \([R_{a,b}:\Q]\le 2d\).
+
+\subt{Three elementary inputs}
+First, for an odd coefficient prime \(p\) with \(p-1\mid 2e\), the
+rational trivial target has zero strict group. The residual character
+has order at most two and is even. By multiplication by \(p\), a strict
+class killed by \(p\) lifts to a residual class which can be made zero
+at \(p\), since local and global cyclotomic images agree. It stays
+unramified elsewhere by injectivity on inertia. Over the kernel field
+it gives an unramified additive character. That field is \(\Q\) or
+\(\Q(\sqrt p)\) of discriminant \(p\). Its class number is less than
+\(p\) by Minkowski, since for \(x=\sqrt p/2\) and \(p\ge5\) at most
+\(\sum_{n\le x}\tau(n)\le x(1+\log x)<p\) ideals are needed.
+Restriction is injective by the prime-to-\(p\) degree. This also
+finishes the trivial case on the preceding page.
+
+Second, \(2,3,7\nmid h(B_b)\). For 2 and 7 apply
+\href{https://www.jstage.jst.go.jp/article/tmj/59/2/59_2_259/_pdf/-char/en\#page=17}{Horie, Theorem 2},
+which covers primes \(2,4,5,7\bmod9\) in the full cyclotomic field.
+An ordinary unramified cyclic extension of degree 2 or 7 downstairs
+would stay of that degree upstairs, since the imaginary quadratic step
+ramifies at 3. For 3, ascend through cyclic cubic steps with a single
+totally ramified prime. Chevalley's formula gives no 3-primary
+invariants, hence no 3-class group. The primes 2 and 7 are inert in
+\(B_b\), since both generate the degree-three quotient at 9 and hence
+every cyclic 3-power quotient.
+
+Third, at \(p=3\), and at \(p=7\) if \(6\mid 2e\), we have \(p-1\mid e\)
+because \(e\) is even. Kummer theory gives
+\(H^2(\OO_{B_b}[1/p],\mu_p)=0\) by the class number and the single
+place over \(p\). Reduction of the integral group for twist \(e+1\)
+therefore vanishes. In particular the strict group over \(B_b\) is zero.
+\newpage
+\sect{The dyadic place and the odd counting argument}
+\subt{The coupled signs at 2}
+The quadratic step \(B_b(\sqrt3)/B_b\) ramifies at exactly two finite
+places, above 2 and 3. Ramification persists locally under the odd-degree
+base changes. At 3 the residue field is \(\F_3\) and a unit norm must
+reduce to a square. Thus \(-1\) is not a norm. In
+\href{https://arxiv.org/abs/1412.1458}{Chevalley's ambiguous class number formula}
+the unit index cancels the factor two from the two ramified places.
+The invariant class group has odd order, and so does the full class group.
+
+In \(R_{a,b}/B_b\) inertia at 2 has order \(\varphi(2^{a+2})\).
+Indeed the image of the entire dyadic factor in the unit group modulo
+the simultaneous sign has this order. Thus the remaining quadratic steps
+ramify at the unique dyadic place alone. Chevalley's formula preserves
+odd class number. Every subfield \(F\) has one dyadic place and
+\(\Pic(\OO_F[1/2])\) has odd order. Otherwise an unramified real
+quadratic extension split at 2 would remain quadratic over \(R_{a,b}\),
+contradicting odd class number. By Kummer and the Brauer invariant sum,
+restriction of \(H^2(\OO_F[1/2],\mu_2)\) to the real places is injective.
+Integral degree two for the odd twist restricts to zero there. Reduction
+and finiteness give \(v_2|\Ks_F(m)|\le d\).
+
+\subt{The odd primes}
+At \(p\ge5,\ p-1\nmid2e\), use \texttt{CorGK} at level \(2^{a+2}3^{b+1}\)
+with \(K=\Q(\sqrt{-7})\) except at 7, where \(K=\Q(\sqrt{-11})\)
+works. Both have class number one. Use for example probes 13 and 17.
+At \(p=3\) or \(p-1\mid2e\), a target with nontrivial dyadic component
+retains that component in \(\psi^{[p]}\). Thus Case II applies, using
+the target itself as primitive base. All remaining nontrivial targets
+are characters of \(B_b\), of order \(3^j\) and conductor \(3^{j+1}\).
+For \(p\ne3,7\) use III with the auxiliary-prime change above.
+At 3 and 7 restrict to \(B_b\). The preceding vanishing kills the image.
+The kernel lies in cyclic \(H^1\) with a submodule of \(A/O\)
+as coefficients. It is subquotient of a cyclic module and killed by
+\(3^b\), costing at most \(b\) in normalized length at 3 and zero at 7.
+
+At 3, where \(3\mid d\) is possible, the Fourier comparison loses at
+most \(v_3(d)\) times the strict rank. This rank is bounded uniformly
+by the fixed-prime argument on the next two pages, independently of the
+counting assertions. Alternatively reduction into finite-coefficient
+cohomology and Minkowski give a polynomial bound. This proves I.
+\newpage
+\sect{A fixed prime throughout an abelian family}
+Fix a finite set \(S\) and a coefficient prime \(p\), possibly outside \(S\).
+In the next three pages the constants can depend on both. We prove
+without an automorphic estimate that some finite real abelian \(C\),
+ramified only in \(S\), satisfies
+\[
+ \boxed{\quad |s_p(F,m)-s_p(F\cap C,m)|\ll_{S,p}\log(2d).\quad}       \tag{3}
+\]
+The assertion holds for all the \(F,m\) in II and remains true if \(C\)
+is enlarged within the family.
+
+\subt{Stabilization away from the coefficient prime}
+Let \(T=S\cup\{p\}\), and let \(B\) be the maximal real subfield of
+the cyclotomic field of modulus
+\(\prod_{q\in T,\ q\ne2}q\) times 4 if \(2\in T\).
+By the decomposition of local unit groups, adjoining the cyclotomic
+\(\Z_q\)-extensions of \(\Q\) for \(q\in T\) gives the full real
+abelian extension with this ramification support. In fact the
+simultaneous sign lies in the finite torsion factor. Call the directions
+\(q\ne p\) horizontal, and the \(p\)-direction vertical.
+Let \(B_t\) denote the compositum of \(B\) and the horizontal layers
+of depth \(t\) in each direction. Write \(B_{t,n}\) for its extension
+to vertical depth \(n\). The use of equal horizontal depths is cofinal.
+
+By \href{https://doi.org/10.1007/BF01396627}{Friedman's theorem}
+(see also \href{https://doi.org/10.1112/jlms/jdv004}{Lamplugh,
+p.~610, Friedman--Washington theorem}), for \(t\ge t_0\) the
+\(p\)-part of the class number of \(B_t\) is constant. Extension of
+ideals is injective on \(p\)-parts by the prime-to-\(p\) degree, so
+it is an isomorphism. Increase \(t_0\) until no prime over \(p\)
+splits further. Indeed Frobenius at \(p\) has open closure in each
+horizontal direction, as a positive prime is not a root of unity.
+Its closure is open in the product by coprimality of the directions.
+An unramified base change at \(p\) is horizontal, and each vertical step
+at \(p\) is totally ramified. These facts persist in the compositum.
+
+\subt{Why the same threshold works at every vertical depth}
+Compare \(L=B_{t,n}\) with \(K=B_{t_0,n}\), and write \(L',K'\) for
+their next vertical layers. Assume that extension identifies the ordinary
+\(p\)-classes at height \(n\). Only places over \(p\) ramify in the two
+cyclic steps. They correspond bijectively with identical ramification
+indices. It remains to compare the unit indices in Chevalley's formula.
+\newpage
+\sect{The single module that controls every high character}
+By the Hasse norm theorem the unit norm obstruction for \(L'/L\)
+embeds into the product of the local norm quotients above \(p\).
+All other units are local norms. The horizontal group \(H=\Gal(L/K)\)
+fixes these places and acts trivially on their norm quotients by local
+reciprocity and commutativity. The unit obstruction from \(K'/K\)
+injects, since the composite of inclusion and horizontal norm is
+raising to \(|H|\), a \(p\)-unit. It also surjects, since the norm of
+any unit of \(L\), viewed back in \(L\), represents \(|H|\) times
+its obstruction class. Thus the indices agree.
+
+The two invariant class groups have equal \(p\)-orders by Chevalley.
+The \(p\)-class group upstairs over \(L'\) splits into the image from
+\(K'\) and the horizontal norm kernel, compatibly with the vertical
+group. A nonzero kernel would have nonzero invariants under that
+group of order \(p\). This proves the induction. Quotienting by
+the classes above \(p\) preserves the isomorphisms since the horizontal
+ramification indices are one and the primes correspond.
+
+\subt{The vertical module}
+Put \(E_t=B_{t,\infty}\), and denote by \(X_t\) the Galois group of
+its maximal abelian pro-\(p\) extension unramified at the finite places
+and split at \(p\) and the real places. By class field theory this is
+the norm limit of the \(p\)-parts of the \(p\)-inverted class groups.
+Equivalently take the quotients in the finite-layer calculation at the
+end of this note. The kernels there tend to zero on finite
+\(\Gamma\)-stable quotients. The horizontal extensions of ideals commute
+with the vertical norms by disjoint base change, or by checking primes
+away from the ramified set. Thus all \(X_t\) for \(t\ge t_0\) identify
+with \(X=X_{t_0}\). In particular \(\Gal(E_t/E_{t_0})\) acts trivially.
+By Ferrero--Washington's vanishing of \(\mu\) for abelian fields,
+\(X\) is finitely generated over \(\Z_p\), as a quotient of the
+ordinary class Iwasawa module.
+
+\subt{A uniform restriction estimate}
+Let \(\Gamma=\Gal(E_t/B_t)=\langle\gamma\rangle\simeq\Z_p\).
+For \(F\subset E_t\) the group \(J=\Gal(E_t/F)\) contains
+\(J_0=J\cap\Gamma\) open in \(\Gamma\). The \(p\)-part of \(|J/J_0|\)
+is bounded by the \(p\)-part of \([B:\Q]\). For \(D_m\), or a twist
+over \(\Q\) by a character factoring through \(E_t\), we have
+\(H^1(J_0,D)=0\) since a generator acts by a scalar different from one.
+Consequently the restriction kernel is contained in
+\(H^1(J/J_0,D^{J_0})\). Its exponent is bounded. Its normalized length
+is bounded too, by restriction to a Sylow subgroup of bounded order
+and the cyclicity of the finite invariant module over its DVR.
+\newpage
+\sect{Cutting off the conductor at a fixed prime}
+On restriction to \(E_t\), a strict class gives an equivariant continuous
+homomorphism \(X\to D\). Indeed the coefficients are trivial there, and
+the class vanishes on the indicated inertia and decomposition groups.
+Applied to \(D_m\) over \(F\), the preceding restriction estimate shows
+that the \(p\)-rank of \(\Sel_p(F,2m)\) is bounded uniformly in \(F,m\):
+the image has rank at most the number of \(\Z_p\)-generators of \(X\).
+
+\subt{The high characters have bounded exponent}
+For \(D=(A/O)(\psi^{-1}\varepsilon_p^{-2m})\) over \(\Q\), a nontrivial
+character on \(\Gal(E_t/E_{t_0})\) gives zero homomorphisms. Its
+values there have order prime to \(p\), and the cyclotomic square is
+trivial on that subgroup. Otherwise the horizontal conductor is bounded.
+For the remaining vertical direction put
+\[
+ a=\psi^{-1}(\gamma)\varepsilon_p(\gamma)^{-2m},\qquad
+ R=\rk_{\Z_p}X,\qquad U=\gamma|_{X/X_{\rm tors}} .
+\]
+When \(\psi(\gamma)\) has order \(p^j\) with \(j\) sufficiently large,
+\(v_p(a-1)=1/\varphi(p^j)\) independently of \(m\).
+All eigenvalues \(\lambda\) of \(U\) reduce to one, since the
+residual image is a \(p\)-group. Take \(j\) so large that the
+displayed valuation is smaller than every finite \(v_p(\lambda-1)\).
+Then \(v_p\det(U-a)=R/\varphi(p^j)\). Smith normal form bounds the
+normalized length of the equivariant homomorphisms from the free
+quotient by this number. The torsion subgroup costs a fixed amount.
+Including the restriction kernel, a single \(p^c\) annihilates all
+strict groups for these high characters. The remaining characters
+factor through a fixed finite extension. Take \(C\) to be its intersection
+with the maximal real abelian extension supported on \(S\).
+
+\subt{Descent with coefficient one}
+Set \(F_0=F\cap C\). For \(x\) in the kernel of strict corestriction
+from \(F\) to \(F_0\), every twisted corestriction to \(\Q\) for a
+character of \(F_0\) vanishes by transitivity. All other character
+images are killed by \(p^c\). Summing the restricted images with
+their character weights, or using the Fourier composition, gives
+\(p^c d x=0\). Scalar extension is faithful. The bounded rank gives
+a loss \(O_{S,p}(\log(2d))\). Conversely restriction from \(F_0\)
+has kernel killed by the degree, proving (3). This argument also
+works for every larger \(C\), since fewer characters need the high
+conductor estimate.
+\newpage
+\sect{What the reduction buys for the full family}
+Choose \(C_S\) to contain the finitely many fields in (3) for
+\(p\in P_S\), within the real abelian extension supported on \(S\).
+Write \(F_0=F\cap C_S\). The ranks in (3) are uniform for those
+primes. By (1) their total logarithmic contribution differs between
+\(F\) and \(F_0\) by \(O_S(d\log(2dm))\). Outside \(P_S\) the two
+contributions are each polynomial by the uniform count. This proves II.
+
+\subt{The quantifier that changes}
+In particular, the following assertions are equivalent for a fixed \(S\).
+\begin{itemize}
+\item The bound \(L_{C_S}(m)\ll_S m^A\) holds for some finite \(A\).
+\item There are constants depending only on \(S\) giving a polynomial
+bound in \(dm\) for all real abelian \(F\) supported on \(S\).
+\end{itemize}
+Indeed the first bound descends to all the finitely many subfields
+of \(C_S\). At primes dividing the extension degree, restriction has
+kernel killed by that degree and bounded rank, and it is injective at
+other primes. One may use strict groups and (1) throughout.
+Conversely substitute \(F=C_S\). The construction is existential.
+In particular, testing one guessed small layer need not suffice.
+
+\subt{One exceptional set of weights for every field in the family}
+The argument of the
+\href{https://github.com/zwanzigerc/grh-arithmetic-torsion/blob/main/arithmetic-torsion-research-note.tex}{November torsion note, \S2}
+can now be applied to only one field. For clarity, over the real
+cyclotomic extension of \(C_S\) at a fixed \(p\), the strict dual
+is the quotient of the corresponding finite-character component of
+the split module by \(\gamma-u^{-2m}\), where \(u\) represents
+the principal cyclotomic value. This follows from the exact formula
+at the end. On the torsion-free quotient the length is the valuation
+of a fixed determinant, up to a bounded torsion term. Its finitely
+many eigenvalues outside the compact image of this weight disk
+contribute boundedly. Each on the image contributes
+\(v_p(m-z)+O(1)\) by lifting the exponent, for a fixed \(z\in\Z_p\).
+No positive integer on the relevant progression can be a zero
+by finiteness.
+
+Two large weights \(m<m'\) with \(v_p(m-z)\ge m\) and
+\(v_p(m'-z)\ge m'\) are separated by at least \(p^m\).
+Taking the finite union over centers and exceptional primes gives
+a single set with \(O_S(1+\log^* X)\) elements up to \(X\).
+Outside this set \(L_F(m)\ll_S(dm)^{A_S}\) simultaneously for
+all fields in the family, enlarging the exponent if necessary.
+\newpage
+\sect{The odd part for multiquadratic fields}
+We give the odd input used in III, and record an extension of I.
+Fix any real multiquadratic field \(M\). The odd part of \(L_F(m)\)
+is polynomial in \(dm\) for every \(F\subset M Q_a\), uniformly in \(a\)
+with constants depending on \(M\). Indeed every target has 2-power order.
+Its character is a product of a quadratic or trivial character of \(M\)
+and an even dyadic character. To see this, extend the character
+from the subgroup of the product of the two Galois groups into
+\(\C^\times\). Equivalently use surjectivity of the restriction map
+on character groups of finite abelian groups.
+
+For each target take its primitive character as the host base.
+For \(p\notin B_\chi,\ p-1\nmid2e\), one may use \texttt{CorGK}
+with the field belonging to \(k_\chi\) at twice the target conductor.
+All such fields form a finite list for fixed support. Thus the generic
+count is uniform even if the prime divides the conductor of an
+\emph{unrelated} character. In the other cases the bound in (2)
+applies whenever the stripped character has even order. Here \(p\)
+is bounded in terms of \(M\) or \(e\), since \(o_{\rm odd}=1\) and
+the conductor support is fixed.
+
+\subt{A character supported only at the coefficient prime}
+Apart from the trivial target, the only remaining case has target
+\(\eta_p\), the quadratic character of conductor \(p\equiv1\bmod4\).
+If \(p-1\nmid2e\), use \texttt{CorGK} with \(K=\Q(\sqrt{-3})\)
+at level \(2p\), with two probes avoiding \(30p\). The \(p\)-component
+squares to one and the auxiliary quadratic field is disjoint by
+ramification. When \(p-1\mid2e\), the same argument as on page 5
+applies to \(\eta_p\varepsilon_p^{-e}\). The action still factors
+through the cyclotomic group, the local and global images agree,
+and the residual kernel field is rational or real quadratic of
+discriminant \(p\). For the trivial target use page 5 in the exceptional
+progression and \texttt{CorGK} for \(p\ge5\) in the other progressions.
+There is no odd Fourier loss.
+
+\subt{Transfer to the quadratic subfields}
+If \(H\) is an elementary abelian 2-group, write \(N_J=\sum_{g\in J}g\).
+The character identity
+\[
+ |H|\cdot 1=N_H+\sum_{[H:J]=2}(2N_J-N_H)
+\]
+shows that the common kernel of the transfers to the base and all
+quadratic lines is killed by \(|H|\). Applied to strict groups, this
+costs bounded length for fixed \(H,S,p\) by the uniform rank bound.
+This proves the multiquadratic implication used below.
+\newpage
+\sect{Adding odd ramification to the two towers}
+Let \(M\) be generated by square roots of distinct primes
+\(q\equiv3\bmod4\), including 3 if desired. Require each \(q\ne3\)
+to be inert in \(B_1=\Q(\mu_9)^+\), equivalently
+\(q\equiv2,4,5,7\bmod9\). Suppose the strict dyadic lengths
+over \(M Q_a\) are polynomial in \(2^a m\), uniformly in \(a\).
+Then for every \(F\subseteq M Q_a B_b\) one has
+\[
+              L_F(m)\ll_M(dm)^{A_M}\qquad (m\ge1).
+\]
+For example one can take
+\(M=\Q(\sqrt3,\sqrt7,\sqrt{11},\sqrt{23})\).
+Indeed the radicands of all quadratic subfields divide \(5313\).
+By \href{https://arxiv.org/pdf/2202.02844}{Pagani's theorem}
+their class groups have bounded 2-parts up the real dyadic tower.
+Restriction to the infinite tower then bounds the strict lengths
+uniformly, since the cyclotomic action becomes trivial and
+\(H^1(\Z_2,D_m)=0\) for this nontrivial action. The same holds for
+\(Q_a\) by Chevalley. Transfer over \(Q_a\) as on the preceding page
+gives the hypothesis on \(M Q_a\), since every quadratic intermediate
+field has the form \(D Q_a\) with \(D\) quadratic in \(M\).
+
+\subt{The new characters}
+Write a target as \(\beta\theta\), with \(\beta\) of 3-power order
+from \(B_b\), and \(\theta\) of 2-power order from \(M Q_a\).
+For odd \(p\), a nontrivial \(\theta\) always survives stripping at
+\(p\). Otherwise it would be supported at \(p\) alone, where the
+only possible nontrivial component is the odd quadratic character
+at a prime \(3\bmod4\). Use the generic count and Case II as on
+the preceding page. The prime \(P_\chi\) can now vary, but is polynomially bounded by Linnik. The targets with \(\theta=1\) were treated in I.
+
+At 2 suppose \(\beta\ne1\). Its reduction remains nontrivial on
+every decomposition group at \(2,3\) and the indicated \(q\)'s, by
+inertness or total ramification. It cuts out some \(B_j\).
+A strict class killed by a uniformizer lifts to residual cohomology.
+There are no local connecting terms at those primes, since the
+residual invariants vanish. At real places divisibility gives the same
+conclusion. Restriction to \(B_j\) is injective by odd degree and yields
+an everywhere unramified real additive character, impossible by Horie.
+Thus every such twisted group vanishes. Corestriction to \(M Q_a\)
+handles the remaining dyadic part, exactly by averaging over the
+odd-order factor. At odd primes use the Fourier loss bound from (3).
+For subfields choose minimal \(a,b\), so \(2^a3^b\ll_M d\) by the
+conductor. Restriction to the ambient field costs bounded length
+at the finitely many degree primes by its bounded relative degree
+and the uniform rank bound.
+\newpage
+\sect{A density-one theorem with every weight included}
+
+Let \(B\) be a fixed totally real field of degree \(d\), and fix a prime \(p\).
+Order the totally real cyclic degree-\(p\) extensions \(L/B\) by the
+absolute norm of their relative discriminant. Write \(S_m(L)\) for
+the strict Selmer group with coefficients \(\Q_p/\Z_p(-2m)\), unramified outside
+\(p\) and zero at the places over \(p\) and at infinity.
+
+\subt{Theorem}
+For a set of these extensions of natural density one,
+\[
+ \sup_{m\ge1}\left|
+ \len_{\Z_p} S_m(L)-\len_{\Z_p}S_m(B)\right|<\infty .
+ \tag{S}
+\]
+The bound can depend on \(L\). In particular, for a density-one set of
+real quadratic fields \(F\), ordered by discriminant, the strict dyadic
+groups are periodic up to isomorphism in \(m\), and
+\[
+ v_2|\Ks_F(m)|=(g_2(F)-1)v_2(m)+O_F(1)
+ \qquad(m\ge1),
+\]
+where \(g_2(F)\) counts the dyadic places. With the odd-prime bounds
+for quadratic fields this gives \(L_F(m)\ll_F m^{A_F}\) at every weight.
+
+\subt{The twist family}
+Put \(R=\Z_p[\zeta_p]\), \(\pi=\zeta_p-1\), \(E=\operatorname{Frac}R\),
+and let \(\kappa\) denote the cyclotomic character. For each \(m\ge1\)
+take \(N_m=(E/R)(-2m)\), and twist by
+\(\chi:G_B\to\langle\zeta_p\rangle\) trivial at all real places.
+Write \(M=N_m^\chi\), with action \(\alpha=\chi\kappa^{-2m}\), and put
+\[
+ A_m(\chi)=\ker\left(H^1(B,M)\longrightarrow
+                            \prod_v H^1(B_v,M)\right).
+\]
+This is precisely Smith's Selmer group for zero local conditions at
+\(V_0=\{v\mid p\infty\}\). At a finite place outside \(V_0\) where
+\(\chi\) ramifies, the automatic condition is zero. Elsewhere outside
+\(V_0\) it is unramified, hence zero because Frobenius minus one is a
+nonzero scalar on a divisible module.
+
+Use A.~Smith, \emph{The distribution of \(\ell^\infty\)-Selmer groups
+in degree \(\ell\) twist families},
+\href{https://arxiv.org/pdf/2207.05674}{I, Definitions 4.1--4.3}, and
+\href{https://arxiv.org/pdf/2207.05143}{II, Case 2.12 and Theorem 2.14}.
+We use the numbering of the arXiv versions. The key is to take the
+field-counting limit at a fixed torsion level before increasing that
+level. We never require a rate uniform in \(m\).
+\newpage
+\sect{Checking the distribution theorem}
+
+Fix the local characters at \(V_0\) in a globally represented family.
+Smith's height is the norm of the product of the ramified primes
+outside \(V_0\). Each of these primes is tame with discriminant
+exponent \(p-1\). The remaining discriminant factor is fixed by the
+local data. There are finitely many choices of such data and \(p-1\)
+nontrivial characters per extension.
+
+\subt{Why the non-self-dual case applies}
+The residual module \(N_m[\pi]\) is a line over \(\F_p\).
+Its only submodules are zero and the full line, and quotienting
+\(N_m\) by the full line gives \(N_m\) again. All twists are favored,
+the uncofavored condition holds, and the only automorphisms are scalars.
+Both residual modules, including the Tate dual, become trivial over
+\(B(\mu_p)\). A universal class vanishes on each procyclic subgroup
+there by II, Definition 2.10, hence restricts to zero. Inflation from a
+group of order prime to \(p\) contributes nothing.
+
+For odd \(p\) complex conjugation distinguishes the residual line from
+its Tate dual. For \(p=2\) the action on \(N_m[4]\) is trivial and on
+the dual four-torsion it is cyclotomic. At complex conjugation the two
+connecting maps in II, Definition 2.9, are respectively zero and nonzero.
+This checks the last condition, as in II, Example 3.11.
+
+\subt{The parameter and the ranks}
+At each \(v\mid p\), \(M^{G_v}\) is finite cyclic over \(R\) since
+\(\alpha\) has infinite local image. The inverse image of the zero
+condition in \(H^1(B_v,M[\pi])\) is \(M^{G_v}/\pi M^{G_v}\).
+Its dimension equals that of \(H^0(B_v,M[\pi])\). At each real
+place the action is trivial and \(M\) is divisible, so these dimensions
+are zero and one. Thus II, Remark 2.11 gives \(u=-d\).
+
+Discard the finitely many twists unramified outside \(V_0\). At a new
+ramified prime inertia acts through \(\mu_p\), so \(M^{G_B}\subset M[\pi]\).
+The finite Selmer group in I, Definition 4.3 fits into
+\[
+ 0\longrightarrow M^{G_B}/\pi^kM^{G_B}\longrightarrow
+ \Sel_{\pi^k}M\longrightarrow A_m(\chi)[\pi^k]\longrightarrow0 .
+\]
+Projection to level one maps the left term isomorphically onto Smith's
+rational torsion term, by naturality of the connecting homomorphism.
+Consequently his \(r_{\pi^k}\) equals
+\(\dim_{\F_p}\pi^{k-1} A_m(\chi)[\pi^k]\).
+\newpage
+\sect{One finite test for all weights}
+
+\subt{Dependence on the weight}
+For fixed \(\chi,k\), the isomorphism type of \(A_m(\chi)[\pi^k]\)
+depends only on \(m\bmod (p-1)p^k\). Indeed the action on \(M[\pi^k]\)
+is unchanged by such a shift. We must also check which finite cocycles
+become coboundaries in \(M\).
+
+Globally and at every finite place where \(\alpha\) is nontrivial,
+write \(s=\min_g\ord_\pi(\alpha(g)-1)\) on the relevant group.
+Under \(M[\pi^k]\simeq R/\pi^k\), the connecting image is generated by
+\[
+                 g\longmapsto(\alpha(g)-1)/\pi^s\bmod\pi^k .
+\]
+This follows by dividing a generator of the invariants by \(\pi^k\).
+If the residual action is nontrivial the image is zero. At a place away from \(p\) where \(\chi\) is unramified, the finite condition is unramified by injectivity
+on inertia. At a new ramified place \(s=1\) when the residual action
+is trivial. The global calculation is identical. Real places have
+zero connecting image.
+
+At \(v\mid p\) with trivial residual action, a nontrivial \(\chi_v\)
+again gives \(s=1\), since \(\kappa^{-2m}\) is then congruent to one
+modulo \(\pi^2\). The normalized generator is unchanged modulo \(\pi^k\)
+under the stated shift. For trivial \(\chi_v\), put
+\(b(g)=\langle\kappa(g)\rangle^{-2}\), removing the Teichm\"uller
+part, or the sign at 2. Put \(a=\min_g v_p(b(g)-1)\), so \(a\ge1\)
+and \(a\ge3\) at 2. Here \(\alpha(g)=b(g)^m\). Up to a unit the
+generator is
+\[
+ \frac{b(g)^m-1}{p^a m}
+ =\sum_{j\ge1}\frac{\log(b(g))^j}{p^a j!}\,m^{j-1}.
+\]
+The coefficients are integral and tend to zero by the factorial
+valuation formula. This is \(1\)-Lipschitz on \(\Z_p\), including
+at zero. This proves the assertion even when \(v_p(m)\) is large.
+
+\subt{The probability of a long cyclic summand}
+For fixed \(m\), Smith's limiting transition from rank \(n\) is the
+nullity \(j\) of a uniform \((n+d)\)-by-\(n\) matrix over \(\F_p\).
+Counting nonzero kernel vectors gives
+\[
+ \mathbb{E}(p^j-1\mid n)=(p^n-1)p^{-n-d}
+                \le p^{-d-1}(p^n-1).
+\]
+The initial expectation is at most \(p^{-d}\) by Fatou's lemma.
+\newpage
+\sect{Taking the limits and descending}
+
+The limiting probability of \(r_{\pi^k}>0\) for a fixed weight is at most
+\(p^{-d-(d+1)(k-1)}/(p-1)\). For fixed \(k\) we need only
+\((p-1)p^k\) positive representatives. Thus
+\[
+ \limsup_{H\to\infty}\Pr_{h(\chi)\le H}
+   \bigl(\exists m\ge1:\ \pi^{k-1}A_m(\chi)\ne0\bigr)
+                    \le p^{1-dk}.
+\]
+This holds within each local family. Let \(k\to\infty\) and take the
+finite union over character powers. For density one of the extensions
+all the nontrivial twists have bounded exponent over all weights.
+Their lengths are bounded too, by finite variation at level one.
+
+\subt{Corestriction}
+Extend \(S_m(L)\) to \(R\). For each character of \(\Gal(L/B)\)
+corestrict into its twist and restrict back, identifying the
+coefficients over \(L\). These maps preserve strictness by the local
+restriction and corestriction formulas. Their sum is \(p\) times the
+identity by character orthogonality. The trivial character contributes
+at most the length over \(B\) after scalar extension, and the others
+cost \(O_L(1)\). The loss on multiplying by \(p\) is bounded since
+\(S_m(L)[p]\) is a quotient of a subgroup of degree-one cohomology
+unramified outside \(p\) with one of finitely many residual twists.
+Restriction from \(B\) has kernel killed by \(p\). Dividing lengths
+by the ramification index proves (S).
+
+For \(B=\Q,p=2\), the rational strict group vanishes by restriction
+to the real cyclotomic tower, whose class numbers are odd.
+Finite variation over \(F\) itself follows by the same local calculation
+with trivial \(\chi\), using the normalized generator also globally.
+A uniform exponent therefore gives periodicity. The local invariant
+lengths are \(v_2(m)\) plus constants, proving the asserted formula.
+For any fixed totally real multiquadratic base already satisfying the
+all-weight bound, adjoining a density-one choice of real quadratic
+field preserves it. Each new quadratic character is the variable
+character times a fixed one. This permutation changes discriminants
+by bounded factors, so the conclusion follows by transfer to the
+quadratic subfields.
+
+\subt{A detail on the moment argument}
+{\small The factor \(\ell^{-im}\) claimed for all coefficients in
+\href{https://arxiv.org/pdf/2207.05143\#page=59}{II, Proposition 10.5}
+fails for \(\prod_{0\le j<m}(1-z/\ell^j)\), as noted in the \href{https://elvia-atlas.org/atlas/cases/math2025-0036.html}{ELVIA report}.
+In the notation of its proof, \(p(z)\) and \(p_j(z)\) have coefficient
+norms in \(\ell^1\) bounded by \(\prod_{j\ge0}(1+2^{-j})\).
+Cauchy's estimate for \(q\) and \(f=pq+g\) therefore give
+\(\left|a_i\right|\ll m\epsilon\ell^{2m+1}+B\ell^{-m(m-1)/2}\)
+uniformly. This suffices in the non-self-dual application in
+\(\S10.4\), where \(B\le\ell^{m^2/4+O(m)}\) and the moment error
+decays faster than \(\exp(-cm^2)\) for suitably chosen \(m\).}
+\newpage
+\sect{A density bound for a constant group at every weight}
+
+For a real quadratic field \(F\), put \(S_m=S_m(F)\) at 2. In fact
+the following property has lower density at least \(0.89086\):
+\[
+ \boxed{\quad 4S_m=0\quad\text{and}\quad S_m\simeq S_1
+               \quad\text{for every }m\ge1.\quad}
+\]
+Consequently, on this same set of real quadratic fields, for all \(n\ge1\),
+\[
+ \boxed{\quad v_2|K_{8n}(\OO_F)|=v_2|K_8(\OO_F)|+(g_2(F)-1)v_2(n).\quad}
+\]
+Indeed the correction in (1) vanishes in these degrees. At every
+dyadic place and globally the minimum valuation of
+\(\kappa^{-4n}-1\) increases from its value at \(n=1\) by exactly
+\(v_2(n)\). Thus one degree determines the orders of the 2-parts
+in all degrees divisible by eight.
+
+\subt{Two levels with no weight dependence}
+For \(p=2\) the period at level \(2^k\) can be decreased to
+\(2^{\max(0,k-2)}\), both for the twist over \(\Q\) and for the
+untwisted module over \(F\). Indeed \(\kappa^{-2}\equiv1\bmod 8\),
+so the action changes by a multiple of \(2^{k+1}\) under this shift.
+This also controls connecting images with \(s=1\). For a trivial
+local character at 2, or the trivial global character, use the
+normalized power series on page 15. For \(j\ge2\) its coefficient
+of \(m^{j-1}\) has valuation at least
+\[
+          (j-1)a-v_2(j!)\ge 2(j-1).
+\]
+Hence the difference is divisible by \(2^k\) after the stated shift.
+The unramified and real conditions are unchanged. This proves the
+claim, in particular at levels 2 and 4.
+
+Let \(\chi\) cut out \(F\). If \(2A_1(\chi)=0\), the level-4 test
+implies \(2A_m(\chi)=0\) for all \(m\), by \(2\)-primary torsion.
+The two transfers on page 16 and the vanishing over \(\Q\) now
+give \(4S_m=0\). The level-4 comparison over \(F\) itself shows
+that its isomorphism type is constant.
+
+\subt{The exact size of the sufficient set}
+Write \(q_n=\prod_{i=1}^n(1-2^{-i})\), \(q_0=1\). In Smith's
+non-self-dual law with \(u=-1\), the probability that the first
+rank is \(n\) is \(2^{-n(n+1)}q_\infty/(q_n q_{n+1})\).
+The next matrix has full column rank with probability \(q_{n+1}/q_1\).
+Thus the density of \(2A_1(\chi)=0\) is
+\[
+   \frac{q_\infty}{q_1}\sum_{n\ge0}\frac{2^{-n(n+1)}}{q_n}
+                          =0.89086149\ldots .
+\]
+Taking 30 factors and terms through \(n=4\) already proves the
+stated lower bound, using \(\prod_{i>30}(1-2^{-i})\ge1-2^{-30}\).
+The \(n=0\) term alone gives density \(0.577576\ldots\) on which
+all \(S_m\) are killed by 2.
+\newpage
+\sect{An exact test on a finite real layer}
+
+Let \(F\) be totally real and fix any prime \(p\), including 2. Define
+\[
+ K_\infty=F\Q(\mu_{p^\infty})^+,\qquad
+ G=\Gal(K_\infty/F)=\Delta\times\Gamma
+       \subseteq\Z_p^\times/\{\pm1\}.
+\]
+Here \(\Delta\) has order prime to \(p\) and \(\Gamma=\langle\gamma\rangle\simeq\Z_p\).
+Write \(K_n=K_\infty^{\Gamma^{p^n}}\) and take \(n_0\) large enough that all
+places over \(p\) are totally ramified thereafter. The local cyclotomic images
+are open, so such an \(n_0\) exists. Put
+\(C_n=\operatorname{Pic}(\OO_{K_n}[1/p])\{p\}\).
+For \(m\ge1\), let \(\alpha_m=\varepsilon_p^{-2m}\) on \(G\) and
+\(D_m=\Q_p/\Z_p(-2m)\). The even exponent makes the choice of sign immaterial.
+
+\subt{Restriction to the real tower}
+Let \(M/K_\infty\) be the maximal abelian pro-\(p\) extension unramified at
+finite places and split at the places over \(p\) and at infinity. Put
+\(X=\Gal(M/K_\infty)\), with its conjugation action. Then
+\[
+ \Sel_p(F,2m)\simeq\operatorname{Hom}_{G,\mathrm{cts}}(X,D_m).
+\]
+Indeed \(D_m\) becomes trivial on the tower. For \(G\) and each decomposition
+subgroup at \(p\), cohomology in degrees one and two vanishes on \(D_m\).
+For the open procyclic pro-\(p\) factor this follows from cohomological
+dimension one and surjectivity of the generator minus one on the divisible
+module. The finite factor has order prime to \(p\). Inflation--restriction
+therefore gives the asserted comparison, since inertia away from \(p\) and
+the real decomposition groups already lie over \(K_\infty\).
+
+\subt{The descent kernel}
+For \(n\ge n_0\) put \(\gamma_0=\gamma^{p^{n_0}}\),
+\(b=p^{n-n_0}\), and \(N=1+\gamma_0+\cdots+\gamma_0^{b-1}\).
+Each decomposition group at a chosen place over \(v\mid p\) of \(K_{n_0}\)
+maps isomorphically onto \(\langle\gamma_0\rangle\). Lift \(\gamma_0\)
+in that group to \(s_v\). Choose a reference lift \(s_0\) among them and set
+\(a_v=s_vs_0^{-1}\in X\). Then
+\[
+ C_n\simeq X\Big/\Big((\gamma_0^b-1)X+\sum_{v\mid p}\Z_p N a_v\Big).
+\]
+Indeed \(\Gal(M/K_n)=X\rtimes\langle s_0^b\rangle\). Abelianization kills
+\((\gamma_0^b-1)X\). Killing the decomposition groups then kills \(s_0^b\)
+and the differences \(s_v^bs_0^{-b}=Na_v\), written additively in \(X\).
+This quotient is the claimed class group by class field theory. Every
+abelian extension counted by \(C_n\) lies in \(M\) after taking the
+compositum with \(K_\infty\). The map from \(X\) is canonical and
+\(G\)-equivariant. Compare
+\href{https://sites.math.washington.edu/~greenber/iwasawabook2.pdf}{R.~Greenberg,
+Proposition 2.4.2}, with decomposition groups in place of inertia groups.
+\newpage
+\sect{How early can a large cyclic quotient occur?}
+
+Write \(I_{m,r}=(p^r,\ g-\alpha_m(g):g\in G)\) in \(\Z_p[[G]]\), for \(r\ge1\).
+At \(n=n_0+r\), evaluation of \(N\) at \(\alpha_m\) has valuation \(r\)
+by lifting the exponent, since \(\alpha_m(\gamma_0)\) belongs to
+\(1+p\Z_p\), or to \(1+4\Z_2\) at 2. Hence \(N\in I_{m,r}\).
+The entire descent kernel lies in \(I_{m,r}X\). With \({}^\vee\) denoting
+Pontryagin duality of abelian groups, this gives
+\[
+ \boxed{\quad \Sel_p(F,2m)[p^r]^\vee
+       \simeq X/I_{m,r}X\simeq C_{n_0+r}/I_{m,r}C_{n_0+r}.\quad}
+\]
+The first identification uses a choice of basis of the underlying
+cyclic target. In particular the strict rank is at most
+\(d=\dim_{\F_p} C_{n_0+1}/pC_{n_0+1}\) at every weight.
+
+\subt{A criterion involving only finite class groups}
+Let \(M_p(r)\) be the least positive \(m\) for which there is a
+\(G\)-equivariant surjection
+\[
+ C_{n_0+r}\longrightarrow (\Z/p^r)(-2m),
+\]
+with minimum \(+\infty\) if there is none. Only one period of
+\(\varepsilon_p^2\bmod p^r\) needs to be tested. If the strict group has
+exponent \(p^{h(m)}\), the boxed formula gives
+\[
+ M_p(r)=\min\{m\ge1:h(m)\ge r\},\qquad
+ h(m)\le\len_{\Z_p}\Sel_p(F,2m)\le d\,h(m).
+\]
+Thus the strict lengths are polynomially bounded exactly when
+\(M_p(r)\gg r^\delta\) for some \(\delta>0\). Indeed a polynomial
+bound gives this by inversion, and conversely one takes \(r=h(m)>0\).
+Uniform boundedness is equivalent to \(M_p(r)=+\infty\) for a single
+\(r\). This last test can succeed even when the class groups grow.
+
+\subt{Why estimates at negative weights alone do not suffice}
+Consider an abstract module with \(\Delta=1\), \(u=1+p^c\), \(c\ge2\),
+\(R_1=2\), \(R_{i+1}=p^{iR_i}+R_i+2\), and \(z=\sum_{i\ge1}p^{R_i}\).
+On \(X=\Z_p\) let \(\gamma\) act by \(u^{-2z}\). The quotient by
+\(\gamma^{p^n}-1\) has length \(n+c+v_p(2z)\), exactly linear.
+Specialization at \(\gamma=u^{-2m}\) has length
+\(c+v_p(2)+v_p(m-z)\). At the positive partial sums
+\(m_i=\sum_{j\le i}p^{R_j}\), the last valuation equals \(R_{i+1}\),
+eventually exceeding every fixed power of \(m_i\). Yet for every
+\(a>0\) one has \(v_p(a+z)\le\log_p(3a)\). Indeed the least nonnegative
+residue of \(z\) modulo \(p^r\) is at most \(2p^r/3\) by the gaps between
+its digits. Thus even logarithmic bounds at every negative weight are
+compatible with this behavior. No arithmetic realization is asserted.
+\newpage
+\sect{What could close the remaining cases?}
+
+\subt{Comparison with the later deformation arguments}
+The rank-four draft removes the auxiliary prime \(P_\chi\) by changing
+the primitive base. Pages 3--4 use that change and keep track of the
+size of the enlarged base. The distinction between a bound for each
+character and a bound uniform in its conductor is essential here.
+
+The relative discriminant draft, \S\S18--19, controls a truncation by
+testing Bernoulli numbers at weights of opposite sign. The example
+on page 19 explains the issue in extending such an argument. A long
+cyclic quotient can first appear at a small positive weight while the
+matching weight of opposite sign has size exponential in the depth.
+Applying a height bound there can cost more than the desired estimate.
+
+The subsequent \emph{Signed Hecke tests and Bernoulli factors} draft
+keeps the two auxiliary lengths and the three multiplicities together.
+Its one-field criterion concerns the rational target at \(p>7\) and
+\(p-1\nmid 2e\). It is useful for controlling the exponent of growth
+in the moving-prime sum. Neither the dyadic problem nor a general
+ramified character at an exceptional prime satisfies those hypotheses.
+The arguments for (3) and (S) use no signed intersection formula.
+
+\subt{A sufficient arithmetic condition weaker than finiteness of the module}
+Fix one remaining abelian field and coefficient prime. Choose the
+generator of \(\Gamma\) in the last two sections so its principal
+cyclotomic value is a rational integer \(u=1+p^c\), with \(c\ge2\)
+at 2. This is possible since the principal image is open. On each
+finite-character component consider the eigenvalues of \(\gamma\)
+on \(X\otimes_{\Z_p}\Q_p\) that lie on its weight disk.
+
+If each such eigenvalue \(\lambda\) is algebraic over \(\Q\), then
+\(s_p(F,m)=O_{F,p}(1+m)\). Indeed choose a nonzero integer \(D\)
+clearing its denominators. For weights in this component the integer
+\[
+      \left|N_{\Q(\lambda)/\Q}\big(D(\lambda u^{2m}-1)\big)\right|
+\]
+is nonzero by finiteness and at most \(\exp(O_\lambda(1+m))\).
+Its \(p\)-valuation bounds the contribution
+\(v_p(\lambda-u^{-2m})\). Summing with multiplicities gives the claim.
+No algebraicity of the logarithmic center is needed. Algebraicity
+over \(\Q_p\) is automatic and gives no such norm estimate.
+
+\subt{The unresolved assertion}
+For every finite support the remaining task is to prove a power lower
+bound for the first weight \(M_p(r)\) on the finitely many remaining
+fields and primes. A proof using the class groups directly would also
+suffice. Neither algebraicity over \(\Q\) nor this lower bound is
+established here in general.
+\newpage
+\sect{What the signed Hecke note gives over \(F\)}
+
+This application uses the 3 December draft \emph{Signed Hecke tests
+and Bernoulli factors}, especially pp.~2, 7--9. Its deformation and
+automorphy assumptions enter only in the last step below. The transfer
+calculation applies to any finite Galois extension \(F/\Q\).
+
+\subt{An exact summand, including at ramified primes}
+Put \(G=\Gal(F/\Q)\), \(d=|G|\), \(A=\Ks_\Q(m)\{p\}\),
+\(B=\Ks_F(m)\{p\}\) and \(r_p=\dim_{\F_p} B[p]\).
+For extension \(i\) and transfer \(t\), one has
+\[
+                  ti=d,\qquad it=\sum_{\sigma\in G}\sigma .
+\]
+For the second identity one can pass to the fraction fields, where
+it is the Galois base change formula. Quillen localization gives
+injectivity of the maps to the fraction fields because the positive
+even \(K\)-groups of the finite residue fields vanish. This avoids
+any assumption of an unramified extension of integer rings.
+
+If \(p\nmid d\), then \(i\) identifies \(A\) with the full invariant
+summand \(B^G\), projected onto by \(d^{-1}it\). For every prime,
+the transfer kernel on \(B^G\) is killed by \(d\). Thus
+\[
+        \len_{\Z_p}B^G\le v_p|\Ks_\Q(m)|+r_p v_p(d).
+\]
+The second term is harmless for fixed support. The prime divisors of
+\(d\) are in a fixed finite set, and (1) with the restriction argument
+of pages 8--9 gives \(r_p=O_{S,p}(d)\). Indeed the local invariant
+terms have at most one generator per place, and the real correction
+has rank at most \(d\).
+
+\subt{A conditional bound on that summand}
+For \(p>7,\ p-1\nmid 2e\), use the notation of the signed note.
+Let \(a,b\) be the valuations of its two Bernoulli numerators, and
+\(C\) the content of the compact determinant polynomial. Its (2)
+and the two divisibilities imply
+\[
+ \len_{\Z_p}B^G\le r_p v_p(d)+
+ \left\lfloor \frac{v_p(C)}2+
+ \frac{v_p(D_{\rm ad})-2a}{8}+
+ \frac{v_p(D_{\rm cl})-2b}{16}\right\rfloor .
+\]
+Under its three gcd identities the last term is at most
+\(\lfloor a/2\rfloor\), so a simple first Bernoulli factor forces
+vanishing of \(B^G\) when \(p\nmid d\). This is compatible with a
+nonzero complement. Applying the same numerical test to a nontrivial
+character would require a separate deformation and multiplicity argument.
+\end{document}

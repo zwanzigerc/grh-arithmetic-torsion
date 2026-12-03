@@ -1,0 +1,745 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.96in,top=0.92in,bottom=0.95in,headheight=14pt,headsep=19pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,xcolor,fancyhdr}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.89]{helvet}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={Signed Hecke tests and Bernoulli factors},pdfauthor={Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger}]{hyperref}
+\definecolor{teal}{HTML}{096767}
+\definecolor{ink}{HTML}{18334A}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\linespread{1.02}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal} ARITHMETIC\enspace / \enspace RESEARCH NOTE}
+\fancyhead[R]{\small\sffamily\color{ink}DECEMBER 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Signed Hecke tests and Bernoulli factors}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\sect}[1]{\section*{\color{ink}\sffamily #1}}
+\newcommand{\subt}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathbb A}\newcommand{\F}{\mathbb F}
+\newcommand{\GL}{\mathrm{GL}}\newcommand{\OO}{\mathcal O}
+\newcommand{\U}{\mathrm U}\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Aut}{\operatorname{Aut}}\newcommand{\len}{\operatorname{length}}
+\newcommand{\cP}{\mathcal P}\newcommand{\cF}{\mathcal F}
+\newcommand{\grhpath}{https://github.com/leanprover-community/riemann-hypothesis/blob/original/src/Development/AutomorphicArithmetic/AutomorphicVarieties/}
+\newcommand{\arch}[2]{\href{\grhpath#1.lean}{\texttt{#2}}}
+\newcommand{\dense}[2]{\arch{ModularityArgument/ThresholdArguments/DenseThresholdCases/#1}{#2}}
+\newcommand{\refitem}[2]{\par\noindent\hangindent=1.9em\hangafter=1\makebox[1.9em][l]{\textbf{#1}}#2\par}
+\newcommand{\hv}[1]{\arch{HeightAndVanishing/#1}{#1}}
+\newcommand{\pnote}[2]{\href{https://github.com/zwanzigerc/grh-arithmetic-torsion/blob/main/arithmetic-torsion-research-note.tex\#L#1}{#2}}
+\newcommand{\Ks}{\mathcal K}
+\newcommand{\Sel}{\mathcal S}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\sa}{\mathfrak S}
+\newcommand{\twr}{\Q(\zeta_{2^{a+2}})^+}
+
+\newcommand{\guide}[2]{\par\noindent\makebox[3.8em][l]{\color{teal}\sffamily\bfseries #1}{\small #2}\par}
+\newcommand{\dfmark}[2]{\pdfbookmark[1]{#2}{pg#1}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Nm}{\operatorname{N}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\begin{document}
+{\sffamily\bfseries\color{ink}\fontsize{23}{27}\selectfont
+Signed Hecke tests and Bernoulli factors\par}
+{\color{teal}\large A one-field criterion for Greenberg's problem\par}
+{\normalsize Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger\par}
+\medskip
+Let \(e=2m\), \(A_m=K_{4m}(\Z)\), \(K=\Q(\sqrt{-3})\) and
+\(b_j=|\operatorname{num}(B_{je+1,\chi_{-3}}/(je+1))|\) for
+\(j=1,2\). The subscripts here label the two weights.
+We ask how much information the two signed determinants in
+\href{https://hexagonmath.org/pdf/2611.01064v1}{Pintar, \S\S4--6}
+give about the \emph{order} of the rational group.
+
+\subt{A one-field criterion}
+Write \(G\) for Pintar's signed gcd and \(D_{\rm cl},D_{\rm ad}\)
+for his direct classical and adjoint gcds. At a prime \(p>7\) with
+\(p-1\nmid 2e\) suppose that
+\[
+ v_p(G)=v_p(b_1),\quad v_p(D_{\rm ad})=2v_p(b_1),\quad
+ v_p(D_{\rm cl})=2v_p(b_2).
+\]
+Under the deformation inputs specified on page 2 the proposed result is
+\[
+ \boxed{\displaystyle v_p|A_m|\le\left\lfloor v_p(b_1)/2\right\rfloor.}
+\]
+In particular the second Bernoulli numerator may have arbitrarily high
+valuation. A simple factor of the first one is harmless as well.
+The proof keeps three different leading terms in one intersection calculation.
+
+\subt{What was computed}
+I checked the two classical gcd identities at every multiple of four
+from 12 through 400 for all \(p>10^4\). Two implementations agree on
+the full classical gcds in degrees 108 through 200. The signed gcd
+identity for \(p\ge 2^{31}\) comes from Pintar's records in degrees 108 through 200. The attached
+certificates check squarefreeness above that cutoff in 23 degrees.
+Only degree 192 remains unverified by this test. Pintar already treats the
+whole range by using a second field.
+
+\subt{The asymptotic question}
+The square root of the largest square dividing a signed determinant
+content suffices for a bound on \(|A_m|\), up to a factor of logarithmic
+size \(O(m^2)\). The required cubic estimate on this smaller integer
+remains open. Pages 11--15 discuss the Eisenstein ideal, the difference
+between real and skew probes, and a depth version of inertia interpolation.
+
+\vfill
+{\footnotesize The numerical classical
+identities and the prime certificates are independent of the deformation
+argument. The deformation argument is conditional on earlier drafts and has
+not been formally verified.}
+\newpage
+\sect{The inputs and the local inequality}
+Keep \(p>7\) and \(p-1\nmid 2e\), and put
+\[
+ n=v_p|A_m|,\qquad a=v_p(b_1),\qquad b=v_p(b_2).
+\]
+Use the normalized ordinary polarized chart of \emph{Greenberg's
+deformation problem}, pp. 2--21, with the involution and signed
+presentation of \emph{Relative discriminants and the cubic target}
+(RD), pp. 2--5. These inputs include integral tangents, finiteness of
+the invariant algebra, classification, rigidity and automorphy of the
+mixed points. The compact realization and descent are further inputs.
+They are stronger than the pointwise theorem used in Pintar's Theorem 1.
+
+On each geometric mixed orbit let \(t_\rho\) be the minimum of
+\[
+ v_p\left(\tfrac12(\tr\rho(g)+\tr\rho(cgc))
+                  -1-\Psi(g)-\Psi(g)^{-1}\right),\qquad g\in G_K,
+ \quad \Psi=\varepsilon_p^e .
+\]
+This equals the minimum over Frobenius elements away from \(p\) by
+density. Type I means irreducible, Type II an irreducible outer block
+and the trivial middle line. Let \(T_I,T_{II}\) be the corresponding
+sums of these minima. For \(n>0\) our proposed inequality is
+\[
+ \boxed{\qquad 4n+a+\tfrac12 b \ \le\ T_I+\tfrac12 T_{II}.\qquad} \tag{1}
+\]
+The earlier RD estimate was \(4n\le T_I+T_{II}\). The coefficient of
+\(T_{II}\) improves because the outer block has a stabilizer of order
+two. The new terms on the left come from keeping both auxiliary
+directions in the same calculation. The three filtrations used here
+are the main new argument. Pages 3--7 give the proof.
+
+\subt{Why the two auxiliary lengths are exactly \(a,b\)}
+In negative weights \(-1,-2\) the odd tangent modules measure the
+minus strict groups for twists \(-e,-2e\), at every integral depth.
+At primes above \(p\) the cyclotomic image on inertia is full,
+so \(p-1\nmid 2e\) kills both local invariant groups. Duality and
+Quillen--Lichtenbaum therefore identify these lengths with the minus
+parts of \(K_{2e}(\OO_K)\) and \(K_{4e}(\OO_K)\). Restriction and
+corestriction identify each plus part with the rational group in
+that same degree. The abelian relative formula
+(\href{https://jvoight.github.io/articles/higherrel-062618.pdf\#page=4}{Voight,
+Prop. 1.3 and following paragraph}, and the rank-three draft, p. 36)
+gives the stated valuations. The additional factors involve only 2 and
+3. The even weight \(-1\) tangent gives \(n\).
+\newpage
+\sect{Three orders on the negative chart}
+Write \(O=\Z_p\), \(E=\Q_p\). Remove unit pivots in the signed
+presentation. Keep all negative variables. The following table records
+their Smith forms and the lengths from page 2.
+\[
+\begin{array}{c|ccccc}
+ \text{variables}&\text{number}&\text{weight}&\text{sign}&
+        \text{linear part of equation}&\text{length}\\\hline
+ x_i&r&-1&+&F_i:p^{c_i}x_i&n=\sum c_i\\
+ w_j&s&-1&-&G_j:p^{d_j}w_j&a=\sum d_j\\
+ A_l&t&-2&-&H_l:p^{f_l}A_l&b=\sum f_l
+\end{array}
+\]
+There is one extra even equation \(F_*\) of weight \(-1\) with zero
+linear part. We have \(r>0\). If \(s\) or \(t\) vanishes, adjoin a
+variable of that type with the equation setting it equal to zero.
+This adds a zero Smith valuation and leaves the problem unchanged.
+
+Solve only the positive equations formally over \(E\), leaving one odd
+\(y\) of weight 1 and one odd \(z\) of weight 2 free, as in RD, p. 5.
+Call the substitution \(\phi\). Take images of integral modules under it.
+No rational power series is evaluated at a mixed point.
+
+\subt{The multigraded algebra}
+Let \(\mathcal A\) be the direct sum of the weight pieces of the ambient
+formal ring, \(B=\mathcal A_0\), \(D\) the augmentation ideal of \(B\),
+and \(U=\mathcal A_{-2}\). In the target, for a monomial write
+\(N=\#y+\#z,\ q=\#w,\ v=\#A\). Give it the three orders
+\[
+                 (N,\ N+q,\ N+q+v).
+\]
+For each row below take the submodule of \(U\) whose image has at
+least the indicated three orders, term by term.
+\[
+\begin{array}{c|c|c|c}
+ \text{module}&\text{bounds}&\text{degree variable}&\text{sections}\\\hline
+ U&(0,0,0)&i&F_i^2\ \text{(all even rows)}\\
+ V&(0,2,2)&j&G_j^2\ \text{(all odd rows of weight }-1)\\
+ L&(0,0,1)&l&H_l\ \text{(all rows of weight }-2)\\
+ W&(2,2,4)&k&F_*^2
+\end{array}
+\]
+These are finite \(B\)-modules by Noetherianity. The bounds on the
+sections follow by sign and weight. In particular \(H_l\) can have
+quadratic terms \(x_iw_j\), but no \(x_i x_j\). A term of \(F_*\)
+has a positive letter, and with only one it also needs an odd negative
+letter. Every module contains \(UD^4\).
+\newpage
+\sect{Support and the successive quotients}
+Take the image \(P\) under \(\phi\) of the standard multigraded
+algebra with pieces \(U^i V^j L^l W^k\), using separate formal degree
+markers. Denote the marked section list on page 3 by \(\mathcal T\).
+Take an even trace combination \(h\in D\) attaining all \(t_\rho\),
+after finite unramified extension as in RD, p. 10. Its orders are at
+least \((1,1,2)\) by sign. If \(\phi(h)=0\), add \(F_1 x_1 y^2\),
+which preserves the tests and makes the image nonzero. Thus \(h\) acts
+injectively on \(P\).
+
+\subt{Why the intersection is finite}
+Use the support argument of RD, p. 7. At a homogeneous prime with
+every coordinate surviving, any section in another degree can be
+transferred to the \(U\)-degree. For instance, if \(f\in V\) is a
+section and \(g\in V\) survives, then \(f_Ug_V=f_Vg_U\).
+For a weight \(-1\) equation \(f\) and a weight 1 element \(g\),
+use \((fg)^2 u=(f^2)_U(g^2 u)\) with a surviving marked \(u\in U\)
+on the left and its unmarked value inside the parentheses on the right.
+The analogous formula for weight \(-2\) needs no square. The eliminated
+equations map to zero. Thus the invariant equations vanish.
+
+Finiteness of the invariant quotient leaves only the closed point or
+geometric generic characters. Over the augmentation, a surviving
+negative direction would give a nonzero solution with all positives set
+to zero, by the even Veronese argument of RD, p. 7. The linear terms
+force \(x=w=0\), then \(A=0\), a contradiction. Away from augmentation
+\(D\) is the unit ideal, so all four modules equal \(U\) locally.
+Consequently in large multidegrees the quotient by sections is finite
+over \(O\) and supported generically on mixed orbits.
+
+\subt{Four pieces of \(P/hP\)}
+Set \(I=2i,J=2j,M=2k\). First take the leading coefficients at
+\(N=M\). On the kernel take those at \(N+q=J+M\). On the new kernel
+take in succession those at
+\[
+ N+q+v=J+l+2M+\delta,\qquad \delta=0,1 .
+\]
+These define graded subquotients because the degree bounds add.
+All descend through \(P/hP\) by the orders of \(h\). Each piece is a
+finite free lattice since \(B\) acts there through augmentation, as in
+RD, p. 8. The next page checks their ranks, including parity.
+\newpage
+\sect{Realizing the monomials}
+Write \(d=\#z\), \(0\le d\le N\). The three inequalities and the number
+of even weight \(-1\) letters are
+\[
+\begin{split}
+ N&\ge M,\quad N+q\ge J+M,\quad N+q+v\ge J+l+2M,\\
+ X&=I+J+2l+M+N+d-q-2v\ge0 .
+\end{split}
+\]
+Set \(C_h(u)=\binom{u+h-1}{h-1}\) for \(u\ge0\), zero otherwise.
+For each layer impose its equality and strict inequalities for the
+earlier layers. Its rank is the sum over the resulting indices of
+\(C_r(X)C_s(q)C_t(v)\). To justify this, every such monomial must
+occur in the product on page 4. The free coordinates are fixed by
+\(\phi\), so it suffices to distribute the actual letters.
+
+\subt{How to distribute the letters}
+Each factor takes negative weight of magnitude two plus the weight of
+its assigned positives. For \(V,W\) group two units into a factor.
+Give each of the \(M\) units of \(W\) one positive, and each of the
+\(J\) units of \(V\) either one \(w\) or one positive. Each \(L\)
+factor and each \(W\) unit needs one further letter from among
+\(w,A\) and additional positives. The \(i\) unrestricted factors of
+\(U\) have room for \(i\) letters \(A\).
+
+\textbf{First layer.} Put \(J\) letters \(w\) into \(V\). Put one
+\(A\) into as many of the \(l+M\) required positions as possible,
+then use \(w\) for the rest. Extra \(A\)'s fit in \(U\) and in pairs
+of \(z\)-positions of \(W\), giving \(i+\lfloor d/2\rfloor\) extra
+places. This suffices by \(X\ge0\) and \(q\ge J\).
+
+\textbf{Second layer.} Now \(q<J\) and \(v\ge l+M\). Give \(V\)
+all \(q\) letters \(w\) and \(J-q\) positives. Place one \(A\) in each
+required position. Put the first \(\min(d,M)\) letters \(z\) in \(W\),
+then the rest in \(V\). Pair like positives where possible. Extra
+capacity for \(A\) is \(i+J-q+\lfloor d/2\rfloor\), sufficient by
+\(X\ge0\). Here \(M\) is even and a remaining single \(z\) can share
+a factor with a \(y\) or a \(w\).
+
+\textbf{Last layers.} Give \(V\) as many \(w\)'s as possible and use
+positives for the rest. Then \(v+(q-J)_+\le l+M\) by the previous
+strict inequalities. Put these \(A,w\) in distinct required positions.
+The extra positives fill the remaining positions with \(\delta\) to
+spare. In all cases fill unused negative capacity with the remaining \(w\) and \(x\) letters. This proves the rank assertion.
+\newpage
+\sect{The four Euler contributions}
+Let \(\Delta_i\) denote backward difference in \(i\), and likewise in
+the other degrees. On a leading piece, replacing a section \(p^d f\)
+by \(f\) contributes \(d\) times the mixed difference of its rank
+in the degrees of the other sections. This is the product rule for
+Euler lengths on a torsion-free lattice, followed by taking lengths of
+the Koszul terms modulo \(p\) (RD, p. 9). After each scalar is removed
+the common zero set can only shrink. In each of the following
+calculations the unscaled monomial belongs to its indicated module.
+
+\subt{The first piece gives \(2^{r+s}\cdot 2a\)}
+Here \(G_j^2\) acts as \(p^{2d_j}w_j^2\). Apply
+\(\Delta_i^r\Delta_j^{s-1}\Delta_l^t\Delta_k\).
+We have \(q\ge J\). Terms excluded by \(q+v<J+l+M\) can be restored
+since on this region \(C_r(X)\) is polynomial of degree \(r-1\) in
+\(i\) and is killed. Put \(q=J+q'\). The \(j\)-differences leave
+\(2^{s-1}\) from \(C_s(J+q')\). For each \(0\le d\le M\) the remaining
+sum before the \(i,l\)-differences is
+\[
+ [z^{I+2l+2M+d}](1-z)^{-r-1}(1-z^2)^{-t}.
+\]
+Those differences leave \((1+z)^r/(1-z)\), with coefficient \(2^r\).
+The final \(k\)-difference gives the factor two.
+
+\subt{The second piece gives \(2^{r+s}b\)}
+Here \(H_l\) acts as \(p^{f_l}A_l\), since \(x_i w_j\) increases
+\(N+q\). Apply \(\Delta_i^r\Delta_j^s\Delta_l^{t-1}\Delta_k\).
+Now \(0\le q<J\), \(N=J+M-q\), \(v=l+M+v'\).
+The \(l\)-differences leave 1 from \(C_t(v)\). Summing over \(v'\)
+gives the coefficient at \(I+2J-2q+d\) of
+\((1-z)^{-r}(1-z^2)^{-1}\). The \(i\)-differences leave
+\((1+z)^{r-1}/(1-z)\), hence \(2^{r-1}\). The remaining
+\(\Delta_j^s\Delta_k\) on
+\(\sum_{q<J}C_s(q)(J+M-q+1)\) gives \(2^{s+1}\).
+
+\subt{Each last piece gives \(2^{r+s+1}\cdot 2n\)}
+Here \(F_i^2\) acts as \(p^{2c_i}x_i^2\). The difference
+\(\Delta_i^{r-1}\) leaves \(2^{r-1}\), since throughout this range
+\(X\ge I\). The calculation continues on the next page.
+\newpage
+\sect{The multiplicities and the signed determinant}
+The sum left on each last piece, apart from \(2^{r-1}\), is
+\[
+ \sum_{v=0}^{l+M+\delta-1} C_t(v)
+ \sum_{q=0}^{J+l+M+\delta-1-v} C_s(q)
+       (J+l+2M+\delta-q-v+1).
+\]
+It is polynomial of degree at most \(s+t+1\) by summing powers.
+The top part is obtained by integrating the leading monomials with
+the constant offsets omitted. After \(s\) derivatives in \(J\) it is
+\[
+ \int_0^{l+M}\frac{v^{t-1}}{(t-1)!}(J+l+2M-v)\,dv
+ =\frac{(J+M)(l+M)^t}{t!}+\frac{(l+M)^{t+1}}{(t+1)!}.
+\]
+Taking \(t\) derivatives in \(l\) and one in \(M\) gives two.
+Thus \(\Delta_j^s\Delta_l^t\Delta_k\) gives \(2^{s+1}\cdot2\)
+since \(J=2j,M=2k\). This proves the claimed contributions.
+
+\subt{Generic multiplicity}
+By additivity and eventual nonnegativity of the Euler lengths of
+sections (RD, pp. 9--10), these four contributions sum to a lower
+bound on \(\chi_{\mathcal T}(P/hP)\). Taking \(h\) last bounds it
+above by the determinant length on the quotient by the sections.
+There are \(r+s+1\) squared equations of weight \(-1\).
+Filtering by reduction from squared to unsquared equations bounds
+the generic length by a sum of weight-piece lengths, shifted by the
+cardinalities of all subsets. Rigidity bounds each by one.
+Type II is fixed by the torus element \(-1\), so only even shifts
+survive on its reduced orbit. Its multiplicity is at most \(2^{r+s}\).
+Dividing by \(2^{r+s+1}\) proves (1).
+
+\subt{Keeping the two probes on the same eigenline}
+Let \(u_Q=1+Q^e+Q^{2e}\). On Pintar's negative space put
+\[
+ X=4^{e-1}(H_2+3)-u_4,\quad Z=7^{e-1}(H_w+H_{\bar w})-2u_7,
+ \quad C=\operatorname{cont}\det(X+T Z).
+\]
+Content means the positive gcd of the coefficients. It divides \(G\).
+The operators commute and on a joint eigenline give the cleared real
+differences at norms 4 and 7, with a factor two at 7. The first
+operator is invertible since \(\|H_2\|\le18\) and
+\(21\cdot4^{e-1}<u_4\) for \(e\ge2\).
+Gauss's lemma, over a splitting field with \(v_p(p)=1\), gives
+\(v_p(C)=\sum_i\min(v_p X_i,v_p Z_i)\).
+\newpage
+\sect{Accounting for all three branches}
+For each non-self-dual pair in Type I, take a full Hecke eigenvector
+\(v\) and form \(v-\mathcal Jv\) with the conjugation involution
+\(\mathcal J\). These vectors are independent across pairs because
+their supports in the full Hecke decomposition are disjoint.
+The two systems in a pair have equal real minima. Thus their total
+contribution to \(T_I\) is at most \(2v_p(C)\).
+
+\subt{The two classical determinants}
+On \(S_k(\Gamma_0(3),\chi_{-3})\) take the following pairs of operators.
+Here scalar multiples of the identity are implicit.
+\[
+\begin{array}{c|l}
+ k=2e+1 & C_2=T_2^2-(2^{2e}-1)^2,\quad C_7=T_7-(1+7^{2e})\\
+ k=e+1 & J_2=(T_2^2+2^{e+1})^2-(1+2^{2e})^2,\quad
+ J_7=T_7^2-(1+7^e)^2
+\end{array}
+\]
+Write \(D_{\rm cl},D_{\rm ad}\) for the gcds of absolute determinants
+within each row. The cleared differences are the displayed expressions
+on eigenvalues. At 2 take the square of rational Frobenius, with
+determinant \(-2^{k-1}\) before squaring. At 7 take the split
+Frobenius. See \href{https://hexagonmath.org/pdf/2611.01064v1\#page=4}{Pintar,
+\S4} and \href{https://hexagonmath.org/pdf/2611.00998v1\#page=9}{Mok--Zheng,
+\S6.3} for the descent, level and normalizations.
+
+Every direct or adjoint witness uses two distinct eigenforms, related
+by the twist by \(\chi_{-3}\). Indeed the conductor-three principal
+series has inertial characters \(1,\chi_{-3}\), exchanged by twisting.
+A self-twist gives a nonscalar intertwiner commuting with \(G_K\),
+impossible for the irreducible outer restriction or for a two-dimensional
+representation whose restricted adjoint is irreducible. The two forms
+give identical shifts in their row. Distinct witnesses in a branch have
+disjoint pairs. Thus the self-dual part of \(T_I\) is at most
+\(v_p(D_{\rm ad})/2\), and \(T_{II}\le v_p(D_{\rm cl})/2\).
+Inserting these into (1) gives, whenever \(n>0\),
+\[
+ \boxed{\displaystyle
+ 4n\le 2v_p(C)+\frac{v_p(D_{\rm ad})-2a}{2}
+             +\frac{v_p(D_{\rm cl})-2b}{4}.}                 \tag{2}
+\]
+This proves the criterion on page 1. Neither coprimality of the two
+Bernoulli numerators nor simplicity of factors of \(b_2\) is needed.
+\newpage
+\sect{The two classical Bernoulli squares}
+For each \(k=je+1\) and \(p\) as on page 2 put \(c=v_p(b_j)\).
+The classical row of weight \(k\) has both determinants divisible
+by \(p^{2c}\). Here is a proof including multiplicity.
+
+\subt{Two congruence characters}
+For \(c>0\), Pintar's construction in \S5 gives a primitive cusp form
+modulo \(p^c\). Indeed subtract from the normalized Eisenstein series
+\(E_k^{1,\chi_{-3}}\) the form
+\[
+ -\frac{B_{k,\chi_{-3}}}{2k}\,
+ \theta^{k-3}\eta(z)^9/\eta(3z)^3 ,
+\]
+where \(\theta\) is the hexagonal theta series and \(\eta(z)\) here
+is Dedekind's eta function. The cusp constants cancel, the subtracted
+coefficients vanish modulo \(p^c\), and the coefficient of \(q\) is a
+unit. The good Hecke order generated by \(T_q\), \(q\nmid 3p\),
+therefore has a character to \(O/p^c\) with values
+\(1+\chi_{-3}(q)q^{k-1}\). The integral lattice can be read off
+from the triangular basis on the next page. The case \(k=3\) has
+no such prime, directly from the Bernoulli polynomial.
+
+Precompose by \(T_q\mapsto\chi_{-3}(q)T_q\). This is an involution
+of the order since it is the Petersson adjoint on the commutative
+rational algebra, extended to \(O\). Choose an inert prime \(q\)
+with \(q^{je}\ne1\bmod p\), possible by the good-prime condition,
+CRT and Dirichlet's theorem. The characters are distinct modulo \(p\).
+The two kernels are comaximal and both operators of the row are
+killed by both characters. The quotient by either operator thus
+surjects onto \((O/p^c)^2\). The determinant on the regular order
+divides that on the cusp space, since the commuting normal operators
+act faithfully and each character appears at least once. This proves
+the claimed divisibility.
+
+\subt{What the remaining integer measures}
+Thus at the primes under consideration the two residual valuations
+in (2) are nonnegative. For an integer \(D>0\) set
+\(Q(D)=\prod_p p^{\lfloor v_p(D)/2\rfloor}\). Primes outside the
+good range have zero rational contribution by RD, pp. 15--17.
+Summing (2) with integer rounding gives
+\[
+ \boxed{\quad \log|A_m|\le \log Q(C)+O(m^2)
+                         \le \log Q(G)+O(m^2).\quad}        \tag{3}
+\]
+Indeed the classical determinants have \(O(e)\) eigenvalues of
+logarithmic size \(O(e)\). Rounding across their support costs at
+most their total logarithmic size.
+\newpage
+\sect{An independent classical calculation}
+Let \(D^{>B}\) denote removal from \(D\) of all prime powers with
+prime at most \(B\). In each even \(e\) from 6 to 200, direct
+integer computation gives
+\[
+ D_{\rm cl}^{>10^4}=(b_2^{>10^4})^2,\qquad
+ D_{\rm ad}^{>10^4}=(b_1^{>10^4})^2 .
+\]
+These are equalities with multiplicity. In the original 24 degrees
+the two stripped Bernoulli numerators also have gcd one. The signed
+compact equality
+\(G^{>2^{31}}=b_1^{>2^{31}}\) is imported from
+\href{https://hexagonmath.org/pdf/2611.01064v1\#page=6}{Pintar, \S6} for degrees 108 through 200.
+I did not regenerate the compact matrices or their determinants.
+
+\subt{Reproduction}
+Write \(k=3h+r\) with \(0\le r<3\). Put
+\(A=\eta(z)^9/\eta(3z)^3\), \(B=\eta(3z)^9/\eta(z)^3\).
+Use the ordered forms
+\[
+             \theta^r A^{h-j} B^j,\quad 1\le j<h.
+\]
+The weight-three forms are exchanged up to scalar by Fricke, with
+orders at the two cusps interchanged. These products are cusp forms
+of orders \(j\) at infinity, with initial coefficient one. The valence
+bound including the cusp at zero gives dimension at most
+\(\lfloor k/3\rfloor-1\). Thus they give a basis and a triangular
+integral coefficient matrix. For the eta product after removing
+\(q^j\), the coefficients of its logarithmic derivative \(q\,d\log/dq\)
+are \((12j-9h)\sigma_1(n)+(9h-36j)\sigma_1(n/3)\), with missing
+indices zero. This yields the series by exact division. Apply the
+usual good-prime Hecke recurrence and solve triangularly. The code
+checks three further coefficients per column and uses fraction-free
+elimination for the determinants. Empty determinants equal one.
+
+\subt{Second implementation}
+Independently use \(A=1-9\sum_{n\ge1}\sum_{d\mid n}\chi_{-3}(d)d^2q^n\)
+and \(B=\sum_{n\ge1}\sum_{d\mid n}\chi_{-3}(n/d)d^2q^n\).
+These are the two weight-three Eisenstein series, identified by the
+constant and first coefficients using the valence bound. Apply the
+shifted operators to these basis products directly and take the
+determinants of the first \(h-1\) coefficients, since the basis matrix
+has determinant one. This calculation covers degrees 12 through 400.
+The eta-product implementation above covers 108 through 200 and
+reproduces both unstripped gcds in each case.
+
+\subt{Prime certificates and the one-field conclusion}
+The separate script recomputes \(b_1\) from the generating function
+\(-t/(1+2\cosh t)\) for the generalized Bernoulli numbers. It checks
+complete products and verifies Lucas and elliptic-curve primality
+certificates using integer arithmetic. In 23 of the 24 original degrees every prime
+\(p\ge2^{31}\) has \(v_p(b_1)\le1\). Degree 192 is unresolved by
+this check. Combining (2) and the small-prime exclusion cited in
+Pintar, \S1 (\href{https://doi.org/10.1090/mcom/3211}{Hart--Harvey--Ong}), gives the one-field divisibility
+\[
+       |K_{2e}(\Z)|^2\ \mid\ b_1^{>2^{31}}
+       \qquad(e=54,56,\ldots,100)
+\]
+under the inputs on page 2. Thus the verified squarefree cases give
+vanishing. The unresolved cofactor of \(b_1\) for degree 192 after
+removing primes through \(10^4\) has 113 decimal digits. This argument
+does not extend Pintar's numerical vanishing range.
+\newpage
+\sect{The Eisenstein ideal and the determinant content}
+This page is local. Take distinct systems once each in a Galois-stable
+list, for example the non-self-dual pairs on the negative space.
+Use integral invariant shifted tests \(y_1,\ldots,y_h\) separating
+the systems and with no common characteristic-zero zero. Write
+\(T=O[y_1,\ldots,y_h]\) for the order of their simultaneous values,
+\(S\) for its normalization and \(I=(y_1,\ldots,y_h)T\). Then
+\[
+ B=\len_O S/IS=\sum_\sigma\min_j v_p(y_j(\sigma))
+  =v_p\operatorname{cont}\det\Big(\sum_j U_j y_j\Big).
+\]
+The determinant uses the regular representation. If the original
+space repeats a tuple, its contribution to the space determinant
+is repeated as well. Extra occurrences can be discarded for an upper
+bound on the required sum provided every required pair is retained.
+
+\subt{An exact error term}
+After a finite unramified extension choose a generic
+\(x=\sum c_j y_j\) realizing the minimum in every embedding. Then
+\(xS=IS\), since these equalities hold in every DVR factor.
+All lengths below are measured over the new base DVR and are
+unchanged by unramified base change. Determinants on the two full
+lattices \(S,T\) coincide. The exact sequence through \(T/xT\) gives
+\[
+ \boxed{\quad B=\len T/I+\len(I/xT),\qquad
+       \len(I/xT)\le\len(S/T).\quad}                        \tag{4}
+\]
+Indeed \(I/xT\) embeds into \(xS/xT\simeq S/T\).
+The ordinary Eisenstein quotient is cyclic over the base since
+the tests generate the order. It gives a lower bound on the
+determinant valuation. The extra length in (4) is precisely what
+an upper bound must also control.
+
+\subt{A sharp warning}
+For \(d\ge2\) take \(T=O[t]/(t^d-p^{d+1})\), with tests \(p,t\).
+This order is generically separable, monogenic and a complete
+intersection. Taking the coefficient of \(t^{d-1}\) in the product
+gives a perfect pairing. Yet \(T/(p,t)\) has length one and
+\(\det(p+Ut)=p^d-(-U)^dp^{d+1}\) has content valuation \(d\).
+Even a perfect pairing does not bound the second term by a constant
+times the first. The example is algebraic and makes no assertion
+about actual automorphic systems.
+\newpage
+\sect{Real traces already contain the skew-square test}
+There is a correction to the interpretation of RD, pp. 10--12.
+For determinant-one systems on the full family let
+\[
+ T_g=\tr\rho(g),\quad R_g=(T_g+T_{g^{-1}})/2,\quad
+ S_g=(T_g-T_{g^{-1}})/2,\quad B_g=1+\Psi(g)+\Psi(g)^{-1}.
+\]
+Polarization identifies \(T_{g^{-1}}\) with \(T_{cgc}\). The
+degree-three Newton identity gives
+\[
+ S_g^2=R_{g^2}-R_g^2+2R_g .
+\]
+The right side vanishes for the target. Hence if all real trace
+differences have valuation at least \(t\), every skew trace has
+valuation at least \(t/2\). In the notation of RD,
+\(t_\rho\le2s_\rho\). Thus its mixed minimum is exactly \(t_\rho\)
+on the full family. Frobenius density justifies using \(g^2\) even
+though squares of Frobenius elements are not themselves the chosen
+prime probes. With finitely many tests, adjoining
+\([7^{e-1}(H_w-H_{\bar w})]^2\) to the determinant polynomial can
+still reduce its content.
+
+\subt{Integral generation at the target}
+For the actual mixed systems adjoin the split system as an extra
+coordinate and write \(A=O[R_g:g\in G_K]\) for the order of real
+traces. The full trace algebra is generated by the \(R_g,S_g\).
+Modulo the additive submodule \(A\), put \(P(g,h)=[S_g S_h]\).
+Apply Cayley--Hamilton to \(g\), multiply by \(g^{-1}h\), and take
+the even part of the trace. This gives
+\[
+ P(g,gh)=-P(g,h),\quad P(g,g^2h)=P(g,h).
+\]
+On the other hand \(S_{g^2}=2(R_g+1)S_g\). Using the first identity
+with \(g^2\) gives \(4(R_g+1)P(g,h)=0\).
+On every component \(R_g+1\) reduces to
+\((1+\bar\Psi(g))^2/\bar\Psi(g)\). When this is nonzero it is a
+unit in \(A\), by finiteness and the common residual character.
+By symmetry the only remaining case has
+\(\bar\Psi(g)=\bar\Psi(h)=-1\). Then \(\bar\Psi(gh)=1\), so
+\(P(g,gh)=0\) as well.
+
+Thus every skew product lies in \(A\), and the invariant trace order
+equals the real trace order by averaging. Evaluation at the split
+coordinate puts all skew products in the ideal of real trace shifts.
+This identifies the full local ideal in (4) using real traces alone.
+\newpage
+\sect{When the scalar index measures the rational group}
+The calculation on page 12 has a direct consequence for a cyclic
+rational group. Assume \(n>0\), \(a=b=0\) and
+\(\dim_{\F_p}A_m[p]=1\). Let \(T\) now denote the real trace order
+on exactly the actual mixed orbits, with the split point omitted.
+Let \(I\) be generated by the real trace differences. Then
+\[
+                         T/I\simeq O/(p^n).                 \tag{5}
+\]
+This uses the integral one-variable reduction in \emph{Greenberg's
+deformation problem}, pp. 28--29. Here are the details linking it to
+the Hecke ideal.
+
+\subt{The slice}
+Eliminate all unit pivots. There is one negative variable \(x\), even
+of weight \(-1\). Write the positive variables as \(y_i,z_j\) in
+weights 1 and 2, and put \(u_i=xy_i, v_j=x^2 z_j\). The two negative
+equations are \(x f(u,v),x g(u,v)\). Take the quotient \(D\) of
+\(O[[u,v]]\) by \(f,g\) and the positive equations multiplied by
+\(x,x^2\) according to weight. It is a quotient of the finite invariant
+ring, with as many displayed equations as variables. Thus it is a
+finite flat complete intersection. Its generic points are precisely
+the mixed orbits since the constants of \(f,g\) generate \((p^n)\).
+Rigidity gives generic reducedness. Consequently \(D\) embeds in
+the product of the characteristic-zero values and
+\(D/(u,v)=O/(p^n)\).
+
+By integral trace generation (RD, p. 3), \(D\) is generated by the
+traces, and \((u,v)\) is the image of the augmentation ideal on
+adjoining the split point. Taking invariants for conjugation is exact,
+since two is invertible. Page 12 identifies the invariant rings with
+the real trace orders and the invariant augmentation ideal with the
+ideal of real differences. Taking invariants of the last quotient
+therefore proves (5).
+
+\subt{A principality obstruction}
+If also \(p\nmid\operatorname{num}(B_e/e)\), all surviving positive
+variables are odd by RD, p. 14. Hence every \(u_i,v_j\) is odd, so no
+mixed character is fixed by conjugation. The actual real systems occur
+in pairs before taking invariants. By (1), the corresponding normalized
+length \(B\) on page 11 is at least \(2n\). Thus (4) forces
+\(\len(I/x_0T)\ge n\) for a generic reduction \(x_0\). In particular
+a principal real Eisenstein ideal on this actual order would rule out
+the proposed nonzero cyclic group. This is a local criterion and
+does not assert principality.
+\newpage
+\sect{Inertia interpolation at positive depth}
+Here is an independent refinement of
+\href{https://hexagonmath.org/pdf/2611.01064v1\#page=2}{Pintar, Prop. 2}
+for the first field \(K\). It uses the pointwise estimate alone.
+Take a finite list of admissible systems unramified away from \(p\)
+on \(G_K\), with ordinary inertia diagonal characters
+\(\varepsilon_p^e,1,\varepsilon_p^{-e}\). Assume none of the functions
+\(f_i(g)=\tr\rho_i(g)-B_g\) is identically zero. Put
+\(r_i=\min_g v_p(f_i(g))\), and choose a scalar \(c_i\) with that
+valuation in a common coefficient field. Let \(s_*\) count distinct
+projective classes of the nonzero reduced functions
+\(\overline{f_i/c_i}\). They may distinguish systems that agree
+residually before normalization. We claim that
+\[
+ \frac{p-1}{\gcd(e,p-1)}>2s_*
+ \quad\Longrightarrow\quad
+ \exists g\ \forall i\quad v_p(f_i(g))=r_i .                 \tag{6}
+\]
+
+\subt{Proof}
+Conjugates of inertia generate densely in the joint image, including
+the cyclotomic coordinate. Otherwise there is a nontrivial everywhere
+unramified extension of \(K\), excluded by the Minkowski root
+discriminant bound as in Pintar. In each inertia group choose
+\(\tau\) with generating mod-\(p\) cyclotomic value. Use powers of
+\(\tau\) and of individual elements of the residual cyclotomic kernel
+in that inertia group. For each projective class choose a word
+attaining its minimum, possible by continuity. Concatenate the words,
+letting every letter vary independently through nonnegative powers
+of its base. The chosen words occur by setting other powers to zero
+(use density of nonnegative powers if inverses are needed).
+
+In one letter \(u^h\) put \(x=\varepsilon_p(u)^e\). If \(x\ne1\),
+its three eigenvalues are distinct since \(x\ne-1\) for these choices.
+After multiplying the trace difference by the unit \(x^h\) it has
+degree at most two in \(z=(x^h-1)/(x-1)\). If \(x=1\) the unipotent
+binomial formula gives degree at most two in \(z=h\). Apply this
+in each coordinate to each normalized function. The grids modulo
+the maximal ideal have size \((p-1)/\gcd(e,p-1)\) for \(\tau\)
+and \(p\) for kernel letters. Interpolation on three distinct residues
+per variable shows the coefficients are integral, even when
+diagonalization used denominators. Each reduced polynomial is nonzero
+by the chosen word. Their product over representatives has degree
+at most \(2s_*\) in each variable and cannot vanish on the whole grid.
+This proves (6).
+\newpage
+\sect{What remains for the exponent}
+Applying the pointwise estimate at the element of (6) and enlarging
+its list to all admissible systems gives \(n\le2\sum_i r_i\)
+when that full list satisfies the hypotheses. This obtains the
+individual minima under a size condition. The factor four on the left
+of (1) and the two auxiliary lengths still require the signed
+intersection argument.
+
+\subt{A smaller asymptotic target}
+For the signed content \(C\) of page 7, (3) gives the sufficient condition
+\[
+ \sum_{p}\left\lfloor\frac{v_p(C)}{2}\right\rfloor\log p
+                  \ll_\epsilon e^{3+\epsilon}.
+\]
+One may replace \(C\) by its divisor obtained by adjoining any finite
+number of integral invariant shifted tests to the determinant, provided
+they continue to give upper bounds on the corresponding real minima.
+In particular the skew-square test at 7 works by page 12. Another
+sufficient bound is
+\[
+ \log Q\!\left(\frac{G}{\gcd(G,b_1)}\right)
+                    \ll_\epsilon e^{3+\epsilon}.
+\]
+Indeed \(\log b_1=O(e\log(2e))\) by the Dirichlet functional equation.
+Adding back \(\gcd(G,b_1)\) increases the logarithm of \(Q\) by at
+most \(\log b_1\). This reduction needs no assertion that the known
+Bernoulli factor comes from a specific compact eigenline.
+
+\subt{What would explain the data?}
+In each of the 24 weights the two classical rows have no unexplained
+large factors after their forced squares are removed. A comparable
+explanation on the compact side needs two steps. First one must locate
+the common factors on the same systems. The determinant content does
+this, whereas a gcd of the two determinants can pair different lines.
+Then one must control the extra length in (4), or bound its repeated
+prime contribution directly. A small scalar Eisenstein quotient alone
+would leave this second question open. No bound of the displayed
+strength is proved here.
+
+\subt{Source and verification scope}
+The comparisons use \href{https://hexagonmath.org/pdf/2611.01064v1}{Pintar,
+\emph{Two-field Hecke tests}, v1}, \href{https://hexagonmath.org/pdf/2611.00998v1}{Mok--Zheng, v1},
+the \href{https://github.com/leanprover-community/riemann-hypothesis/tree/original}{original
+Step 17 archive}, and the earlier drafts cited on page 2. The companion
+files contain the complete classical gcd output, source for regeneration,
+and the separate prime certificates. No second-field determinant is
+used in the one-field criterion.
+\end{document}

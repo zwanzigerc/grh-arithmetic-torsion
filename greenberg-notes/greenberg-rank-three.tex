@@ -1,0 +1,1304 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.96in,top=0.92in,bottom=0.95in,headheight=14pt,headsep=19pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,xcolor,fancyhdr}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.89]{helvet}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={Greenberg’s deformation problem},pdfauthor={Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger}]{hyperref}
+\definecolor{teal}{HTML}{096767}
+\definecolor{ink}{HTML}{18334A}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\linespread{1.02}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal} ARITHMETIC\enspace / \enspace RESEARCH NOTE}
+\fancyhead[R]{\small\sffamily\color{ink}2 DECEMBER 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Greenberg's deformation problem}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\sect}[1]{\section*{\color{ink}\sffamily #1}}
+\newcommand{\subt}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathbb A}\newcommand{\F}{\mathbb F}
+\newcommand{\GL}{\mathrm{GL}}\newcommand{\OO}{\mathcal O}
+\newcommand{\U}{\mathrm U}\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Aut}{\operatorname{Aut}}\newcommand{\len}{\operatorname{length}}
+\newcommand{\cP}{\mathcal P}\newcommand{\cF}{\mathcal F}
+\newcommand{\grhpath}{https://github.com/leanprover-community/riemann-hypothesis/blob/original/src/Development/AutomorphicArithmetic/AutomorphicVarieties/}
+\newcommand{\arch}[2]{\href{\grhpath#1.lean}{\texttt{#2}}}
+\newcommand{\dense}[2]{\arch{ModularityArgument/ThresholdArguments/DenseThresholdCases/#1}{#2}}
+\newcommand{\refitem}[2]{\par\noindent\hangindent=1.9em\hangafter=1\makebox[1.9em][l]{\textbf{#1}}#2\par}
+\newcommand{\hv}[1]{\arch{HeightAndVanishing/#1}{#1}}
+\newcommand{\pnote}[2]{\href{https://github.com/zwanzigerc/grh-arithmetic-torsion/blob/main/arithmetic-torsion-research-note.tex\#L#1}{#2}}
+\newcommand{\Ks}{\mathcal K}
+\newcommand{\Sel}{\mathcal S}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\sa}{\mathfrak S}
+\newcommand{\twr}{\Q(\zeta_{2^{a+2}})^+}
+
+\newcommand{\guide}[2]{\par\noindent\makebox[3.8em][l]{\color{teal}\sffamily\bfseries #1}{\small #2}\par}
+\newcommand{\dfmark}[2]{\pdfbookmark[1]{#2}{pg#1}}
+\begin{document}
+{\sffamily\bfseries\color{ink}\fontsize{23}{27}\selectfont
+Greenberg's deformation problem\par}
+{\color{teal}\large I\quad The polarized rank-three argument and simultaneous congruences\par}
+{\normalsize Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger\par}
+\medskip
+In his \href{https://rh-polymath.zulipchat.com/\#narrow/channel/658376-Human-written-links-of-interest/topic/a.20blog.20post.20by.20Frank.20Calegari/near/644383743}{November 28 post} and \href{https://rh-polymath.zulipchat.com/\#narrow/channel/658376-Human-written-links-of-interest/topic/a.20blog.20post.20by.20Frank.20Calegari/near/644384779}{correction}, Matt Greenberg asks how the original Alp\"oge--Claude proof controls the strict Selmer group using the deformation of three characters. We specialize to \(K=\Q(\sqrt{-3})\), \(e=2m>0\), trivial character, level two and \(\ell-1\nmid2e\) with \(\ell\) odd. The negative sign in the field discriminant is essential. On \(G_K\) the integral base point is
+\[
+                 \varepsilon_\ell^e\oplus1\oplus\varepsilon_\ell^{-e}.
+\]
+The residual representation is split. An actual normalized polarized lift, including its off-diagonal entries, carries the Selmer class. Traces enter only after taking an intersection in a graded presentation.
+
+\subt{What follows from the reconstruction}
+For each good \(\ell\) there is a finite list of distinct automorphic systems which works simultaneously for all chosen tests. The weight \(-1\) calculation detects the strict groups of both signs together. For trace differences \(d_j\) including a separating test we obtain
+\[
+ v_\ell |K_{4m}(\OO_K)|\le
+ 2\sum_\rho\min_j v_\ell(d_j(\rho)).
+\]
+Under a residual dimension condition the factor two can be removed. Combining the simultaneous estimate with a short integer relation between the tests of norms 3 and 4 and an estimate on the ramified unitary tree gives the proposed refinement
+\[
+ \log|K_{4m}(\Z)|\le\frac{2\log48}{27}\,m^4+
+                         O\big(m^4/\log(2m)\big).
+\]
+This changes the leading coefficient from \(0.325515\) to \(0.286756\). The exponent remains four.
+
+\subt{Reading guide}
+\guide{02--08}{Normalized deformations, framed obstructions and the cotangent index}
+\guide{09--12}{Local smoothness, finite-level tangents and the two signs}
+\guide{13--21}{Global automorphy, finiteness, point classification and rigidity}
+\guide{22--25}{The graded intersection calculation and its multiplicities}
+\guide{26--29}{Joint congruences and the factor-one criterion}
+\guide{30--35}{The height argument and the local spectral estimate}
+\guide{36}{Inputs, checks and implications for the torsion paper}
+
+\vfill
+{\footnotesize\color{ink}The reconstruction is relative to the original archive's deep inputs, including pro-modularity, lifting and the graded algebra results. New deductions are paper arguments. No new Lean replay, independent proof of all imported theorems or claim of priority is made.}
+\newpage
+\dfmark{2}{The split point and its normalized lifts}
+\sect{The split point and its normalized lifts}
+
+Fix \(e=2m>0\) and an odd prime \(\ell\) with \(\ell-1\nmid 2e\). Put
+\(O=\Z_\ell\), \(K=\Q(\sqrt{-3})\), \(\eta=\chi_{K/\Q}\), and
+\(\Psi=\varepsilon_\ell^e\), with \(\varepsilon_\ell\) the cyclotomic character.
+We specialize the original deformation argument at level \(2\) and trivial
+Dirichlet character. Write \(G=G_{\Q}\). Let \(J\) be the three by three
+anti-diagonal matrix with anti-diagonal entries one. In
+\[
+ {\cal G}(R)=\GL_3(R)\rtimes\{1,-1\},\qquad
+ \theta(M)=J(M^{-1})^tJ ,
+\]
+the nonidentity element acts by \(\theta\). Set \(d(u)=\operatorname{diag}(u,1,u^{-1})\).
+Since \(\theta(d(u))=d(u)\), the formula
+\(r_0(g)=(d(\Psi(g)),\eta(g))\) gives a homomorphism.
+The residual object is the reduction of this \emph{split} point.
+The Selmer classes enter as infinitesimal deformations of \(r_0\).
+
+\subt{The functor}
+Use complete Noetherian local \(O\)-algebras with residue field \(\F_\ell\).
+Write \(r(g)=(M(g),\eta(g))\). We retain actual continuous lifts in a fixed
+basis. Impose the following conditions.
+\begin{itemize}
+\item For every finite \(v\ne\ell\), kill \(I_v\cap\ker\eta\). This is all of
+inertia except at \(3\), where it has index two. The restriction to \(G_K\)
+is consequently unramified away from \(\ell\).
+\item At \(\ell\), the map from the unrestricted framed local ring factors
+through the quotient through \(r_0\) specified below.
+\item Fix complex conjugation \(c\), and \(g_1\in G_K\) with
+\(\Psi(g_1)^2-1\in O^\times\). Set \(g_1^*=c g_1^{-1}c\).
+Require
+\[
+ M(c)=1,\qquad
+ (M(g_1)-M(g_1^*))_{12}=(M(g_1)-M(g_1^*))_{21}=0 .
+\]
+\end{itemize}
+We number rows from one. The condition on \(g_1\) is possible even in
+\(I_\ell\), since \(\eta\) is unramified there and \(\bar\varepsilon_\ell(I_\ell)=\F_\ell^\times\).
+The argument works for any marked element supplied by the automorphy input.
+The normalizations leave conjugation by \(d(t)\). The weight of entry
+\(ij\) is \(w_i-w_j\), where \(w=(1,0,-1)\).
+The functor has a representing ring \(R\) with augmentation
+\(x_0:R\to O\) given by \(r_0\).
+
+{\footnotesize Archive definitions and representability appear in
+\arch{UnitaryThreeGroups/UnitaryThreeReflectionRight}{UnitaryThreeReflectionRight},
+\arch{UnitaryThreeGroups/GRepresents}{GRepresents},
+\arch{UnitaryThreeGroups/DatFacts}{DatFacts},
+\arch{UnitaryThreeGroups/UnivQuot}{UnivQuot} and
+\arch{UnitaryThreeGroups/RingEx}{RingEx}.}
+\newpage
+
+\dfmark{3}{The local quotient and the number of equations}
+\sect{The local quotient and the number of equations}
+
+Here is the precise local input. In the unrestricted local ring write
+\(M\) for the universal matrix part, \(H=\ker(\eta|_{G_{\Q_\ell}})\) and
+\((\lambda_1,\lambda_2,\lambda_3)=(\Psi,1,\Psi^{-1})\).
+Write \(U_i(s)=M(s)-\lambda_i(s)1_3\). On inertia impose the equations
+\[
+ \det(X-M(s))=\prod_{i=1}^3(X-\lambda_i(s)),\qquad
+ U_1(s_1)U_2(s_2)U_3(s_3)=0
+\]
+for all \(s,s_i\in I_\ell\subset H\). Call their ideal \(I_{\rm ord}\).
+Choose \(s_0\in I_\ell\) with cyclotomic value of infinite order and
+\(h\in H\) lifting Frobenius of the corresponding unramified local field.
+For each \(i\) put
+\[
+ c_i=\prod_{j\ne i}(\lambda_i(s_0)-\lambda_j(s_0)),\qquad
+ b_i=\tr\left(\left(\prod_{j\ne i}U_j(s_0)\right)M(h)\right).
+\]
+Form \(\Delta=\ell\prod_{i=1}^2(c_{i+1}b_i-\varepsilon_\ell(h)c_i b_{i+1})\).
+Take the radical of \(I_{\rm ord}:\Delta^\infty\), then intersect its minimal
+primes contained in the kernel of the local base point. This intersection
+is the ideal defining the chosen quotient. We use the archive's local
+theorem that it is stable under strict conjugation and has the following
+characteristic-zero chart at the base point.
+
+\subt{Relative presentation}
+If \(a_j\) denotes the number of relative variables of weight \(j\), the
+framed global presentation over the local quotient admits the counts
+\[
+\begin{array}{l|rrrrr}
+ j&-2&-1&0&1&2\\ \hline
+ \text{local chart dimensions}&1&2&3&4&2\\
+ \text{relative variables}&a_{-2}&a_{-1}&a_0&a_1&a_2\\
+ \text{relative relations minus variables}&0&1&1&1&0\\
+ \text{normalizing equations}&1&2&2&2&1
+\end{array}
+\]
+The local chart counts tangent dimensions after inverting \(\ell\).
+The relative row uses the framed obstruction calculation. The difference
+is the dimension fixed by \(c\) in each residual adjoint weight, computed
+from \(X\mapsto-JX^tJ\). For the last row the identity \(r(c)^2=1\)
+makes \(M(c)J\) symmetric. Thus \(M(c)=1\) takes six equations, to which
+one adds the two marked entries.
+
+{\footnotesize See \arch{PadicHodgeTheory/IsInertiaInfiniteCyclotomic}{the local ideal},
+\arch{PadicHodgeTheory/LocGood}{LocGood},
+\arch{UnitaryThreeGroups/BoxCount}{BoxCount},
+\arch{UnitaryThreeGroups/BoxPresOf}{BoxPresOf} and
+\arch{UnitaryThreeGroups/ModelOfPres}{ModelOfPres}.}
+\newpage
+
+\dfmark{4}{Why the global presentation has these sizes}
+\sect{Why the global presentation has these sizes}
+
+We give the relative argument behind Lemma P in the present case. Write
+\(k=\F_\ell\), \(\Sigma=\{2,3,\ell\}\) and
+\(\Gamma=G_{\Q,\Sigma\cup\{\infty\}}\). For \(v=2,3\) let
+\(N_v=I_v\cap\ker\eta\) in the local group \(D_v\). Put \(D_\ell=G_{\Q_\ell}\).
+Local restrictions below use fixed maps \(D_v\to\Gamma\). Let \(B\) be
+the local quotient above and \(R^\square\) the global ring before imposing
+the eight normalizations. Its local representation at \(\ell\) agrees
+exactly with the chosen representation over \(B\) after base change.
+There is just one distinguished frame, fixed to the identity.
+
+The archive implements the group functor as a matrix problem in six
+dimensions. The image of \((M,\eta)\) is
+\(\operatorname{diag}(M,\theta(M))\) times the block swap if
+\(\eta=-1\), and the displayed diagonal matrix otherwise. It preserves
+\(\left(\begin{smallmatrix}0&J\\J&0\end{smallmatrix}\right)\).
+For a fixed block permutation, the pairing determines the second block
+from the first. Thus its infinitesimal kernel is one copy of
+\(\mathfrak{gl}_3(k)\), with no determinant constraint. Give this module
+the adjoint action of \(\bar r_0\), and denote its weight \(j\) part by \(V\).
+
+\subt{Counting relative generators}
+Fixing the map from \(B\) to \(k[\epsilon]/(\epsilon^2)\) to be the
+residue map, a relative tangent vector of weight \(j\) is exactly
+\[
+ T_j=\{z\in Z^1(\Gamma,V):z|_{D_\ell}=0,\ z|_{N_v}=0\ (v=2,3)\}.
+\]
+Indeed multiplication of \((1+\epsilon z(g))\bar r_0(g)\) gives the
+cocycle law. The basis is fixed, so we keep cocycles. Evaluating matrix
+entries separates them. Choose entry differences from \(r_0\) whose
+classes form a basis of the relative cotangent space, weight by weight.
+Complete Nakayama gives a surjection
+\[
+ P=B[[X_{j,i}]]\longrightarrow R^\square,\qquad
+ 1\le i\le a_j=\dim_k T_j .
+\]
+The grading uses conjugation by the split torus as a group scheme,
+so weights remain integers even over \(k\). Equivalently one works with
+weight components of power series. The kernel \(I\) is homogeneous and
+minimality gives \(I\subset\mathfrak m_B P+\mathfrak m_P^2\).
+
+{\footnotesize See \arch{UnitaryThreeGroups/BoxDefs}{BoxDefs},
+\arch{UnitaryThreeGroups/BoxAbs}{BoxAbs},
+\arch{CommutativeAlgebra/FramedTangent}{FramedTangent} and
+\arch{CommutativeAlgebra/RelPres}{RelPres}.}
+\newpage
+
+\dfmark{5}{Detecting the relative relations}
+\sect{Detecting the relative relations}
+
+For the weight module \(V\) above, the obstruction space \(\mathrm{Ob}_j\)
+consists of tuples \((u,(b_v)_{v\in\Sigma})\), with
+\(u\in Z^2(\Gamma,V)\), \(b_v\in C^1(D_v,V)\) and \(d b_v=u|_{D_v}\),
+modulo tuples
+\[
+ (d h,\ (h|_{D_v}-t_v)_v).
+\]
+Here \(h\) is any continuous global one-cochain, \(t_\ell\) is a
+coboundary, and \(t_v\) for \(v=2,3\) is a cocycle vanishing on \(N_v\).
+All cochains are continuous. The coboundary at \(\ell\) can be absorbed
+by changing \(h\) by the corresponding global coboundary and adjusting
+the other \(t_v\), since \(N_v\) acts trivially on \(V\).
+
+\subt{The obstruction map}
+Consider \(P/\mathfrak m_P I\to R^\square\) with square-zero kernel
+\(W=I/\mathfrak m_P I\). Lift the universal matrices continuously as
+a map of sets. The defect of multiplication is a two-cocycle with values
+in \(\mathfrak{gl}_3(k)\otimes W\). At \(\ell\) the structural map from
+\(B\) already supplies a local lift. At \(v=2,3\) choose a lift through
+\(D_v/N_v\). Such a lift exists since its inertia has order dividing two
+and the unramified quotient is procyclic, giving \(\ell\)-cohomological
+dimension at most one. Comparing the set lifts with these homomorphisms
+gives the \(b_v\). Changing choices gives precisely the indeterminacies
+above. Vanishing permits correction by a global one-cochain to a
+homomorphism respecting the prescribed local map and inertia kernels.
+
+Taking weight components therefore gives an injection
+\[
+ \operatorname{Hom}_k(W_j,k)\ \longrightarrow\ \mathrm{Ob}_j .
+\]
+Indeed push out along any nonzero functional on \(W_j\), extended by
+zero on other weights. A zero obstruction gives a \(B\)-algebra section
+of the resulting extension by universality. Subtracting that section
+composed with \(P\to R^\square\) from the natural map gives a relative
+derivation \(P\to k\) inducing the functional on \(I\). Every such
+derivation kills \(\mathfrak m_B P+\mathfrak m_P^2\), a contradiction.
+Hence one needs at most \(\dim_k\mathrm{Ob}_j\) equations of weight \(j\).
+The archive pads the list with zero equations to reach this number.
+
+{\footnotesize See \arch{CommutativeAlgebra/FramedTwoCoboundaries}{the cochain definitions},
+\arch{CommutativeAlgebra/ObsClass}{ObsClass} and
+\arch{CommutativeAlgebra/LemmaP}{LemmaP}.}
+\newpage
+
+\dfmark{6}{The defect from the real place}
+\sect{The defect from the real place}
+
+Write \(H^i=H^i(\Gamma,V)\) and \(H_v^i=H^i(D_v,V)\).
+For \(v=2,3\) set
+\(U_v=\ker(H_v^1\to H^1(N_v,V))\).
+Use \(A^1=H_\ell^1\oplus\bigoplus_{v=2,3}H_v^1/U_v\).
+The obstruction description gives an exact sequence
+\[
+\begin{aligned}
+ 0&\longrightarrow H^0\longrightarrow H^0_\ell
+ \longrightarrow T_j\longrightarrow H^1\longrightarrow A^1\\
+ &\longrightarrow\mathrm{Ob}_j\longrightarrow H^2
+ \longrightarrow\bigoplus_{v\in\Sigma}H_v^2\longrightarrow0 .
+\end{aligned}
+\]
+The map from \(H^0_\ell\) sends a local invariant to its global
+coboundary. A class locally zero at \(\ell\) can be represented by a
+cocycle zero there by subtracting the global coboundary of a suitable element of
+\(V\). On \(N_v\) a coboundary is always zero. Local one-cocycles give
+tuples with \(u=0\), and forgetting the primitives gives the indicated
+map to \(H^2\). For the final surjectivity, choose an element of
+\(I_\ell\) with mod-\(\ell\) cyclotomic value \(-1\). Since \(e\) is even
+and \(\eta\) is unramified there, it acts trivially on \(V\) and by
+\(-1\) on \(V^\vee(1)\). Thus \(H^0(\Gamma,V^\vee(1))=0\) and
+Poitou--Tate gives the assertion.
+
+Put \(d=\dim V\) and \(f=\dim V^{c=1}\). The finite inertia quotient of
+order prime to \(\ell\) and the Frobenius coinvariant formula give
+\(\dim U_v=\dim H_v^0\). The local Euler characteristics are zero at
+\(2,3\) and \(-d\) at \(\ell\), while the global one is \(f-d\).
+Taking alternating dimensions gives
+\[
+ \dim\mathrm{Ob}_j-a_j=(f-d)+d=f .
+\]
+The fixed matrices of \(X\mapsto-JX^tJ\) have one generator in each
+of weights \(-1,0,1\) and none in the two outer weights. This proves
+the relative relation row. Adding the normalizations now gives the
+equation counts. The argument only bounds the number of generators of
+the relation ideal. It does not require independence of their differentials.
+
+{\footnotesize See \arch{CommutativeAlgebra/FrameCount}{FrameCount},
+\arch{UnitaryThreeGroups/BoxCount}{BoxCount},
+\arch{UnitaryThreeGroups/BoxPresOf}{BoxPresOf} and
+\arch{UnitaryThreeGroups/ModelOfPres}{ModelOfPres}.}
+\newpage
+
+\dfmark{7}{From strict classes to the cotangent lattice}
+\sect{From strict classes to the cotangent lattice}
+
+Put \(D=\Q_\ell/\Z_\ell(-e)\) and let \(S\) be the strict Selmer group over
+\(\Q\), unramified away from \(\ell\) and zero at \(\ell\).
+At \(2\) the unramified local group vanishes since \(2^{-e}-1\) is
+nonzero and acts surjectively on \(D\). Thus this is also the archive's
+level-two group. Write \(\alpha=\Psi^{-1}\).
+
+\subt{An explicit injection at every depth}
+For \(x\in S[\ell^n]\) choose a cocycle \(z\) and replace it by
+\[
+ z_x(g)=z(g)-(\alpha(g)-1)\frac{z(g_1)}{\alpha(g_1)-1}.
+\]
+The denominator is a unit. This is the unique representative zero at
+\(g_1\), so it depends additively on \(x\) and takes values in
+\(D[\ell^n]\simeq O/\ell^n\). Since \(\alpha(c)=1\) and \(2\) is a unit,
+\(z_x(c)=0\), hence \(z_x(g_1^*)=0\). Away from \(\ell\) its values on
+inertia vanish. Locally at \(\ell\) it has the form
+\(z_x(g)=(1-\alpha(g))y\). We may take \(y\in D[\ell^n]\), since
+\(1-\alpha(s)\) is a unit for some \(s\in I_\ell\).
+
+Set \(P=E_{21}-E_{32}\). The identities
+\(-JP^tJ=P\) and \(d(u)Pd(u)^{-1}=u^{-1}P\) give
+\(\operatorname{Ad}(r_0(g))P=\alpha(g)P\).
+In \(O\oplus\epsilon(O/\ell^n)\), \(\epsilon^2=0\), the lift
+\[
+ r_x(g)=\big((1+\epsilon z_x(g)P)d(\Psi(g)),\eta(g)\big)
+\]
+therefore satisfies the group law and both normalizations. At \(\ell\)
+it is conjugation by \(1+\epsilon yP\). Lifting \(y\) to \(O\) gives an
+integral local tangent on the chosen quotient by conjugation stability.
+
+Write \(q:A\to R\) for the map from the graded ambient algebra in the
+relative presentation, and \(x_* = x_0 q\). The map \(R\to O\oplus
+\epsilon(O/\ell^n)\) gives a derivation \(D_x\) at \(x_0\). Its values
+on the universal \(21\) entries are \(\Psi(g) z_x(g)\), hence determine
+\(x\). Every entry has a homogeneous preimage in \(A\). The ambient
+presentation adjoins free relative variables to the local quotient, so
+the integral local tangent extends by lifting the derivative on each
+weight \(-1\) variable and setting the other derivatives to zero. Thus
+\(D_x q\) lifts to an integral weight \(-1\) derivation of \(A\).
+The global equations need only vanish modulo \(\ell^n\).
+
+{\footnotesize See \arch{UnitaryThreeGroups/ShaInjGen}{ShaInjGen},
+\arch{UnitaryThreeGroups/ShaInj}{ShaInj},
+\arch{UnitaryThreeGroups/ConjStable}{Model.lift} and
+\arch{UnitaryThreeGroups/ModelLower}{ModelLower}.}
+\newpage
+
+\dfmark{8}{The cotangent index and the equation counts}
+\sect{The cotangent index and the equation counts}
+
+Write \(\mathfrak b=\ker x_*\). Set
+\(L=(\mathfrak b/\mathfrak b^2)/(\text{\(O\)-torsion})\).
+Let \(F_1,\ldots,F_{r+1}\) be the weight \(-1\) equations, where
+\(r=a_{-1}+2=\operatorname{rank}_O L_{-1}\). Form
+\[
+ C=L_{-1}/\sum_i O\,dF_i .
+\]
+An integral derivation at \(x_*\) kills the saturation of \(\mathfrak b^2\)
+because \(O\) is torsion-free. The preceding lift thus ensures that
+\(D_x q\) factors through \(L_{-1}\) on \(\mathfrak b\), and the equations
+vanish under \(D_x q\). We have injections
+\(S[\ell^n]\hookrightarrow\operatorname{Hom}_O(C,O/\ell^n)\).
+The elementary divisor theorem and passage to the union give
+\(\len_O S\le\len_O C\). This is a cotangent index. Its interpretation
+requires no assertion that the global ring is a complete intersection.
+
+\subt{Input to the graded intersection argument}
+In weights \((-2,-1,0,1,2)\) the ambient characteristic-zero chart and
+the equation list respectively have sizes
+\[
+ (s,r,h,r'+1,s'+1),\qquad (s,r+1,h,r',s').
+\]
+Here \(s=a_{-2}+1,\ h=a_0+3,\ r'=a_1+3,\ s'=a_2+1\).
+Indeed, before imposing global equations the local chart acquires
+\(a_j\) free variables in weight \(j\). The number of equations is
+\(a_j+\mathbf1_{|j|\le1}\) plus the normalizing equations in the table.
+In particular there is one excess equation of weight \(-1\).
+
+Explicitly, use the subalgebra \(A\) of the relative power series ring
+consisting of finite sums of weight components. The completed ring may
+contain infinite sums of different weights. The map \(q:A\to R\)
+has kernel generated by the displayed homogeneous equations, and
+each universal entry has a preimage of its prescribed weight.
+For the kernel statement, take a homogeneous element of the kernel and
+write it in the completed ring as a sum of multiples of the equations.
+Projecting each coefficient to the required weight gives an expression
+already in \(A\). These facts explain why the preceding tangent argument
+applies to the algebra that enters the graded intersection theorem.
+
+{\footnotesize See \arch{UnitaryThreeGroups/VlenLe}{VlenLe},
+\arch{CommutativeAlgebra/ResMapBijective}{cotLen},
+\arch{CommutativeAlgebra/GradedModulesLength/Mprime}{Mprime},
+\arch{UnitaryThreeGroups/ConjStable}{Model} and
+\arch{UnitaryThreeGroups/ModelOfPres}{ModelOfPres}.}
+\newpage
+\dfmark{9}{An integral local calculation at good primes}
+\sect{An integral local calculation at good primes}
+
+In this specialization one can recover the local chart before inverting
+\(\ell\). This also explains which finite-level classes the chart detects.
+All assertions here use \(\ell-1\nmid 2e\), \(e\) even and the trivial
+Dirichlet character.
+
+\subt{The inertia equations give a unique flag}
+Pick \(s\in I_\ell\) such that \(\bar\Psi(s)^2\ne1\).
+Over any Artinian test ring the three eigenvalues of \(M(s)\) have unit
+pairwise differences. The polynomial projectors split the module into
+three free eigenlines reducing to the coordinate lines. Work in these
+ordered eigenbases. In \(U_1(s_1)U_2(s_2)U_3(s_3)=0\), hold two
+arguments equal to \(s\). Varying \(s_1\) gives the first column of
+\(U_1(s_1)\) zero. Varying \(s_3\) gives the last row of \(U_3(s_3)\)
+zero. Varying \(s_2\) gives \(U_2(s_2)_{22}=0\). Thus inertia is upper
+triangular with the prescribed ordered diagonal. Conversely these
+triangular matrices satisfy all the mixed products by lowering the flag
+one step at a time, starting on the right.
+
+The ordered flag is unique by the projectors. It is stable under the local
+group in the polarized sense. Indeed after changing basis by twisted
+conjugation, \(M(gsg^{-1})=M(g)d(\Psi(s))M(g)^{-1}\), since
+\(\theta(d(u))=d(u)\). The ordered eigenflag on the left is standard,
+so \(M(g)\) is upper triangular. A moving flag reducing to the standard
+one has a unique lower unitriangular representative.
+
+\subt{Lifting across a small extension}
+This gives three flag parameters of weights \(-1,-1,-2\). The diagonal
+divided by \(d(\Psi)\) is an unramified cocycle for the diagonal torus
+with the sign action. Its value at a Frobenius lift is arbitrary near
+one, giving three parameters of weight zero. Indeed the semidirect
+product over each finite test ring is finite, so a chosen Frobenius value
+extends continuously from \(\Z\) to \(\widehat{\Z}\).
+
+After lifting the diagonal, the obstruction to lifting the upper
+unitriangular part across a small extension with kernel \(J_0\) lies in
+\(H^2(\Q_\ell,\overline{\mathfrak n})\otimes_{\F_\ell}J_0\). To see
+this, lift its values continuously and take the defect of the group law.
+Associativity gives a two-cocycle, and changing the lifts adds a
+coboundary. The kernel is additive because \(J_0^2=0\), with action
+through the split residual point. Here \(\overline{\mathfrak n}\) is the
+strictly upper triangular residual adjoint.
+\newpage
+
+\dfmark{10}{Smoothness and crystalline tangents}
+\sect{Smoothness and crystalline tangents}
+On writing \(\omega=\bar\varepsilon_\ell\), the three upper characters are
+\[
+ \omega^e,\qquad\eta\omega^e,\qquad\eta\omega^{2e}.
+\]
+These follow from \(X\mapsto-JX^tJ\) on the two adjacent entries and the
+corner. None has inertia character \(1\) or \(\omega\), by the good-prime
+condition and parity. Local duality kills \(H^2\) for each character.
+The local Euler formula then gives \(\dim H^1=1\) for each, and
+\(\dim Z^1=2\) since \(H^0=0\). Thus the framed quotient by
+\(I_{\rm ord}\) is formally smooth over \(O\) with twelve variables.
+The weights in order \((-2,-1,0,1,2)\) have multiplicities
+\((1,2,3,4,2)\). In particular the quotient is a domain.
+
+\subt{The saturation does nothing here}
+The element \(\Delta\) is nonzero in this domain. To test it, replace
+\(\Psi\) in \(r_0\) locally by \(\Psi\nu\) with \(\nu\) unramified and
+\(\nu(\mathrm{Frob})\in1+\ell O\). Then \(b_i=c_i(\Psi\nu)(h)^{w_i}\).
+The \(c_i\) are nonzero by the infinite order condition, and the two
+remaining factors are nonzero provided
+\((\Psi\nu)(h)\ne\varepsilon_\ell(h)\). The image of \(h\) is a positive
+power of Frobenius, so one can avoid this equality. Hence saturation,
+radical and selection of minimal primes through \(r_0\) all leave
+\(I_{\rm ord}\) unchanged. This argument uses no upper bound on \(e\)
+relative to \(\ell\).
+
+\subt{From a tangent to a finite local class}
+Write \(M_\delta(g)=(1+\delta y(g))M(g)\) with \(\delta^2=0\) at a
+characteristic-zero point. The group law gives
+\(y(gg')=y(g)+\operatorname{Ad}(r(g))y(g')\). Away from \(\ell\) the
+restriction to inertia is a coboundary by averaging over its quotient
+of order at most two. At \(\ell\), restrict first to \(H\). The flag over
+the dual numbers has graded characters unramified up to the fixed
+cyclotomic powers. As vector-space representations these graded pieces
+are crystalline, including their unramified self-extensions.
+
+In building the flag by extensions, every Hom from a new quotient to
+the previous submodule has graded factors which are unramified twists
+of \(\varepsilon_\ell^a\), \(a=e\) or \(2e\). For each such Hom the
+dual twist has no invariants, and \(\mathrm{Fil}^0 D_{\rm dR}=0\).
+Local duality, Euler characteristic and the Bloch--Kato dimension
+formula give \(H^1_f=H^1\). Induction makes the whole lift crystalline.
+The resulting self-extension splits over \(B_{\rm cris}\), so \(y\) is
+finite on \(H\), hence also over \(\Q_\ell\) by restriction and transfer.
+\newpage
+
+\dfmark{11}{The fixed point and the two negative weights}
+\sect{The fixed point and the two negative weights}
+Over \(G_K\), a point both upper and lower triangular is diagonal.
+Each character has the prescribed inertia at \(\ell\). Indeed an
+inertia element with distinct residual eigenvalues fixes the order of
+the three eigenlines, and the ordinary flag identifies their characters.
+This works at every place over \(\ell\) by transport of the local
+condition. Dividing by the base characters gives everywhere unramified
+characters, trivial since \(h_K=1\). The normalization at \(c\) then
+recovers the full point \(r_0\).
+
+At \(r_0\) the adjoint sends entry \(ij\) to its multiple by
+\(\Psi^{w_i-w_j}\) on \(G_K\), and \(c\) acts by negative reflection
+across the anti-diagonal. Thus the nonpositive pieces are
+\[
+ \mathfrak g_0=1\oplus\eta^{\oplus2},\qquad
+ \mathfrak g_{-1}=\Psi^{-1}\oplus\eta\Psi^{-1},\qquad
+ \mathfrak g_{-2}=\eta\Psi^{-2}.
+\]
+At weight zero the local diagonal changes only by an unramified
+cocycle. Restricting to \(K\) kills all such global classes by class
+field theory. In negative weights the local class is zero. Indeed
+straightening the moving flag subtracts a coboundary and leaves an
+upper triangular tangent. Projection to the negative weight now gives
+zero. Conversely a local coboundary comes from a change of basis.
+Both arguments work over \(O/\ell^n\).
+
+\subt{The exact finite-level tangent}
+Let \(T_j(n)\) denote the normalized global tangent in weight \(j\)
+with coefficients \(O/\ell^n\) at \(r_0\), and let
+\(\mathcal S_K(a)\) be strict \(H^1\) over \(K\) with coefficients
+\(\Q_\ell/\Z_\ell(-a)\), unramified away from \(\ell\) and zero above it.
+Then
+\[
+ T_0(n)=0,\qquad T_{-1}(n)\simeq\mathcal S_K(e)[\ell^n],
+ \qquad T_{-2}(n)\simeq\mathcal S_K(2e)^-[\ell^n].
+\]
+Restriction and the two idempotents \((1\pm c)/2\) give these sign
+decompositions. There is no connecting error because the local
+invariants at \(\ell\) vanish at both negative weights. Away from
+\(\ell\), inertia over \(K\) acts trivially, so being unramified means
+vanishing there on cocycles.
+
+For completeness any cocycle may first be made zero at \(c\) by
+averaging. Remaining changes of basis have \(X=-JX^tJ\). The marked
+matrix is \(Z=\operatorname{diag}(\zeta,0,-\zeta)\) with
+\(\zeta=\Psi(g_1)-\Psi(g_1)^{-1}\) a unit. The variation \([X,Z]\)
+sets entries \(12,21\) uniquely to zero using the two off-diagonal
+parameters. The remaining diagonal infinitesimal torus centralizes
+\(r_0\). Thus each class has exactly one normalized representative.
+\newpage
+
+\dfmark{12}{What the integral calculation buys}
+\sect{What the integral calculation buys}
+At both negative weights the finite local invariants vanish also for
+the divisible module. Poitou--Tate and Quillen--Lichtenbaum identify
+\(\mathcal S_K(a)^\vee\) with \(K_{2a}(\OO_K)\{\ell\}\),
+for \(a=e,2e\). Finiteness alone proves the required characteristic-zero
+vanishing. Equivalently, apply rational duality to
+\(H^2(G_{K,S},\Q_\ell(1+a))=0\), with \(S\) the places over
+\(\ell\) and infinity. The two gradings give no bound on positive
+weight tangents at the base.
+
+In the weight \(-1\) injection one can retain the second sign.
+Every class in \(T_{-1}(n)\) is locally a coboundary in that weight.
+Lift its local primitive entrywise to \(O\). The resulting integral
+local tangent is a conjugation, hence satisfies the local condition.
+The same relative lifting argument as for the trivial sign now gives
+\[
+ \mathcal S_K(e)[\ell^n]\lhook\joinrel\longrightarrow
+ \operatorname{Hom}_O(C,O/\ell^n),\qquad
+ v_\ell|K_{2e}(\OO_K)|\le\len_O C.
+\]
+Indeed the two lines are generated by \(E_{21}-E_{32}\) and
+\(E_{21}+E_{32}\). They remain complementary at every depth since
+\(2\) is a unit. The two universal entries recover both components
+and have homogeneous preimages. This is the coprime-order situation
+of \pnote{234-L240}{the character comparison in the torsion note}.
+There is no cost for intersecting the two character images.
+
+\subt{Implications for the estimate}
+Consequently the same trace product pays simultaneously for the rational
+group and its relative complement. At the good primes the latter can be
+subtracted, using its actual order. In particular the improved lower
+bound for \(\len_O C\) is
+\[
+ v_\ell|K_{2e}(\Z)|+
+ v_\ell\left(\frac{|K_{2e}(\OO_K)|}{|K_{2e}(\Z)|}\right).
+\]
+The relative term is nonnegative by restriction and transfer. For
+this fixed imaginary quadratic field its sum with logarithmic weights
+is \(O(e\log(2e))\) by the higher relative class number formula.
+This refinement leaves the quartic leading order unchanged.
+The factor two in the intersection estimate comes from that
+intersection calculation. It does not come from separating these
+characters.
+
+{\footnotesize Compare
+\arch{UnitaryThreeGroups/ConjStable}{Model.lift},
+\arch{UnitaryThreeGroups/TanCocIsBK}{TanCocIsBK},
+\arch{UnitaryThreeGroups/BlochKatoNonpositiveWeight}{BlochKatoNonpositiveWeight}
+and \arch{UnitaryThreeGroups/Rigid0}{PtHyp}. The integral flag proof
+and the simultaneous lower bound above are specialized paper deductions.}
+\newpage
+\dfmark{13}{The global input at the ordinary points}
+\sect{The global input at the ordinary points}
+Write \(K\) for the auxiliary imaginary quadratic field, \(\eta\) for its quadratic character, \(\varepsilon\) for the \(\ell\)-adic cyclotomic character and \(\Psi=\psi\varepsilon^e\). We use the hypotheses \arch{HeightAndVanishing/Counts}{GD}. In the rational application \(\psi=1,\ N=2,\ e=2m\). Let \(c\) be complex conjugation. Work over an unramified coefficient DVR \(O\) with residue field \(k\) containing the values of \(\bar\psi\). For the trivial character take \(O=\Z_\ell\). This suffices since \(\ell\nmid\ord(\psi)\), by Teichm\"uller lifting and coefficient independence in \dense{FOneCharU}{FOneCharU}.
+
+The following is a reconstruction using the original archive's global results as inputs. The active statements carry the suffix \texttt{Alt}. We give their hypotheses and deductions here. In particular, the propagation and descent assertions below remain imported theorems. For the place of this argument in the proof see \href{https://hexagonmath.org/pdf/2611.00799v2}{Jaswal, \S5.2, p.~39}.
+
+\subt{The exact conclusion needed from global deformation theory}
+Write \(R\) for the normalized global deformation ring, \(r\) for its universal polarized lift and \(\rho\) for its matrix representation on \(G_K\). Put \(d(t)=\operatorname{diag}(t,1,t^{-1})\). The reference lift has matrix \(d(\Psi(g))\) and sign \(\eta(g)\). Choose a marking \(g_1\in G_K\) with \(\bar\Psi(g_1)^2\ne1\). The matrix at \(c\) is normalized to the identity. The entry algebra is generated over \(O\) by the matrix entries of \(r\). Let \(R_0\) be its subalgebra generated by monomials of weight zero for conjugation by \(d(t)\).
+
+The assertion \dense{AutomorphyUnramifiedCoefficients}{AutomorphyUnramifiedCoefficientsAlt} gives \emph{one} marking, for the chosen complex identification, with all three properties below for every permitted choice of local universal ring and global representing ring.
+\begin{enumerate}
+\item \texttt{FinA} gives module-finiteness of \(R_0\) over \(O\). No finiteness of the ring of all matrix entries is needed.
+\item \texttt{AutBAlt} gives automorphy of \(\rho\varepsilon^{-1}\) for each entry-algebra specialization at which \(\rho\) is irreducible. This means regular algebraic conjugate self-dual cuspidal attachment with the additional local comparison in \arch{ModularityArgument/AutomorphyLifting/IsAutCsdA}{IsAutCsdA}.
+\item \texttt{LemWAlt} applies when the outer two coordinates form an irreducible block and the middle coordinate is a trivial summand. For each extension \(W\) of this block to \(G_{\Q}\) with \(\tr W(c)=0\), it supplies a weight \(2e+1\) newform attached to \(W\varepsilon^{-e}\) and the extra witness \texttt{WitAQ} in \arch{ModularityArgument/AutomorphyLifting/AutomorphyDescent/AutNewformW}{IsModularA}.
+\end{enumerate}
+The chain is \arch{SmallClassNumbers/CorGKOf}{corGK\_of}, \dense{CohInp}{CohInp}, \dense{AutomorphyU3OfEndoscopy}{AutomorphyU3OfEndoscopy} and \dense{DnEndsTop}{DnEndsTop}. The first property follows from control of characteristic-\(\ell\) specializations. The other two identify the characteristic-zero systems whose traces enter the bound.
+
+\newpage
+\dfmark{14}{How automorphy propagates}
+\sect{How automorphy propagates}
+The frame existence theorem \texttt{Fr.gd\_ex} supplies the data of \arch{CurveDVRSpecialization/HostFrameEx}{GdFrameEx} for \(M=\ell N|\operatorname{disc}K|\). This includes an abelian CM extension \(L/\Q\) with \(L=L^+K\), unramified over \(L^+\) at finite places and split there above \(M\), and a quotient of \(G_{L^+}\) preserving the prescribed local maps. Write \(d=[L^+:\Q]\) and \(d_v=[L_v^+:\Q_\ell]\). The conditions \arch{FrobeniusSmoothVectors/ContinuousCoboundaries2}{Ok and Big} include \(d>3C_0+7\), \(d_v>5\) at every \(v\mid\ell\), and bounds \(C_0,C_0,1+C_0\) for the two strict residual cohomology dimensions and the unrestricted trivial-character dimension of the frame. The seed condition includes \(\bar\Psi=\overline{\varepsilon^j\chi'}\) with \(\chi'\) of order prime to \(\ell\) and \(\chi'\ne\eta\).
+
+\subt{The two ordinary problems}
+On this frame the weights are \((1,-1)\) and \((1,0,-1)\). In each rank \(n\), let \(B_n\) be the adic closure of the algebra generated by weight-zero monomials and the ordered local characters. Adjoin all matrix entries to obtain \(A_n\). Write \(\pi(P)=P\cap B_n\). On each chart a prime is called good if \(J_n\subseteq\pi(P)\), where \(J_n\) is the transported ideal of the ordinary automorphic quotient. The off-triangular locus excludes both triangular orientations. Its part \(I\) is the whole locus in rank two. In rank three remove from it the locus \(E\) on which all entries connecting the middle line with the outer block vanish. These are precisely \texttt{TI} and \texttt{TE} of \arch{FrobeniusSmoothVectors/LeAdicClosure}{LeAdicClosure}.
+
+The deep input \dense{PointTheoremBaseObject}{ModUAlt} supplies an ordinary quotient finite over weight space with the torsion-freeness needed for the dimension formula, an automorphic point criterion, arithmetic classicality, and the two propagation properties \arch{WeilGroupCharacters/UniversalOrdinaryDeterminantRing}{P1core and P3core}. On the charts the resulting rules are as follows. A test prime is a one-dimensional characteristic-\(\ell\) prime off both triangular loci whose ordered characters remain pairwise distinct on each \(I_v\cap\ker\varepsilon\).
+\begin{itemize}
+\item Below a good test prime of type \(I\), every prime is good.
+\item Join two type \(E\) test primes if they contain a common type \(E\) prime supporting an ordinary nonsplit extension of the middle character by the outer block, with the required dual ordinary relation. Along a chain of such links, one good \(I\)-prime below the first test prime forces every \(I\)-prime below the last to be good. A chain of length zero is allowed.
+\end{itemize}
+See \arch{CurveDVRSpecialization/PropagationTheoremGL2}{P1', P23' and ThickLink}. The inputs \dense{SdStmt}{Seed2Alt} and \dense{SymUse}{UnitaryThreeAutomorphyDense} give initial automorphic points at arbitrarily large weights congruent to \(j\bmod(\ell-1)\). The rank-three construction uses an adjoint lift from an Eisenstein congruence. The point criterion and dimension calculation give, in each rank, an \(I\)-prime whose contraction contains a good prime of quotient dimension \(1+nd\), with \(d\) the sum of the frame's local degrees. See \dense{UnitaryThreeInputsOfLiterature}{UnitaryThreeInputsOfLiterature} and \dense{PrLinkedEnd}{PrLinkedEnd}.
+
+\newpage
+\dfmark{15}{The pro-modularity input}
+\sect{The pro-modularity input}
+Here are the precise roles of Hida theory and patching in the preceding rules. Distinguish the universal ordinary \emph{determinant} ring \(D_n\) from the matrix rings \(A_n,B_n\). One passes from \(D_n\) to \(B_n\) by the twisted characteristic polynomial and the twisted flag characters. The ideal \(J_n\) is generated by the image of an ideal \(J\subset D_n\).
+
+\subt{The automorphic quotient}
+Use the linked Hida setting over \(L\), with \(\mu_\ell\not\subset L\), the prescribed set of places, and coefficients enlarged to contain the images of all embeddings of \(\OO_L\). The quotient \(D_n/J\) is finite and torsion-free over the weight algebra in \(nd\) variables over the coefficient DVR. Its determinant is unramified at the auxiliary place \(v_0\). Regular arithmetic points are dense. The point criterion puts the automorphic seeds on this quotient after checking ordinarity, unramifiedness at \(v_0\), and that no two flag characters at \(\ell\) are in cyclotomic ratio. In the other direction every irreducible arithmetic point on the quotient has cuspidal attachment and the local comparison away from \(v_0\). This last assertion is the classicality input, stronger than density.
+
+\subt{The patching assertion on determinants}
+Call a prime stable if the determinant is absolutely irreducible there. A thick prime is nonstable and has nonsemisimple specialized Cayley--Hamilton algebra with the ordinary and inertia relations imposed. The determinant version of the first rule concerns points over finite-field power series DVRs irreducible on the cyclotomic kernel. The second concerns points split into two polarized blocks absolutely irreducible and inequivalent on that kernel. Adjacent points must specialize a common thick prime. In both cases the flags are distinct with no forbidden ordered cyclotomic ratio, and elements with separable characteristic polynomial are dense on the cyclotomic kernel. At \(v_0\) one also requires
+\[
+ \operatorname{Hom}_{D_{v_0}}(V,V\otimes\varepsilon)=0
+\]
+on the generic representation of the DVR point. Here \(D_{v_0}\) denotes the decomposition group. The residual characters agree there and the residual cyclotomic character is nontrivial, which forces the vanishing by disjoint spectra at a suitable element. The determinant version of the second rule concludes containment of \(J\) in every stable or thick prime below the last point. The chart version only needs the type \(I\) conclusion.
+
+The link from the Hida and patching results to \texttt{ModUAlt} is \dense{HVCore}{modU\_of\_printsH}. These are substantial archive inputs. In particular, the two propagation rules here require the split residual sum of three distinct characters. See \href{https://github.com/arhamzahid235711/alpoge-rh-exposition/blob/HEAD/partI/sections/23-appL.tex\#L684}{Zahid, Appendix L.7} and his \href{https://github.com/arhamzahid235711/alpoge-rh-exposition/blob/HEAD/paper/sections/14-selmer-plus.tex\#L1757-L1806}{comparison with published lifting theorems}. We use the archive's version of patching throughout.
+
+\newpage
+\dfmark{16}{From components to the fixed weight}
+\sect{From components to the fixed weight}
+\subt{Connectedness and the special fibre}
+Here is the use of the component theorems \arch{CurveDVRSpecialization/ComponentsGoodRankTwo}{ComponentsGoodRankTwo} and \arch{CurveDVRSpecialization/PropagationTheoremGL3}{PropagationTheoremGL3}. In the local charts their dimension estimates connect the relevant minimal primes by a chain whose successive intersections have dimension at least \(1+nd\). The chart hypotheses in \arch{CurveDVRSpecialization/FlipTwoThree}{FlipTwoThree} ensure that the components in the chain are of type \(I\) or support the nonsplit extensions above. Starting on a good \(I\)-component, specialize in an intersection to a test prime. On meeting type \(I\) the first rule passes goodness across the intersection. A string of intervening extension components gives linked type \(E\) test primes, to which the second rule applies. This proves local propagation, including across the reducible locus.
+
+For the global step use the subset of the closed fibre over \(B_n\) where some entry below the diagonal survives. The component theorems prove that it is connected, meets every component containing type \(I\), and has a dense set of closed points lying on such components. The unions of the good and the remaining type \(I\) components are closed by Noetherianity. They cover this subset by density, and cannot intersect there, since an intersection would contain a closed point and local propagation would apply. The initial component therefore forces all type \(I\) primes to be good. See \arch{CurveDVRSpecialization/GlobProp}{GlobProp} and \arch{CurveDVRSpecialization/AbsMain}{AbsMain}.
+
+Rank two is done first. Its conclusion controls the rank-three outer block by an additional ideal \(I_E\). Consequently \(I_*=J_3\cap I_E\) lies in the contraction of \emph{every} off-triangular prime and
+\[
+ \mathfrak m_{B_3}\subseteq\sqrt{I_*+\mathfrak a},\qquad
+ \mathfrak a=(\mathfrak m_O,\ \psi_{v,i}(s)-1\mid s\in I_v,\ \bar\Psi(s)=1).
+\]
+Here \(\psi_{v,i}\) are the ordered local characters. This is \texttt{OffFin}. For a characteristic-\(\ell\) DVR point with these weights the kernel contains \(\mathfrak a\). Off the triangular loci, the inclusion forces all weight-zero monomials to equal their residual values. In particular the diagonal entries are constant and all off-diagonal cycles vanish. On a triangular locus the diagonal characters are multiplicative, and their quotients by the residual characters are constant by the abelian finiteness condition of the frame. Indeed the quotients have bounded exponent and the principal units of a characteristic-\(\ell\) DVR have no torsion. Both cases give the residual characteristic polynomial on \(G_L\), by \arch{CurveDVRSpecialization/FinPtOf}{FinPtOf} and \arch{CurveDVRSpecialization/FinEndOfFinPt}{FinEndOfFinPt}.
+
+\newpage
+\dfmark{17}{Why the invariant algebra is finite}
+\sect{Why the invariant algebra is finite}
+Let \(A\) be a complete characteristic-\(\ell\) DVR with finite residue field, and specialize \(R\) locally to \(A\). The local deformation condition gives an ordinary point as in \arch{CurveDVRSpecialization/RatTorsionFree}{OrdPt}. For \(g\in G_K\), some positive power lies in \(G_L\). The preceding characteristic-polynomial identity for that power makes the eigenvalues of \(\rho(g)\) algebraic over the finite field \(k\). Each characteristic coefficient belongs to \(A\) and has prescribed residue in \(k\). It must equal that residue, since the elements algebraic over \(k\) in a field form a field and reduction is injective on this constant field. Thus the identity holds on all of \(G_K\).
+
+The semisimplification over an algebraic closure of the fraction field is therefore the sum of the three residual characters, by Brauer--Nesbitt in its characteristic-polynomial form. The coordinate calculation below forces triangularity, and every diagonal entry equals its prescribed residue. This is \arch{CurveDVRSpecialization/ConstOfChar}{ConstOfChar}. Every nonconstant weight-zero monomial in centered coordinates now vanishes, since it uses either a diagonal difference or entries of both strict triangular orientations.
+
+If such a monomial survived modulo the radical of \((\ell)\) in \(R\), cutting down to a one-dimensional prime quotient avoiding it and normalizing would give a DVR point contradicting the previous paragraph. In the completed weighted presentation the maximal ideal of the degree-zero part is generated over \((\ell)\) by finitely many such monomials. Taking the degree-zero part contracts \(\ell R\) to \(\ell\) times that part. Thus the closed fibre of the completed degree-zero algebra is Artinian, and completeness gives module-finiteness over \(O\). Its submodule \(R_0\) is finite as well. These are the steps of \arch{CurveDVRSpecialization/FinCrit}{FinCrit}.
+
+\subt{Returning to characteristic zero}
+The archive uses a further integral realization lemma. A point of the entry algebra becomes, after conjugation by \(d(t)\), an ordinary integral point over a finite coefficient DVR. Finiteness of the degree-zero image is the hypothesis allowing the weighted rescaling in \arch{CurveDVRSpecialization/WeightZeroAlgebraLeEntryAlgebra}{exists\_ordPt\_of\_point}.
+
+For irreducible arithmetic specializations on the auxiliary field, goodness puts the specialization on the automorphic quotient. Classicality supplies the global attachment, with the extra local comparison away from one auxiliary place. Two runs at distinct auxiliary places supply the comparison everywhere it is required. See \dense{TwoRuns}{TwoRuns} and \href{https://github.com/leanprover-community/riemann-hypothesis/blob/original/src/Development/AutomorphicArithmetic/Foundations/GaloisRepresentations/PlainTorsionPairs/IrrArithPointsAutomorphicAway.lean}{glueN}. The resulting \dense{PlDefs}{LinkedEndEAlt} gives the rank-three assertion with twist \(\varepsilon^{-1}\) and the rank-two assertion with an algebraic twist. The descent theorems in \dense{DnEnds}{DnEnds} and \dense{GdEndOf}{GdEndOf} use the local conditions and the polarization to descend to \(K\) and to \(\Q\), respectively. This use of classicality requires control of all the relevant components. Density of a collection of classical points on a single component would be insufficient.
+
+\newpage
+\dfmark{18}{Which characteristic-zero systems occur?}
+\sect{Which characteristic-zero systems occur?}
+Put \(g^*=cg^{-1}c\), and let \(J\) be the antidiagonal identity. On \(G_K\) polarization and normalization give
+\[
+ \rho(g^*)=J\rho(g)^tJ,\qquad
+ \rho(g_1)-\rho(g_1^*)=\operatorname{diag}(z,0,-z),\qquad
+ \bar z=\bar\Psi(g_1)-\bar\Psi(g_1)^{-1}\ne0.
+\]
+Any invariant subspace is a sum of coordinate lines since this difference has simple spectrum. Its orthogonal complement for \(J\) is invariant as well. Thus an invariant first or last line forces the corresponding triangular flag. An invariant middle line or outer plane forces the direct sum of both. If the outer plane is reducible its invariant line is again a coordinate line. Hence a point which is neither upper nor lower triangular is either irreducible (Type I) or the direct sum of an irreducible outer block and a character (Type II). See \arch{UnitaryThreeGroups/ExistsCoordOfNotMatIrr}{shape\_cases}. The argument also applies on the special fibre used above.
+
+\subt{Type I remains irreducible on open subgroups}
+Suppose the restriction to an open normal subgroup \(U\subseteq G_K\) is reducible, taking the normal core if necessary. It is semisimple since its socle is \(G_K\)-stable. Irreducibility and dimension three force a decomposition into lines. Choose \(u\in U\) in inertia at \(\ell\) with \(\Psi(u)^2\ne1\), using the infinite cyclotomic image. Its three distinct eigenvalues distinguish the lines. The group acts transitively on them, so some \(g\) induces a three-cycle. Ordinary inertia preserves a complete flag, which is a flag of these lines by the choice of \(u\). Thus each inertia element fixes the three lines. Choose \(x\) in inertia with \(\bar\Psi(x)^2\ne1\), possible by \(\ell-1\nmid2e\) and \(\psi_\ell^2=1\). The traces of \(gx^n\) vanish, so \(\bar\Psi(g)\bar\Psi(x)^n\) for \(n=0,1,2\) are three distinct roots of \(X^2+X+1\), impossible. This verifies the extra hypothesis for rank-three descent in \arch{CurveDVRSpecialization/MatIrrOpenGd}{MatIrrOpenGd}.
+
+\subt{Type II and the odd extension}
+On inertia the characteristic polynomial equals that of \(d(\Psi)\). The middle character reduces to 1, so equals 1 whenever \(\bar\Psi\ne1\). At \(\ell\) multiply any remaining inertia element by the above \(x\) and use multiplicativity. Away from \(\ell\) the finite part has order prime to \(\ell\), giving the same conclusion. Both the middle character and the determinant are now everywhere unramified and congruent to 1. They are trivial by \(\ell\nmid h_K\). On the outer block of determinant one the involution \(A\mapsto J_2 A^{-t}J_2\) is conjugation by \(\operatorname{diag}(-1,1)\). Assigning this matrix to \(c\) extends the block to an odd \(W\) with \(\det W=\eta\). See \arch{UnitaryThreeGroups/CoboundaryLemmaNoColumn}{typeII\_facts}.
+
+\newpage
+\dfmark{19}{From isomorphism classes to the trace bound}
+\sect{From isomorphism classes to the trace bound}
+If two normalized points in the two cases give isomorphic \(G_K\)-representations, an intertwiner carries their marked differences into each other. Their values of \(z\) agree up to sign, and the opposite sign is excluded by their common nonzero residue in odd characteristic. The intertwiner is therefore diagonal, say \(\operatorname{diag}(a,b,d)\). In Type I polarization and Schur's lemma give \(ad=b^2\), so up to a scalar this is \(d(a/b)\). In Type II only the ratio \(a/d\) on the outer block matters, and one chooses \(t^2=a/d\). As the matrix at \(c\) is fixed, this proves conjugacy by \(d(t)\) on the whole polarized representation. In particular the passage from torus orbits to representations introduces no repetition. See \arch{UnitaryThreeGroups/PtShape}{twoPt\_shape}.
+
+The precise outputs of the two cases in \dense{NumberU3US}{OneCharU\_s} are \texttt{Adm3U\_s} and \texttt{Adm2A}. In Type I the level parameter is \(N\), the ordered exponents are \((e,0,-e)\), and the extra local condition \texttt{Unl} comes from \dense{AdmissibleTypeIEvenLevel}{AdmissibleTypeIEvenLevel}. In Type II the corresponding parameters for \(W\) are \(N|\operatorname{disc}K|\) and \((e,-e)\), by \dense{AdmissibleOfTypeII}{AdmissibleOfTypeII}. The attached newform has weight \(2e+1\). These level parameters refer to the archive's local conditions. Any conversion to a particular compact open subgroup is a further step.
+
+\subt{Where the global inputs end}
+The propagation argument supplies the automorphic identifications and the finite algebra. To count each system only once with its trace valuation one also needs the infinitesimal assertions of \arch{UnitaryThreeGroups/Rigid0}{PtHyp}. They consist of uniqueness of the diagonal point, rigidity modulo coboundaries in nonpositive weights at that point, and rigidity modulo coboundaries in all weights at the points in Types I and II. The diagonal assertion is \arch{UnitaryThreeGroups/RootOfCharpoly}{pt\_fixed}. The two tangent assertions use \arch{UnitaryThreeGroups/TanCocIsBK}{tanCoc\_isBK} and the separate Selmer-vanishing arguments assembled in \dense{FPtHypU}{FPtHypU}. Existence of an automorphic point alone supplies no bound on its infinitesimal multiplicity.
+
+For clarity, the archive obtains its global hypotheses from \dense{PublishedHypothesesFromPatching}{PublishedHypothesesFromPatching} applied to \texttt{litN} and \texttt{SR.descWeak} in \arch{SmallClassNumbers/CorGKOf}{CorGKOf}. The constituent packages are listed in \dense{LitAut}{LitAut}. The proof of the pointwise inequality additionally takes the cohomology package, the three commutative algebra lemmas \(M,M',P\), the two Kato vanishings, both rigidity results and Type I admissibility. The subsequent height estimate is a separate input. This separation is what permits a different count of the same systems.
+\newpage
+\dfmark{20}{Rigidity at the automorphic points}
+\sect{Rigidity at the automorphic points}
+Consider a normalized point which is neither upper nor lower triangular.
+Use the classification and automorphy inputs for the two types of such
+points. We give a short route to the adjoint vanishing in this particular
+field. All tangent spaces in this paragraph have characteristic zero.
+
+\subt{The image hypothesis}
+Take the irreducible representation over \(K\) of dimension three in
+type I or the outer two-dimensional block in type II. Its algebraic
+monodromy group is connected. Indeed inertia at \(\ell\) is triangular,
+with diagonal dense in \(d(\mathbb G_m)\) or its outer block. Its
+Zariski closure is connected since the kernel of projection to that
+torus is unipotent in characteristic zero. Away from \(\ell\) inertia
+over \(K\) is trivial. The component group therefore cuts out an
+everywhere unramified extension of \(K\). A proper such extension of
+degree \(D\ge4\) over \(\Q\) would have root discriminant \(\sqrt3\),
+contradicting Minkowski's bound
+\((\pi/4)(D^D/D!)^{2/D}>\sqrt3\).
+
+An irreducible connected group is reductive here. Its center acts by
+scalars, so its derived group acts irreducibly and contains regular
+semisimple elements by removing the scalar part of a regular inertia
+element. The Zariski closure over \(K(\mu_{\ell^\infty})\) contains this
+derived group because the extension is abelian. Cyclotomic twists
+disappear on that subgroup. Enlarge the coefficient field to split all
+characteristic polynomials, possible since a local field has finitely
+many extensions of bounded degree.
+\href{https://arxiv.org/pdf/1912.11265\#page=23}{Newton--Thorne,
+Lemma 2.28} now gives their enormous-image hypothesis.
+
+\subt{Type I}
+The polarized adjoint has conjugation action on \(G_K\) and
+\(X\mapsto-JX^tJ\) at \(c\), exactly the adjoint in
+\href{https://arxiv.org/pdf/1912.11265\#page=40}{Newton--Thorne,
+Theorem 5.2}. The cyclotomic twist used to match the regular algebraic
+cuspidal representation cancels in the adjoint. The theorem gives
+\(H^1_f(\Q,\operatorname{Ad}r)=0\).
+
+\subt{Type II}
+Let \(W\) be the modular extension of the outer block, with
+\(W(c)=\operatorname{diag}(-1,1)\) and \(\det W=\eta\). The polarized
+adjoint is
+\[
+ \operatorname{ad}^0 W\ \oplus\ \eta^{\oplus2}
+       \ \oplus\ W\ \oplus\ (W\otimes\eta).
+\]
+On the trace-zero corner negative reflection is conjugation by \(W(c)\).
+The two scalars are the corner identity and the middle entry. The maps
+\(X\mapsto (X_{12}+tX_{23},X_{32}-tX_{21})^t\) for \(t=1,-1\)
+give the two displayed cross terms respectively, by the determinant-one
+identity on \(G_K\) and direct evaluation at \(c\).
+\newpage
+
+\dfmark{21}{The remaining summands and the orbit tangent}
+\sect{The remaining summands and the orbit tangent}
+For type II, \href{https://arxiv.org/pdf/1912.11265\#page=40}{Newton--Thorne,
+Theorem 5.3} applied over \(\Q\) in dimension two gives the vanishing
+for the trace-zero adjoint. The image hypothesis already holds over
+\(K(\mu_{\ell^\infty})\), hence over \(\Q(\mu_{\ell^\infty})\).
+Both copies of \(\eta\) vanish by the weight-zero class field argument.
+
+The modular form \(f\) attached to \(W(-e)\) has weight \(k=2e+1\).
+In the cohomological convention \(W=V_f(e)\).
+\href{https://numdam.org/item/AST_2004__295__117_0.pdf\#page=119}{Kato,
+Theorem 14.2(1)} over the abelian extension \(K/\Q\) applies since
+\(1\le e\le k-1\) and \(e\ne k/2\). Finiteness of the lattice Selmer
+group gives \(H^1_f(K,W)=0\). Restriction kills both cross terms over
+\(\Q\), since each restricts to \(W|_{G_K}\) and restriction is
+injective. This proves the full adjoint vanishing also in type II.
+
+\subt{Passing back to the normalized ring}
+Consequently any tangent at either type has
+\[
+ y(g)=X-\operatorname{Ad}(r(g))X .
+\]
+The equation at \(c\) gives \(X=-JX^tJ\). Since
+\(M(g_1^*)=JM(g_1)^tJ\), the normalized difference \(Z\) is again
+\(\operatorname{diag}(\zeta,0,-\zeta)\), with \(\zeta\) a unit by
+reduction. The marked equations on \([X,Z]\) force
+\(X_{12}=X_{21}=0\). Reflection then forces
+\(X=b\,\operatorname{diag}(1,0,-1)\). These are precisely the tangent
+directions of conjugation by \(d(t)\). At a two-sided point some
+nonzero-weight entry is nonzero, so the orbit tangent has dimension one.
+
+At the base point the same torus centralizes \(r_0\), hence a normalized
+coboundary there is zero. Only the nonpositive homogeneous tangents are
+required to vanish there. No vanishing claim for general one-sided
+points is needed for
+\arch{UnitaryThreeGroups/Rigid0}{PtHyp}.
+
+{\footnotesize The archive assembles these implications in
+\dense{FPtHypU}{FPtHypU}. Its proof uses the rigidity inputs of
+\dense{RigEnd3}{RigEnd3} and the two vanishing statements of
+\arch{ModularityArgument/KatoQuadraticCharacters/SphericalDecomposition/KatoTwoW}{KatoTwoW}.
+For the explicit projections see
+\arch{TheoremsMuLinked/GaloisRepresentationTypes/ReducibleThreeDim}{ReducibleThreeDim}
+and \dense{TypeIIOfBlochKatoLocalPoint}{TypeIIOfBlochKatoLocalPoint}.
+The direct image check and applications of Newton--Thorne here are
+specific to the field and level under consideration.}
+\newpage
+\newcommand{\gmref}[1]{\arch{CommutativeAlgebra/GradedModulesLength/#1}{#1}}
+\dfmark{22}{The three gradings in the intersection argument}
+\sect{The three gradings in the intersection argument}
+
+We give the argument for the weighted intersection estimate. Write
+\(B=A_0\), a complete Noetherian local \(O\)-algebra with the same
+residue field. Over \(B\), the algebra \(A\) has finitely many generators
+of weights \(\pm1,\pm2\). Denote the equations by
+\[
+\begin{array}{c|ccccc}
+ \text{weight}&-2&-1&0&1&2\\ \hline
+ \text{equations}&G_1,\ldots,G_s&F_1,\ldots,F_r,F_*&
+ Z_1,\ldots,Z_h&E_1,\ldots,E_{r'}&E'_1,\ldots,E'_{s'}
+\end{array}
+\]
+and their ideal by \(I\). Assume the nonpositive equations span the
+corresponding cotangents over \(\Q_\ell\). Smith reduction gives
+a basis \(dy_i\) of \(L_{-1}\) in which \(dF_i=\ell^{c_i}dy_i\),
+\(dF_*=0\) and \(\len_O C=\sum_i c_i\). The row operations preserve
+\(I\). The \(h\) equations \(Z_i\) have
+independent linear parts in the \(h\) coordinates of weight zero.
+The formal implicit function theorem over \(E=\Q_\ell\) thus gives
+a weight-preserving map
+\[
+ \phi:A\longrightarrow E[[X]],\qquad
+ \phi(Z_i)=0,\qquad \phi(f)(0)=x_*(f).
+\]
+The variables of weights \((-2,-1,1,2)\) have multiplicities
+\((s,r,r'+1,s'+1)\). Linear parts from \(A\) span these directions over
+\(E\). For the separating element \(a\in B\) specified below, if
+\(\phi(a)=0\), replace \(a\) by \(a+bF_i\), choosing
+\(b\in A_1\) and \(i\le r\) with both images nonzero. This preserves
+the values on \(A/I\) and makes \(\phi(a)\ne0\).
+
+\subt{The algebra and the sections}
+Use products of \(B\)-submodules inside \(A\). Put
+\[
+ U=A_{-2},\qquad V=A_2,\qquad W=BF_*^2+U^2V\subset U.
+\]
+The even components satisfy \(A_{-2n}=U^n\) and \(A_{2n}=V^n\)
+for \(n\ge0\), by grouping the generators of each monomial.
+Form the algebra
+\[
+ \mathcal R=\bigoplus_{i,j,k\ge0}U^iV^jW^k u^iv^jw^k\subset A[u,v,w],
+ \qquad P=\operatorname{im}\big(\mathcal R\xrightarrow{\phi}
+ E[[X]][u,v,w]\big).
+\]
+In particular \(a\) acts injectively on \(P\). The section list \(\mathcal T\)
+in the three coordinate degrees is
+\[
+ \underbrace{F_i^2 u,\ G_b u}_{r+s},\qquad
+ \underbrace{E_j^2 v,\ E'_c v}_{r'+s'},\qquad F_*^2w .
+\]
+The third coordinate records the extra equation separately. Its square
+has no term of negative weighted degree less than four, a feature
+shared by \(U^2V\). This accounts for the choice of \(W\).
+
+{\footnotesize See \gmref{MainCotSpan}, \gmref{SmHolds},
+\gmref{CutHolds}, \gmref{NzCoeffMul} and \gmref{ToDegInjective}.}
+\newpage
+
+\dfmark{23}{Why only two-sided orbits can contribute}
+\sect{Why only two-sided orbits can contribute}
+
+Here are the remaining hypotheses of
+\arch{CommutativeAlgebra/OrbitVanishingLocal}{LemmaM}. The invariant
+ring \(B/(I\cap B)\) is finite over \(O\). At a geometric generic
+fixed point other than \(x_*\), at least one of the two one-sided
+families with those invariant values is empty. At a point where both
+positive and negative weights survive, the tangent dimension is at most
+one. Choose \(a\in B\) vanishing at \(x_*\) and nonzero at all such
+two-sided points. In the application it lifts the trace difference
+\(\tr\rho(g)-\Psi(g)-1-\Psi(g)^{-1}\) for a separating \(g\in G_K\).
+
+Let \(D=UV\subset B\), \(\mathfrak m=\mathfrak m_B\), and let \(H\)
+be the product of the three ideals generated by the respective
+coordinate degrees in \(\mathcal R\). We claim that for all
+\(d=(i,j,k)\) sufficiently large in each coordinate,
+\[
+ M_d=(P/(\mathcal T))_d
+\]
+is finite over \(O\), and every geometric point in its generic support
+comes from a two-sided point of \(A/I\).
+
+\subt{The prime calculation}
+Let a prime \(\mathfrak p\) contain \(\mathcal T\) and the \(Z_i\) in
+\(\mathcal R\), with \(H\not\subset\mathfrak p\).
+Choose \(z\in W\) with \(zw\notin\mathfrak p\). Since
+\((F_*^2u)(zw)=(F_*^2w)(zu)\), also \(F_*^2u\in\mathfrak p\).
+Then \(I\cap B\subseteq\mathfrak p\). Indeed for a weight \(-2\)
+equation \(f\) and \(g\in V\), multiply \(fg\) by a surviving
+\(bu\) to obtain \((fu)(gb)\in\mathfrak p\). For weight \(-1\)
+use the same calculation on \((fg)^2\), and reverse signs for positive
+weights. These products generate the invariant part together with the
+\(Z_i\).
+
+Suppose \(\mathfrak p\cap B\ne\mathfrak m\). Finiteness of
+\(B/(I\cap B)\) over \(O\) gives a geometric generic character
+\(\sigma\) with this kernel. If \(D\subseteq\ker\sigma\), there are
+a fixed point and two nontrivial one-sided points over \(\sigma\).
+Here are details for the negative side. Restrict the prime to
+\(\bigoplus_{n\ge0}U^nu^n\), identify this ring with the nonpositive
+even part, and extend the prime to the nonpositive part by integrality.
+Set all positive weights to zero. This is consistent since a product
+of weights \(t>0\) and \(-t-b\), \(b\ge0\), has square in
+\(D^tU^b\). The equations vanish, and a surviving \(fu\) ensures
+\(f\ne0\) on a nonempty open set. Take a geometric point there by
+finite type over the generic residue field. Reverse signs for the
+other point and kill both signs for the fixed point.
+
+This contradicts the one-sided hypothesis away from \(x_*\).
+Over \(x_*\), the negative point kills weight \(-1\) by cotangent
+spanning, since every product in \((\mathfrak b^2)_{-1}\) has a
+nonnegative factor in \(\mathfrak b\). The same argument now kills
+weight \(-2\). Thus \(D\not\subseteq\ker\sigma\).
+
+{\footnotesize See \gmref{ExistsSecNotMem}, \gmref{ZmOfHom},
+\gmref{ExistsNotInP}, \gmref{XProjZero} and \gmref{SameDegreeZeroOfRestriction}.}
+\newpage
+
+\dfmark{24}{Euler lengths and the lower bound}
+\sect{Euler lengths and the lower bound}
+
+The prime calculation shows that powers of \((I\cap B)H\) and
+\(\mathfrak m H\) lie respectively in \((\mathcal T,Z)\) and
+\((\mathcal T,Z,D)\). Hence \(M_d\) is finite over \(O\) for large
+\(d\), using the finite filtration by powers of \(I\cap B\).
+Nakayama's lemma excludes generic support on \(D=0\). Each remaining
+character lifts to \(A/I\) since projection to weight zero splits the
+inclusion of invariants as modules. Such lifts are two-sided.
+Consequently \(M_d/aM_d\) has finite length.
+
+Each such geometric fibre is a single orbit on points. Normalize a
+nonvanishing weight-two function to one by scaling. Its inverse is
+then available from weight \(-2\) by dividing by a nonzero invariant.
+The values in even weights are now determined, as are all products
+of two odd-weight values. Hence the odd-weight values are determined
+up to the common sign, realized by scaling by \(-1\). This also proves
+closedness of these orbits and finiteness of their number.
+
+For a list \(L'\) of homogeneous sections and a finite graded module
+\(N\), write \(\chi_{L'}(N)_d\) for the alternating sum of lengths of
+degree-\(d\) Koszul homology. It is defined in large degrees when a
+power of \(\mathfrak m H\) kills \(N/L'N\). Equivalently, for a first
+section \(t\) of degree \(b\), recurse by taking the Euler length of
+\(N/tN\) minus that of \((0:_N t)\) at \(d-b\), with the remaining list.
+These Euler lengths are additive and eventually nonnegative. For positivity
+use a homogeneous prime filtration. On a prime quotient discard
+irrelevant primes, and remove a nonzero section by regularity. A zero
+section gives a finite difference, unchanged if replaced by a nonzero
+element of the same degree, which exists off the irrelevant locus.
+Induction on the list proves positivity. Thus
+\[
+ \chi_{\mathcal T}(P/aP)_d
+ =\chi_{\mathcal T,a}(P)_d\le \chi_a(M_d).
+\]
+Here regularity of \(a\) gives equality, and discarding successive
+kernel terms gives the inequality.
+
+\subt{The quotient of leading terms}
+For a monomial let \((n_-,n_+)\) count absolute negative and positive
+weights separately. In \(P_d\) keep exactly the terms of bidegree
+\((2i+4k,2j+2k)\). These are simultaneous lower bounds, since a
+weight \(-1\) series without linear part has \(n_-\ge2\).
+The resulting maps define a graded quotient \(P/aP\twoheadrightarrow N\)
+since \(B\) acts on leading terms through \(x_*\).
+Each \(N_d\) is a free \(O\)-lattice spanning all monomials of this
+bidegree. Indeed, over \(E\), products of two weight-one coordinates
+of the same sign supply the quadratic terms, and the chart's linear
+parts supply the weight-two coordinates after subtracting such terms.
+Group the resulting factors in pairs of weight units, reserving
+\(2k\) negative and \(k\) positive pairs for \((U^2V)^k\).
+
+{\footnotesize See \gmref{AdmissibilityHolds}, \gmref{AlgMemCoef},
+\gmref{LkHolds} and \gmref{ReesGradedPieceSurjection}.}
+\newpage
+
+\dfmark{25}{The two multiplicities}
+\sect{The two multiplicities}
+
+The Hilbert function of \(N/\ell N\) is therefore
+\[
+ H_d=[x^{2i+4k}y^{2j+2k}]
+ \frac{1}{(1-x)^r(1-x^2)^s(1-y)^{r'+1}(1-y^2)^{s'+1}} .
+\]
+Write \(p=r+s-1\), \(q=r'+s'+1\), and let \(\Delta_i\) denote
+backward difference in \(i\). This is a product of polynomials in
+\(i+2k,j+k\) with leading terms
+\(2^{r-1}(i+2k)^p/p!\) and \(2^{r'}(j+k)^q/q!\), by the even
+coefficient formula. Hence \(\Delta_i^p\Delta_j^{q-1}\Delta_k H_d
+=2^{r-1+r'}\) in large degrees.
+
+In \(N\) each \(F_i^2u=\ell^{2c_i}y_i^2u\). For any remaining list
+\(L'\), replacing a section \(z\) by \(\ell^b z\) adds
+\(b\,\chi_{L'}(N/\ell N)_d\) to its Euler length, by the product
+rule for kernels and cokernels and injectivity of \(\ell\).
+The latter Euler length is the iterated difference of \(H_d\) in
+the degrees of \(L'\), by taking lengths of the Koszul terms.
+Removing all scalar factors and using positivity twice gives
+\[
+ 2^{r+r'}\sum_i c_i
+ \le \chi_{\mathcal T}(N)_d\le \chi_{\mathcal T}(P/aP)_d
+ \le \chi_a(M_d).
+\]
+
+\subt{The upper bound and nilpotents}
+On the finite \(O\)-module \(M_d\), the torsion contributes equally to
+kernel and cokernel. On its free quotient the determinant gives
+\[
+ \chi_a(M_d)=\sum_\sigma m_\sigma v_\ell(\sigma(a)),
+\]
+where \(m_\sigma\) is the length at the geometric generic character
+\(\sigma\), counting each embedding once. Invert a product in \(UV\)
+nonzero there. A weight \(-2\) unit and its inverse now generate all
+even components, and \(W=U\). Thus \((M_d)_\sigma\) is a quotient
+of the localized weight \(2(j-i-k)\) part of \(A/I^{[2]}\), where
+\(I^{[2]}\) squares just the individual weight \(\pm1\) equations.
+
+For \(I\) itself every weight has local length at most one. Indeed,
+the geometric generic scheme is of finite type and the two-sided
+orbit is closed, one-dimensional, and determined by its invariants.
+The tangent bound makes the local rings regular of dimension one
+there. Hence locally only the reduced orbit remains, with at most
+one function per weight up to scalars. Replacing \(f\) by \(f^2\)
+costs at most a factor two, since the kernel of reduction modulo
+\(f\) is a quotient of the unsquared module shifted by the weight of
+\(f\). Thus \(m_\sigma\le2^{r+1+r'}\). For a set \(T\) of representatives of the two-sided orbits, this gives
+\(\len_O C\le 2\sum_{\xi\in T}v_\ell(\xi(a))\), with no reducedness
+assumption at the split point.
+
+{\footnotesize See \gmref{LaDifPerm}, \gmref{AdmissibleMonoIdeal},
+\gmref{LocLenQuotientWeightPieceLeOne}, \gmref{LocLenAPieceIdeal2LeTwoPow}
+and \gmref{TwoSigned}.}
+\newpage
+\dfmark{26}{From the model to one set of congruences}
+\sect{From the model to one set of congruences}
+Fix a finite set of elements \(g_j\in G_K\). Set
+\[
+ d_j(\rho)=\tr\rho(g_j)-1-\Psi(g_j)-\Psi(g_j)^{-1}.
+\]
+Suppose at least one of these functions separates the base from every mixed point. A geometric Frobenius at the prime over 3 will do. In the notation of the original archive, mixed points are called \texttt{TwoPt}. Write \(\mathcal T_\ell\) for one representation per mixed orbit, restricted to \(G_K\). It is a finite set of pairwise nonisomorphic systems. Normalize \(v_\ell(\ell)=1\) and \(v_\ell(0)=+\infty\).
+
+\subt{A stronger conclusion than the exported pointwise statement}
+The preceding comparison gives
+\[
+ \boxed{\quad
+ v_\ell |K_{2e}(\OO_K)|\ \le\ \len_O C\
+ \le\ 2\sum_{\rho\in\mathcal T_\ell}\min_j v_\ell(d_j(\rho)).
+ \quad} \tag{J}
+\]
+One can also include integral linear combinations of the tests. The enlargement of the left side to both signs uses the integral calculation above. For the rational group alone the archive's lower bound suffices.
+
+To prove (J), lift each difference to \(a_j\in A_0\) by summing homogeneous diagonal lifts of the three universal entries and subtracting the scalar trace at \(r_0\). All vanish at \(x_*\). Apply the graded lemma once with the separating function. Retain a transversal of mixed torus orbits. By the model comparison these give precisely the normalized points up to torus conjugacy. Isomorphism after restriction to \(G_K\) forces this same equivalence. A torus change leaves every \(a_j\) unchanged.
+
+For each orbit divide its list of values by a member of smallest valuation and reduce. Avoiding cancellation in a linear combination excludes one proper linear subspace of residue coefficients per orbit. Choose a finite unramified extension \(O'/O\) with residue field larger than the number of orbits. The union bound leaves a tuple of coefficients. Lift it to \(O'\). The resulting \(a=\sum_j b_j a_j\) has exactly the minimum valuation on each orbit and is nonzero there.
+
+One may make this extension on the graded model itself. Indeed \(A_0\otimes_O O'\) is complete local with residue field \(k'\), since the augmentation identifies the original residue field with \(k\). Finite free extension commutes with the chart, differentials and removal of \(O\)-torsion. It preserves lengths of finite modules in the new DVR normalization. After fixing \(O'\hookrightarrow\overline{\Q}_\ell\) the geometric points and their derivations are unchanged by the tensor product adjunction. Thus all the graded lemma's hypotheses persist. Applying it to \(a\) and the same transversal proves (J).
+
+{\footnotesize See \arch{UnitaryThreeGroups/ModelUpper}{ModelUpper}, especially lines 101--236, and \dense{FOneCharU}{FOneCharU}. The universal quantifier over covers in \arch{CommutativeAlgebra/OrbitVanishingLocal}{LemmaM} matters.}
+\newpage
+\dfmark{27}{What simultaneous congruences detect}
+\sect{What simultaneous congruences detect}
+\subt{One residual representation works everywhere}
+Each normalized representative is an integral local specialization of the same universal lift. The reduction of that lattice is entrywise \(\bar r_0\) on the whole group. If the strict group is nonzero then (J) forces at least one mixed orbit. Consequently a single automorphic witness works at every unramified place simultaneously. The proof needs an integral representative of the orbit. An arbitrary conjugate by the torus need not be integral.
+
+This supplies directly the residual conclusion sought by the interpolation argument in \href{https://hexagonmath.org/pdf/2611.01064v1}{Pintar, \S2}, in this specialization. That paper deliberately assumes only the weaker pointwise interface. This deduction goes inside its proof input. It neither verifies Pintar's computations nor removes independent restrictions in other tests.
+
+\subt{The product that is actually relevant}
+For a Galois-stable list of systems, let \(L_\rho\) be a field of definition of a tuple of cleared trace differences \(D_j(\rho)\). Take one tuple per Galois orbit, with its field generated by the tuple, retaining the number of systems in each fiber. At a prime away from the clearing denominators the integer
+\[
+ {\cal N}=\prod_{\text{tuple orbits }[\rho]}
+   \left|N_{L_\rho/\Q}\big((D_1(\rho),\ldots,D_b(\rho))\big)\right|^{m_\rho}
+\]
+has valuation equal to the sum of the individual minima over the full list. Here \(m_\rho\) is the multiplicity of one conjugate tuple. This follows by grouping the embeddings above each prime of \(L_\rho\), which supplies the ramification and residue degree factors. Include a separating test so no ideal is zero. Thus (J) implies divisibility by \({\cal N}^2\) at the relevant primes. The minimum of the valuations of the whole products can be much larger. For example two systems with valuation pairs \((1,9),(9,1)\) cost \(2\) before the outer factor in (J), whereas the separate products give \(10\).
+
+\subt{A consequence across all the weights}
+For each system the minimum is a lower bound for the valuation of every integral combination, since
+\(\min_j v_\ell(D_j)\le v_\ell(\sum b_jD_j)\). One may choose the combination separately for each system, and use a different test where that combination vanishes. This flexibility is the key to the height saving below. It also gives a finite procedure for upper bounds with multiplicity, using simultaneous Hecke ideals and a norm computation.
+
+{\footnotesize See \arch{UnitaryThreeGroups/IsPtOf}{IsPtOf}, lines 124--145. The statements on residual lattices and on simultaneous minima use the original model. The displayed ideal argument is a deduction from (J).}
+\newpage
+\dfmark{28}{A case where the factor two disappears}
+\sect{A case where the factor two disappears}
+Here is an alternative to the graded intersection estimate when two easily stated residual conditions hold. Keep the smooth integral local calculation, finiteness of the invariant ring and rigidity at mixed points. Suppose
+\[
+ \dim_{\F_\ell}\Sel_K(e)[\ell]=1,\qquad
+ \Sel_K(2e)^-[\ell]=0. \tag{C}
+\]
+
+Then (J) holds with factor \(\mathbf{1}\) in place of \(2\). If the first group vanishes there is no lower-bound problem at this prime.
+
+\subt{Eliminate variables with unit linear terms}
+The integral local chart and the free relative variables give a smooth power series ambient ring over \(O\). Choose homogeneous parameters by lifting a tangent basis and applying complete Nakayama. For a unit pivot in a relation eliminate a variable and that relation in the same weight by the formal inverse theorem. The inverse respects the grading by uniqueness. The finite-level tangent calculation and (C) eliminate all variables of weights \(0,-2\) and all but one variable of weight \(-1\). The excess counts are unchanged. We are left with
+\[
+ O[[x,y_1,\ldots,y_b,z_1,\ldots,z_d]],\qquad
+ \mathrm{wt}(x,y_i,z_j)=(-1,1,2),
+\]
+two equations \(x f,x g\) of weight \(-1\), \(b-1\) equations \(E_i\) of weight 1 and \(d-1\) equations \(H_j\) of weight 2. Here \(b,d\ge1\). The invariants are freely parametrized by \(u_i=xy_i,\ v_j=x^2z_j\). This follows monomial by monomial, and \(f,g\in O[[u,v]]\). The remaining cotangent index is the length of \(O/(f(0),g(0))\), finite by characteristic-zero rigidity at the base.
+
+\subt{Divide out the common negative coordinate}
+Consider
+\[
+ D=O[[u,v]]/(f,g,\ xE_i,\ x^2H_j).
+\]
+The expressions in the denominator are invariant. The invariant part of the original ideal is contained in this ideal. Indeed each coefficient of a positive-weight equation in a weight-zero relation has the necessary power of \(x\), and each negative equation contributes a multiple of \(f\) or \(g\). Hence \(D\) is a quotient of the finite invariant algebra. There are \(b+d\) displayed equations in \(b+d\) variables over a DVR. Together with \(\ell\) they form a system of parameters in a regular local ring. Thus \(D\) is a finite flat complete intersection over \(O\).
+\newpage
+\dfmark{29}{The slice and its numerical criterion}
+\sect{The slice and its numerical criterion}
+A geometric generic point of \(D\) has at least one of the \(u_i,v_j\) nonzero since \(f(0),g(0)\) are not both zero. These coordinates are topologically nilpotent since \(D\) is finite local over \(O\) with residual origin. Choose a nonzero \(x\) of sufficiently small positive valuation in a finite extension, so that \(y_i=u_i/x\) and \(z_j=v_j/x^2\) all lie in its maximal ideal. The equations are then satisfied. This gives a mixed point, and two choices are related by the torus. Conversely every mixed point of the reduced presentation has \(x\ne0\), so its invariants give a point of \(D\).
+
+The same construction lifts a tangent of \(D[1/\ell]\) at any geometric point, holding \(x\) fixed. Power series and their first derivatives converge at these integral arguments. Equivalently localize the finite-weight model at \(x\) and use the coordinates \(u,v,x^{\pm1}\). The resulting tangent is independent of the torus tangent unless it vanishes, because the torus moves \(x\) nontrivially. Rigidity thus kills the tangent of \(D[1/\ell]\). A finite characteristic-zero algebra with zero geometric tangent at every point is reduced, by Nakayama in each geometric local factor.
+
+For a separating invariant \(a\) vanishing at the base, its image belongs to \((u,v)D\). Consequently
+\[
+ \begin{aligned}
+ \len_O C&=\len_O D/(u,v)\\
+ &\le \len_O D/aD
+   =v_\ell\det(m_a\mid D[1/\ell])
+   =\sum_{\rho\in\mathcal T_\ell}v_\ell(a(\rho)).
+ \end{aligned}
+\]
+The determinant equality uses freeness and the last equality uses reducedness and characteristic zero. The same residue-field choice as in (J) gives the joint version. This proves the asserted factor-one criterion without a general complete-intersection assumption on the original deformation ring.
+
+\subt{How to check the hypotheses}
+For \(a=e,2e\), good-prime Kummer descent to \(L=K(\mu_\ell)\) identifies the dual order-\(\ell\) test with the \(\omega^{-a}\) part of \(\Pic(\OO_L[1/\ell])/\ell\). Indeed \(\Gal(L/K)\) has order \(\ell-1\), the primes above \(\ell\) are fixed by this group, and the Brauer term has only the trivial character. The twist is nontrivial for both values of \(a\). For the second test take also the minus part for complex conjugation. This is a finite class-group check akin to \pnote{384-L389}{\S9 of the torsion paper}. No assertion that (C) holds at all contributing primes is required or made.
+\newpage
+\dfmark{30}{A smaller leading coefficient}
+\sect{A smaller leading coefficient}
+Return to the rational problem, \(K=\Q(\sqrt{-3})\), \(e=2m\ge2\). We derive
+\[
+ \boxed{\displaystyle
+ \log |K_{4m}(\Z)|\ \le\
+ \frac{2\log48}{27}\,m^4
+       +O\!\left(\frac{m^4}{\log(2m)}\right).} \tag{H}
+\]
+The previous estimate had leading coefficient \(8\log3/27\) and remainder \(O(m^2)\). The new bound improves the leading coefficient and has a larger error term. The exponent is still four. The input here is the internal graded comparison, with the automorphic identifications and compact transfer specified below. We use no condition (C).
+
+\subt{Reduction to the good primes}
+At good primes the local invariants at \(\ell\) vanish. The strict group over \(\Q\) is dual to the full primary group by Poitou--Tate, localization and Quillen--Lichtenbaum. At an excluded odd prime the same duality has no local correction because the local and global invariant groups agree. A class of order \(\ell\) lifts to a residual class, and the equal invariants let us adjust that lift to vanish locally. Its residual character has order at most two and is even. Restriction to its kernel field is injective and gives an unramified class. The field is \(\Q\) or \(\Q(\sqrt\ell)\) of discriminant \(\ell\). In the latter field Minkowski's bound gives
+\[
+ h\le \sum_{n\le X}\tau(n)\le X(1+\log X)<\ell,\qquad X=\sqrt{\ell}/2.
+\]
+Thus no such class exists. The 2-part is zero by Weibel, VI.9.8.
+
+\subt{The list of systems}
+Write \(\mathcal P_e\) for the Galois-stable set of eligible rank-three systems including each coefficient conjugate once, with distinct global systems kept separate. We can enlarge the set to all conjugate self-dual cuspidal systems with the required weight and everywhere spherical finite part over \(K\). At level \(2\) the inertia over \(K\) away from \(\ell\) factors through the action on \(\mu_2\), hence is trivial, with zero monodromy. At \(\ell\) use the crystalline ordinary flag. Its adjacent exponents differ by \(e>1\), so no monodromy is possible. The determinant is trivial by the argument for the diagonal characters, or by the spherical central character, its trivial infinity type and \(h_K=1\).
+
+The classical systems are \(1\oplus W|_{G_K}\). The twist \(W(-e)\) corresponds to a form of weight \(2e+1\) and bounded level. Indeed the conductor away from \(\ell\) is bounded by the inertia condition at \(2,3\), and the ordered flag at \(\ell\) has unramified twists and gap \(2e\). Their number is \(O(e)\) by the classical dimension formula. Including all conjugates is understood in that count.
+\newpage
+\dfmark{31}{Two places and one short relation}
+\sect{Two places and one short relation}
+Use geometric Frobenius at the unique primes over 3 and 2 of norms \(3,4\). Write \(t_3,t_4\) for the two normalized traces of a rank-three system. Put
+\[
+ R=3^e,\quad S=4^e,\quad a=R^2+R+1,\quad b=S^2+S+1.
+\]
+The differences \(D_3=a-Rt_3,\ D_4=b-St_4\) are algebraic integers. At every complex embedding \(|t_i|\le3\), so both are nonzero. These are unit multiples, up to sign, of the two differences in (J) at every good \(\ell\).
+
+Here are the normalization details. The algebraic rank-three representation before untwisting has Frobenius eigenvalues \(Q\alpha_i\), with \(\alpha_i\) the unitary Satake parameters at norm \(Q\). Its labeled weights are \(1-e,1,1+e\) in the convention where multiplying Frobenius by \(Q\) adds one. After multiplying by \(Q^{e-1}\), all slopes are nonnegative by crystalline comparison and weak admissibility. At other coefficient primes use compactness of the Galois image. This proves integrality of \(Q^e\alpha_i\). Purity gives \(|\alpha_i|=1\). Use the compatible systems theorem of Barnet-Lamb--Gee--Geraghty--Taylor and the algebraicity theorem of Clozel. These results also give Galois stability with the stated normalization.
+
+\subt{Integer cancellation}
+There are nonzero integers \(c,d\) and an absolute \(C\) for which
+\[
+ \max\{|c|R,|d|S,|ca+db|\}\le H=C\,S\sqrt R=C\,(\sqrt{48})^e .
+\]
+For large \(e\), sort the numbers \(ia+jb\), \(0\le i\le\lfloor H/R\rfloor,\ 0\le j\le\lfloor H/S\rfloor\). There are at least \(H^2/(RS)\) entries in an interval of length at most \(4HS\). A consecutive difference has size at most \(8RS^2/H\le H\) for \(C\ge 4\). Since \(H<a,b\) eventually, both differences of indices are nonzero. Enlarge \(C\) for small weights.
+
+Use \(D=cD_3+dD_4\) when nonzero. It costs at most \(7H\) in absolute value. If \(D=0\), use \(D_3\). Such a zero implies
+\[
+ |d|(S-1)^2\le |c|(R+1)^2,\qquad
+ \left|t_3-\frac{ca+db}{cR}\right|
+       \le 3\frac{|d|S}{|c|R}\ll (3/4)^e. \tag{I}
+\]
+Thus a one-place concentration estimate will suffice, with a center allowed to depend on \(e\).
+\newpage
+\dfmark{32}{The compact space and its local operator}
+\sect{The compact space and its local operator}
+The compact transfer used here is the simple generic case for the definite unitary group of the standard Hermitian lattice \(\OO_K^3\). Its infinity type has highest weight \((e-1,0,1-e)\). At split and inert places take the spherical members. At 3 the local parameter over \(K\) is unramified of determinant one. In the dual group normalize the inertia involution to the standard one by congruence of nonsingular symmetric forms. Frobenius then belongs to the special orthogonal group and has eigenvalues \(z,1,z^{-1}\). The corresponding unramified principal series uses the character of the first torus coordinate of value \(z\) on a uniformizer and trivial middle character. The Borel times the full lattice stabilizer is the group, by completing a primitive isotropic vector to a Witt basis. Thus there is a lattice-fixed vector. The simple global packet has trivial component group modulo the dual center, giving the required occurrence. For this transfer we invoke \href{https://hexagonmath.org/pdf/2611.00998v1\#page=4}{Mok--Zheng, \S4} and the inner-form packet theorem cited there. Here the determinant-one condition selects the positive middle sign.
+
+\subt{The dimension including the center}
+Every positive definite unimodular Eisenstein lattice of rank \(n\le3\) has a norm-one vector. Its real covolume is \((\sqrt3/2)^n\), and Blichfeldt's squared minimum bound is \(\sqrt3\,\Gamma(n+2)^{1/n}/\pi<2\). Splitting off lines gives one lattice class with stabilizer \(\Gamma_0=\mu_6^3\rtimes S_3\). Thus the relevant compact space is \(V_e^{\Gamma_0}\). Its dimension \(d_e\) satisfies
+\[
+ d_e=e^3/216+O(e).
+\]
+Indeed the character on a unitary element with eigenvalues \(z_i\) is
+\[
+ \Theta_e(g)=\det(g)^{1-e}
+       \prod_{i<j}\frac{z_i^e-z_j^e}{z_i-z_j},
+\]
+using the derivative at coincidences. The six scalar elements out of 1296 contribute the displayed main term. Each nonscalar contributes \(O(e)\). Distinct systems contribute independent vectors by simultaneous Hecke theory and strong multiplicity one, even if their eigenvalues at 3 agree.
+
+\subt{At the ramified prime}
+Write \(q=3,\ \pi=\sqrt{-3}\). Let \(B\) sum over self-dual neighbors whose intersection has index \(q\) in each lattice. We will prove that
+\[
+ T=(B+1)/q \quad\text{has eigenvalue}\quad t_3=1+z+z^{-1}.
+\]
+We give a local calculation so that neither the normalization nor the limiting mass of a single eigenvalue needs to be assumed.
+\newpage
+\dfmark{33}{A tree calculation at 3}
+\sect{A tree calculation at 3}
+For a self-dual local lattice \(L\), choose an isotropic line \([v]\) in its reduction modulo \(\pi\), and set
+\[
+ M=\{x\in L:\langle x,v\rangle\in\pi\OO_{K_3}\}.
+\]
+There are \(q+1\) such lines on the nonsingular conic. The dual is \(M^\#=L+\OO_{K_3}\pi^{-1}v\), with \(\pi M^\#\subset M\). The form \(\pi\langle\, ,\,\rangle\bmod\pi\) on \(M^\#/M\) is perfect alternating because \(\bar\pi=-\pi\). Its \(q+1\) lines give exactly the self-dual overlattices. Conversely any neighbor gives such an \(M\), since the line obtained from \(\pi L'\) in \(L/\pi L\) is isotropic and orthogonal to the intersection. These are all the vertices and edges needed in the component of \(L\) in the incidence graph.
+
+\subt{Why the component is a regular tree}
+Fix an isotropic vector \(u_0\). Use a Witt basis and measure height by the logarithm to base \(q\) of the size of the bottom-coordinate fractional ideal (maximum absolute value, \(|\pi|=q^{-1}\)). At any lattice choose the first basis vector \(u\) primitive on \(K_3 u_0\), with the other two vectors completing it to an integral Witt basis. This only shifts the height origin. Of the isotropic lines, \(q\) are transverse to \(u^\perp\). Each produces \(q\) other overlattices with bottom-coordinate ideal enlarged by \(\pi^{-1}\). The remaining line is \([u]\). Adjoining \(\pi^{-1}u\) to \(M\) reduces the height by one. The other \(q-1\) choices preserve height, since the added vector then has a unit bottom coordinate. Thus the two edges of a simple cycle at a self-dual vertex of maximal height would go to the same \(M\), a contradiction. The incidence graph in this component is the \((q+1)\)-regular tree.
+
+\subt{The eigenvalue}
+At the standard vertex, an Iwasawa decomposition with diagonal \((a,b,\bar a^{-1})\) gives height \(v_\pi(a)\). The normalized spherical section has value \(q^{-h}z^h\) at height \(h\), up to inverting \(z\). Indeed the square root of the modulus is \(|a|_{K_3}\), from the two root spaces of the unipotent radical. Summing the \(q^2,q-1,1\) neighbors of heights \(1,0,-1\) gives \(q(z+z^{-1})+q-1\). This proves the formula for \(T\). If \(A_{\rm tr}\) is full tree adjacency, then \(B=A_{\rm tr}^2-(q+1)\) on the self-dual vertices, so \(T=A_{\rm tr}^2/q-1\).
+\newpage
+\dfmark{34}{A uniform bound on the exceptional systems}
+\sect{A uniform bound on the exceptional systems}
+Let \(\mu\) denote the spectral measure of \(T\) at the root of the local tree. For a polynomial \(P\) of degree \(n\ge1\), with sum of absolute coefficient values \(\|P\|_1\), the compact space satisfies
+\[
+ \tr(P(T)\mid V_e^{\Gamma_0})=
+ d_e\int P\,d\mu + O\big(e C_0^n\|P\|_1\big). \tag{T}
+\]
+To check this, choose rational matrices for the finitely many neighbors of the standard lattice at 3 using the one-class result. Their other finite components preserve the standard lattice. A word in the matrices corresponds to a path of neighbors, each successive choice being transported by the preceding product. For a power of \(B\), take the trace by averaging over \(\Gamma_0\) on the full representation. A word returning to the base lattice belongs to \(\Gamma_0\) and contributes exactly \(d_e\). A nonreturning word cannot become scalar on multiplication by a member of \(\Gamma_0\). A norm-one scalar at the ramified place is a unit and would preserve the lattice.
+
+For words of length at most \(n\) the denominators of the matrices after this multiplication divide a fixed integer to power \(n\). All archimedean conjugates are unitary. The nonzero eigenvalue differences are bounded below by \(C^{-n}\), since multiplying them by the common denominator gives algebraic integers of bounded degree, with conjugates \(O(C^n)\). Apply the norm bound and the character formula. At most one eigenvalue pair coincides, so each nonreturning term is \(O(eC^{O(n)})\). Summation over exponentially many paths and expansion of \((B+1)/q\) prove (T).
+
+\subt{A polynomial majorant with a moving center}
+For full adjacency the forward resolvent obeys \(h=1/(s-qh)\), \(h\sim1/s\), and the root resolvent is \(1/(s-(q+1)h)\). Stieltjes inversion gives density
+\[
+ \frac{(q+1)\sqrt{4q-x^2}}{2\pi((q+1)^2-x^2)}
+ \quad (|x|<2\sqrt q)
+\]
+and zero elsewhere, with no poles on the physical branch. Under \(x=2\sqrt q\cos\phi\), \(T\) has value \(1+2\cos(2\phi)\), with bounded angular density. Thus an interval of length \(O((3/4)^e)\) meeting the tempered spectrum pulls back in \(\theta\in[0,\pi]\), \(T=1+2\cos\theta\), to an interval of length \(O((3/4)^{e/2})\), uniformly even at an endpoint.
+\newpage
+\dfmark{35}{Finishing the height estimate}
+\sect{Finishing the height estimate}
+Choose \(\theta_0\) in this preimage, omitting the argument if it is empty. Put
+\[
+ F_N(u)=N^{-2}\left|\sum_{j=0}^{N-1}\exp(iju)\right|^2,\qquad
+ P_N(1+2\cos\theta)=
+ \big(F_N(\theta-\theta_0)+F_N(\theta+\theta_0)\big)^2 .
+\]
+The sum before squaring is a real polynomial in \(\cos\theta\) by the cosine addition formula. The square is therefore nonnegative on the entire real line, including any nontempered spectrum of the compact space. The degree is at most \(2N\), and the coefficient norm is at most \(C_1^N\) by the Chebyshev recurrence. Since \(0\le F_N\le1\) and its period integral is \(2\pi/N\), the bounded angular density gives \(\int P_N\,d\mu\ll1/N\), uniformly in the center. For \(N=\lfloor c_0\log e\rfloor\) and sufficiently large \(e\), the polynomial is bounded below by an absolute positive constant on the entire preimage.
+
+The operator \(T\) is self-adjoint by symmetry of the neighbor relation. Applying (T) with \(c_0>0\) sufficiently small bounds the dimension belonging to the interval in (I) by
+\[
+ O(d_e/N+eC_2^N)=O(e^3/\log e).
+\]
+This bounds the number of exceptional systems, counting conjugates separately.
+
+\subt{The global integer}
+For each rank-three system take \(D\) if it is nonzero and \(D_3\) otherwise. For the \(O(e)\) classical systems always take \(D_3\), with \(t_3\) now the trace of \(1\oplus W|_{G_K}\). Its integrality after clearing follows from the classical Hecke polynomial, or the same crystalline comparison for the restricted system. The local trace at 3 is the sum of the two unramified eigenvalues over \(K_3\) and 1. The branch decision \(D=0\) is Galois invariant. The resulting product \(P\) is a nonzero rational integer. By (J) and the excluded-prime calculation, \(|K_{2e}(\Z)|\mid P^2\). Hence
+\[
+ \begin{aligned}
+ \log |K_{2e}(\Z)|
+ &\le 2 d_e\big(e\log\sqrt{48}+O(1)\big)
+       +O(e^4/\log e)\\
+ &\le \frac{\log\sqrt{48}}{108}e^4+O(e^4/\log e).
+ \end{aligned}
+\]
+This is (H) upon taking \(e=2m\). In particular the height saving is independent of any conjectural independence of Hecke eigenvalues. It uses the stronger internal input (J), the compact realization and the indicated purity and integrality comparisons.
+\newpage
+\dfmark{36}{Where the arithmetic paper enters}
+\sect{Where the arithmetic paper enters}
+\subt{Which part uses a numerical bound?}
+In the \href{https://github.com/leanprover-community/riemann-hypothesis/tree/original}{original archive}, the nonpositive tangent calculation reaches \arch{LevelCohomology/ExistsAb}{ExistsAb}, lines 76--78, through \arch{UnitaryThreeGroups/BlochKatoNonpositiveWeight}{BlochKatoNonpositiveWeight}, \arch{LevelCohomology/FdAdjoinRange}{FdAdjoinRange} and \arch{LevelCohomology/IntIffNorm}{IntIffNorm}. It takes the finiteness component of \texttt{lemmaK}. Finiteness over the single field \(K\) suffices here. Improving the exponent of the global torsion estimate in \pnote{406-L451}{\S\S10--11 of our paper} does not change (J).
+
+The two signs have complementary uses. The character calculation in \pnote{234-L245}{\S5} explains the integral direct sum at odd primes. The relative formula discussed in \pnote{399-L400}{\S9} can be used in its precise abelian CM form from \href{https://jvoight.github.io/articles/higherrel-062618.pdf\#page=4}{Voight, Proposition 1.3 and the following paragraph}. With \(n=e+1\), the relative order is
+\[
+ \frac{|K_{2e}(\OO_K)|}{|K_{2e}(\Z)|}
+ =\frac{2\cdot3^{1+v_3(n)}}4\, |L(1-n,\chi_{-3})|.
+\]
+Thus (J) bounds the rational length after subtracting the known local valuation of this factor. The same comparison at \(n=2e+1\) tests the minus-group vanishing in (C). This is an application to multiplicities in a fixed weight. Independently, \pnote{130-L169}{\S2} bounds the frequencies of large lengths at fixed primes over intervals. It gives no uniform estimate for one very large valuation at a weight approaching a \(p\)-adic zero.
+
+\subt{What was checked}
+The linked source files specify the deformation problems, intermediate lemmas and quantifiers used here. The account follows the original branch, including the global pro-modularity and adjoint inputs. The relative relation count, graded calculation and local arguments explain how these inputs imply the result. There is no replacement here for the large automorphy and patching constructions or an independent certification of their foundations. For comparison see \href{https://github.com/arhamzahid235711/alpoge-rh-exposition/blob/main/partI/sections/23-appL.tex}{Zahid, Appendix L}, \href{https://github.com/arhamzahid235711/alpoge-rh-exposition/blob/main/partI/sections/24-appM.tex}{Appendix M} and \href{https://hexagonmath.org/pdf/2611.01087v1\#page=25}{Eto, Proposition 7.6}.
+
+{\small For the degree-two comparison see \href{https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.VI.pdf}{Weibel, VI.8--9} and \href{https://arxiv.org/pdf/2101.06695}{Lim, \S3.3}. For the height argument see \href{https://annals.math.princeton.edu/wp-content/uploads/annals-v179-n2-p03-p.pdf}{Barnet-Lamb--Gee--Geraghty--Taylor, Theorem 2.1.1}, Clozel, \emph{Motifs et formes automorphes}, Th\'eor\`eme 3.13, \href{https://arxiv.org/pdf/1409.3731}{Kaletha--M\'inguez--Shin--White, Theorem 5.0.5}, and \href{https://hexagonmath.org/pdf/2611.00998v1}{Mok--Zheng, \S\S2--5}. The simultaneous minima, criterion (C) and estimate (H) are proposed deductions in this note.}
+\end{document}

@@ -1,0 +1,488 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.95in,top=0.90in,bottom=0.95in,headheight=14pt,headsep=19pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,xcolor,fancyhdr}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={The graded intersection lemma},pdfauthor={Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger}]{hyperref}
+\definecolor{teal}{HTML}{096767}
+\definecolor{ink}{HTML}{18334A}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\linespread{1.02}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal} COMMUTATIVE ALGEBRA\enspace / \enspace PROOF AUDIT}
+\fancyhead[R]{\small\sffamily\color{ink}3 DECEMBER 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}The graded intersection lemma}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\sect}[1]{\section*{\color{ink}\sffamily #1}}
+\newcommand{\subt}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathbb A}\newcommand{\F}{\mathbb F}
+\newcommand{\GL}{\mathrm{GL}}\newcommand{\OO}{\mathcal O}
+\newcommand{\U}{\mathrm U}\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Aut}{\operatorname{Aut}}\newcommand{\len}{\operatorname{length}}
+\newcommand{\cP}{\mathcal P}\newcommand{\cF}{\mathcal F}
+\newcommand{\grhpath}{https://github.com/leanprover-community/riemann-hypothesis/blob/original/src/Development/AutomorphicArithmetic/AutomorphicVarieties/}
+\newcommand{\arch}[2]{\href{\grhpath#1.lean}{\texttt{#2}}}
+\newcommand{\dense}[2]{\arch{ModularityArgument/ThresholdArguments/DenseThresholdCases/#1}{#2}}
+\newcommand{\refitem}[2]{\par\noindent\hangindent=1.9em\hangafter=1\makebox[1.9em][l]{\textbf{#1}}#2\par}
+\newcommand{\hv}[1]{\arch{HeightAndVanishing/#1}{#1}}
+\newcommand{\pnote}[2]{\href{https://github.com/zwanzigerc/grh-arithmetic-torsion/blob/main/arithmetic-torsion-research-note.tex\#L#1}{#2}}
+\newcommand{\Ks}{\mathcal K}
+\newcommand{\Sel}{\operatorname{Sel}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\sa}{\mathfrak S}
+\newcommand{\twr}{\Q(\zeta_{2^{a+2}})^+}
+
+\newcommand{\Nm}{\operatorname{N}}
+\newcommand{\ch}{\operatorname{char}}
+\newcommand{\HH}{\mathrm H}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\core}{\operatorname{cor}}
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\dnote}[2]{\href{\grhpath ModularityArgument/ThresholdArguments/DenseThresholdCases/#1.lean}{\texttt{#2}}}
+\newcommand{\pgr}[1]{\par\smallskip\textbf{#1}\enspace}
+\newcommand{\nextpg}[2]{\newpage\pdfbookmark[1]{#2}{part#1}\sect{#1\enspace #2}}
+\newcommand{\ad}{\operatorname{Ad}}
+\newcommand{\NmE}{\operatorname{N}_{E/\Q}}
+\newcommand{\mz}[1]{\href{https://hexagonmath.org/pdf/2611.00998v1}{Mok--Zheng, #1}}
+\newcommand{\lp}[1]{\href{https://hexagonmath.org/pdf/2611.01064v1}{Pintar, #1}}
+\newcommand{\gm}[1]{\arch{CommutativeAlgebra/GradedModulesLength/#1}{#1}}
+\begin{document}
+\pdfbookmark[1]{Audit findings}{start}
+{\sffamily\bfseries\color{ink}\fontsize{23}{27}\selectfont
+The graded intersection lemma\par}
+{\color{teal}\large An independent proof in two degrees and the integral shortcut\par}
+{\normalsize Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger\par}
+\medskip
+This audit concerns the passage from the linearized equations at the
+split point to a sum over mixed characteristic-zero orbits. It compares
+\emph{Greenberg's deformation problem I}, pp.~22--26, the first
+\emph{Three characters} draft, pp.~5--6 and 10, and
+\emph{Hecke congruences at every depth}, pp.~3--6, against the original
+\arch{CommutativeAlgebra/OrbitVanishingLocal}{LemmaM} and
+\arch{CommutativeAlgebra/ResMapBijective}{cotLen} definitions.
+
+\subt{Verdict}
+The factor-two inequality holds under the stated general hypotheses.
+Pages 2--7 give a proof from those hypotheses. One can discard the
+third grading. Record the extra equation as a single generator of
+bidegree \((2,1)\). Its presence requires one adjustment to the
+positivity argument. At a mixed orbit a transverse slice and a
+squarefree monomial filtration control multiplicities.
+
+For the integral chart of the rational application there is a shorter
+proof. It gives the inequality with coefficient one. The main input
+is the scalar argument in the latest Hecke note. A forward Koszul
+map computes the image of the kernel under augmentation. See page 8
+and the revised \emph{Three characters}, pp.~6 and 10--12.
+
+\subt{What survives the audit}
+\small
+\begin{tabular}{@{}p{.265\linewidth}p{.695\linewidth}@{}}
+\textbf{Claim}&\textbf{Finding and reason}\\[3pt]\hline
+Split cotangent & Checked. Saturation removes only torsion. Rank and
+Smith coordinates follow from the generic chart and spanning.\\[5pt]
+Support & Checked. The vanishing at the two axes can be tested
+separately on finite-dimensional fibres. See pp.~4--5.\\[5pt]
+Euler comparison & Checked. Page 6 supplies the zero-section argument
+and the order in which to make cuts. Regularity at the first cut
+cannot simply be dropped.\\[5pt]
+Mixed multiplicity & Checked. The slice works even with stabilizer
+\(\mu_2\). Omitting rigidity gives an actual counterexample on p.~9.\\[5pt]
+Coefficient one & Checked for the integral presentation. No claim for
+a mere generic chart. No signs, trace generation or Hecke theory
+are used in this calculation.
+\end{tabular}
+\normalsize
+\vfill
+{\footnotesize\color{ink}Scope of verification. This is a mathematical proof and source comparison.
+The original Lean build was not replayed. The global deformation, automorphy
+and Selmer-vanishing theorems remain external inputs to the application.}
+
+\nextpg{1}{Exact statement of the general lemma}
+Let \(O\) be a complete DVR of characteristic zero, with uniformizer
+\(\pi\), fraction field \(K\), algebraic closure \(\bar K\) and
+\(v(\pi)=1\). Let \(A=\bigoplus A_j\) be a commutative graded
+\(O\)-algebra, generated over \(B=A_0\) by finitely many elements of
+weights \(\pm1,\pm2\). Let \(B\) be complete Noetherian local with
+the same residue field as \(O\) via the local structure map. Let
+\(x:A\to O\) be an augmentation killing all nonzero weights.
+Put \(\mathfrak b=\ker x\) and \(L=(\mathfrak b/\mathfrak b^2)_{\rm tf}\),
+where the subscript removes \(O\)-torsion.
+
+\subt{The chart and the equations}
+We assume a weight-preserving map from \(A\) to a power series ring
+over \(K\), with constant term \(x\), whose linear part identifies
+\(L\otimes K\) with the coordinate cotangent space. The coordinates
+and a list of homogeneous equations generating \(I\subset\mathfrak b\)
+have these counts, with \(r\ge1\) and the other parameters nonnegative.
+\[
+\begin{array}{c|ccccc}
+ j&-2&-1&0&1&2\\ \hline
+ \text{coordinates}&s&r&m&r'+1&s'+1\\
+ \text{equations}&s&r+1&m&r'&s'\\
+ \text{names}&G&F&Z&E&E'
+\end{array}
+\]
+The differentials of \(G,F,Z\) span their respective weight spaces
+over \(K\). Set \(C=L_{-1}/\sum_i O\,dF_i\). These are the chart
+and spanning requirements of \texttt{M1}. In the archive,
+\texttt{satSq} consists of elements with a nonzero \(O\)-multiple
+in \(\mathfrak b^2\). It lies in \(\mathfrak b\), so the stated
+lattice and index agree with \texttt{cotLat} and \texttt{cotLen}.
+
+\subt{The geometric hypotheses}
+All points here are \(\bar K\)-points of \(A/I\). A fixed point
+kills both signs, a one-sided point kills exactly one sign, and
+a mixed point kills neither.
+\begin{itemize}\setlength\itemsep{1pt}
+\item[\textbf{M2}] \(B/(I\cap B)\) is finite over \(O\).
+\item[\textbf{M3}] Over the invariant values of a fixed point other
+than \(x\), the two kinds of one-sided point cannot both occur.
+\item[\textbf{M4}] At each mixed point the tangent dimension is at most one.
+\item[\textbf{M5}] \(a\in B\) has \(x(a)=0\) and is nonzero at every mixed point.
+\end{itemize}
+There are finitely many mixed orbits under weight scaling and
+\[
+               \boxed{\ \len_O C\le 2\sum_{\xi}v(a(\xi)).\ }              \tag{G}
+\]
+Take one representative of each orbit. Additional representatives
+only increase the right side because the values are integral by M2.
+
+\nextpg{2}{Replace the third grading by one generator}
+The lattice \(L\) is finite free. Indeed \(A\) is Noetherian, the
+augmentation quotient is \(O\), and we took the torsion-free
+quotient. Smith reduction on the \(F\)-list gives
+\[
+ dF_i=\pi^{c_i}dy_i\ (1\le i\le r),\qquad dF_*=0,\qquad
+                        \len_O C=\sum_i c_i .
+\]
+Here \(y_i\in A_{-1}\) lift an integral basis. Over \(K\) eliminate
+the \(m\) weight-zero coordinates by the equations \(Z\), using the
+formal implicit function theorem. The solution has weight zero by
+uniqueness. Denote the resulting chart by \(\phi\). Linear parts in
+all remaining weights still span. If \(\phi(a)=0\), add \(bF_1\)
+with \(b\in A_1\) having nonzero linear part. This changes no solution
+value and makes the image nonzero in the power series domain.
+
+\subt{The construction}
+Put \(U=A_{-2}\), \(V=A_2\), \(D=UV\subset B\), using products
+of \(B\)-submodules in \(A\). We have \(A_{-2n}=U^n\) and
+\(A_{2n}=V^n\). Indeed pair the weight-one letters of each sign
+in any monomial of even weight. If both counts are odd, first
+remove one opposite pair. Then pair off the weight-two factors
+of opposite sign. Only factors of the desired sign remain.
+Weight pieces are finite over \(B\), by the same argument with
+one unpaired letter for odd weights.
+
+Use formal tags \(u,v\) and form the bigraded subalgebra
+\[
+ \mathcal R=B[Uu,Vv,h]\subset A[u,v],\qquad h=F_*^2u^2v .
+\]
+Let \(P\) be its image under \(\phi\) on the coefficients. Cut by
+the following list \(\mathcal T\), using the same names for images.
+\[
+       \underbrace{F_i^2u,\ G_bu}_{r+s},\qquad
+       \underbrace{E_j^2v,\ E'_cv}_{r'+s'},\qquad
+       \underbrace{h}_{(2,1)} .
+\]
+We adjoin \(h\) explicitly. No claim that \(F_*^2\in U^2V\)
+integrally is involved. In chart coordinates count negative and
+positive weight units separately. Since \(\phi(F_*)\) has no
+linear term, it starts at bidegree at least \((2,1)\) in these units.
+Its square therefore has at least \((4,2)\), exactly the lower
+bound required of the tag \(u^2v\).
+
+The quotient by the last section is standard bigraded, meaning
+generated in degrees \((1,0),(0,1)\) over degree zero. This
+observation drives both the support and positivity arguments.
+
+\nextpg{3}{Finite support without a projective argument}
+Set \(M_{ij}=(P/(\mathcal T))_{ij}\). All statements about large
+degrees mean that \(i\) and \(j\) are independently sufficiently large.
+After killing \(h\), each piece is a quotient of \(U^iV^j\).
+For \(i\ge2,j\ge1\) the extra relation also gives
+\[
+          (F_*^2u)(\alpha u)(\beta v)=h(\alpha\beta)=0
+               \quad(\alpha\in U,\ \beta\in V).
+\]
+Thus \(F_*^2u\) kills the remaining products of degree \((i-1,j)\).
+This is the identity that makes the compressed grading work.
+
+\subt{A uniform annihilator}
+The ideal \(I\cap B\) is generated by \(Z\) and by \(fg\) for
+each nonzero-weight equation \(f\) and \(g\) of opposite weight
+of the same magnitude. The \(Z\)'s vanish in \(P\). For \(f\)
+of weight \(-2\), \(fg\) kills \(M_{ij}\) by replacing a factor
+\(\alpha u\) with \((fu)(g\alpha)\). For weight \(-1\), do this
+with \(f^2,g^2\), using the displayed identity for \(F_*\).
+The positive cases interchange the axes. Since \(B\) is Noetherian,
+a fixed power of \(I\cap B\) kills these pieces. Each is finite over
+\(B\), hence finite over \(O\) by M2 and the filtration by that ideal.
+
+\subt{Excluding \(D=0\)}
+Work over a geometric generic character \(\sigma\) of
+\(B/(I\cap B)\) killing \(D\). The fibre of \(M_{ij}\) is a quotient
+of the tensor product of the two indicated pieces
+\[
+ \left((\bigoplus_{n\ge0}U^n)\otimes_{B,\sigma}\bar K
+             \big/(G,F_1^2,\ldots,F_r^2,F_*^2)\right)_i,\qquad
+ \left((\bigoplus_{n\ge0}V^n)\otimes_{B,\sigma}\bar K
+             \big/(E^2,E')\right)_j .
+\]
+Each direct sum has its own ordinary grading. The assertion follows
+by multiplication, including the extra relation above.
+If a factor has nonzero pieces arbitrarily high, its degree-one
+ideal is not nilpotent. By the Nullstellensatz the corresponding
+affine scheme has a point off its vertex.
+
+A point of the first kind gives a negative one-sided solution.
+Indeed the nonpositive even algebra is \(\bigoplus U^n\).
+Extend to all nonpositive weights by integrality, since odd elements
+have squares of even weight. This extension can be made over \(\sigma\)
+by lying over and algebraic closedness. Set positive weights to zero.
+For weights \(t>0,-t-b\) with \(b\ge0\), the product has square in
+\(D^t U^b\), so this prescription respects multiplication.
+The positive case is symmetric.
+
+\nextpg{4}{The mixed fibre is a single orbit}
+Setting both signs to zero gives a fixed point over \(\sigma\) by the
+same product calculation. Thus M3 excludes simultaneous survival of
+the two factors unless \(\sigma=x|_B\). There, a negative one-sided
+point kills \(A_{-1}\). Indeed the \(F\)-differentials span rationally
+and every product in \((\mathfrak b^2)_{-1}\) has a factor of
+nonnegative weight in \(\mathfrak b\). Next the same argument with
+\(G\) kills \(A_{-2}\), since products of two weight \(-1\) factors
+now vanish too. Thus one factor eventually vanishes in all cases.
+There are only finitely many characters. Nakayama over the generic
+Artin components excludes \(D=0\) from the support for large \(i,j\).
+
+\subt{A slice instead of an orbit-closure argument}
+At any geometric generic component with \(D\ne0\), take
+\(\alpha\in U,\beta\in V\) with \(\alpha\beta\) a unit there.
+Write \(R\) for \(A/I\) after base change to \(\bar K\) and
+selection of this degree-zero local factor. It is nonzero since
+the degree-zero summand splits. The unit \(\beta\) of weight 2
+identifies degree \(j\) with degree \(j+2\). The slice
+\(T=R/(\beta-1)\) is a finite-dimensional algebra whose even and
+odd parts are \(R_0,R_1\), by this periodicity. At every point of
+the slice the orbit tangent has derivative \(2\) on \(\beta\).
+By M4 the tangent of the slice is zero. Hence it is reduced.
+Its even part is local and reduced, so \(R_0=\bar K\).
+Any nonzero odd element squares to a nonzero scalar and spans the
+odd part. The slice is one point or two points exchanged by \(-1\).
+All points can be scaled onto it. Thus there is one orbit and at
+most one dimension in any weight.
+
+\subt{The multiplicity after squaring}
+After inverting \(\alpha\beta\), the tagged ring is the polynomial
+ring on \(\alpha u,\beta v\) over the localized invariant ring.
+Indeed \(U=B\alpha,V=B\beta\) there, and \(h\) is a multiple of
+\((\alpha u)^2(\beta v)\). In high degrees the section quotient
+is therefore the invariant part of \(A/I^{[2]}\), or a quotient of it
+after passing to \(P\). Here \(I^{[2]}\) squares just the individual
+weight \(\pm1\) equations. To see the identification, divide each
+tagged equation by its tag in these coordinates, including \(h\),
+whose coefficient is \(F_*^2/(\alpha^2\beta)\). These generate the
+invariant part of the squared ideal since \(\alpha,\beta\) are units.
+A power of \(I\) lies in \(I^{[2]}\), so the same local factors apply.
+Filter by the ideal of the \(r+1+r'\) odd equations. Successive
+quotients are images of copies of \(R\) shifted by squarefree
+products of these equations. Each contributes at most one in
+weight zero. Thus every geometric multiplicity is at most
+\(2^{r+1+r'}\).
+
+\nextpg{5}{Euler lengths and the order of the cuts}
+For a finite bigraded module \(Q\) and a list \(L'\) of homogeneous
+sections let \(\chi_{L'}(Q)_{ij}\) be the alternating length of
+the degree-\((i,j)\) Koszul homology, using \(H_0\) with positive sign.
+Use this only if \(Q/L'Q\) has finite length in high degrees.
+These lengths may be taken over \(B\) or \(O\) because the residue
+fields agree.
+
+\subt{Admissibility and positivity}
+The condition is inherited by subquotients and holds for all the
+Koszul homology modules. Indeed put
+\(H=(Uu)(Vv)+(h)\) as an ideal in \(\mathcal R\).
+A finite module vanishes in high bidegrees exactly when killed by a
+power of \(H\), by counting monomial degrees. The high-degree tail
+is a finite submodule, so the finite-length condition is equivalent
+to nilpotence of \(\mathfrak m_B H\) on \(Q/L'Q\). This is a support
+condition. Koszul homology is supported on
+\(\operatorname{Supp}Q\cap V(L')\). Long exact sequences give additivity.
+
+We claim eventual nonnegativity when \(h\) is a listed section or
+kills the module. Use a homogeneous prime filtration and induction
+on the list length. On a prime quotient where \(h\) survives, cut it
+first. It is regular and the quotient is standard bigraded. When
+\(h\) is zero the prime quotient is already standard. If either
+direction is absent all high pieces vanish. Otherwise every required
+degree has a nonzero element. A nonzero section is regular on the
+domain. If a section is zero, the remaining list already has finite
+high lengths. The Euler length is then the backward difference of
+its Euler length in the section degree. Replacing the zero by any
+nonzero element of that degree gives the same difference by the
+exact multiplication sequence, and induction applies to the quotient.
+This includes degree zero, with replacement 1.
+
+\subt{Comparison with a determinant}
+Suppress the indices on Euler lengths. By M5 the quotient
+\(M_{ij}/aM_{ij}\) has finite length in large degrees.
+The scalar \(a\) is regular on the chart image \(P\), a domain.
+In the reverse order cut \(h\) first, then the other sections.
+At each cut the Euler length is the quotient contribution minus the
+shifted annihilator contribution for the remaining sections, by the
+two-row Koszul spectral sequence. The latter is nonnegative. Hence
+\[
+ \chi_{\mathcal T}(P/aP)=\chi_{\mathcal T,a}(P)
+ \le \chi_a(M_{ij})=\sum_\xi m_\xi v(a(\xi)).
+\]
+For the last equality torsion cancels between kernel and cokernel.
+The determinant on the free quotient counts the geometric
+multiplicities \(m_\xi\) from page 5, including nilpotents.
+
+\nextpg{6}{The integral lower bound}
+In degree \((i,j)\) each term of \(P\) has at least \(2i\) negative
+and \(2j\) positive weight units. Retain just bidegree \((2i,2j)\)
+in the coordinates. These maps are multiplicative, and \(B\) acts
+there through \(x\). This gives a graded quotient \(P/aP\to N\)
+onto a subring of a tagged polynomial ring over \(K\).
+
+Each \(N_{ij}\) is finite free over \(O\). Its rank is the full number
+of monomials of these degrees. Indeed the linear parts span over
+\(K\). In weight two of either sign one first obtains all products
+of two weight-one linear forms, then subtracts such products from
+the leading forms for weight-two coordinates. This supplies every
+generator in bidegrees \((2,0),(0,2)\) in weight units. Grouping
+in pairs gives the assertion for every \(i,j\). The \(h\)-terms may
+enlarge the lattice but cannot change its rank.
+
+\subt{Extracting the Smith valuations}
+In \(N\) the section \(F_i^2u\) equals \(\pi^{2c_i}y_i^2u\), using
+leading images. Write \(z=y_i^2u\) there. For \(b>0\) the sequence
+\[
+ 0\to N/zN\xrightarrow{\ \pi^b\ }N/(\pi^b z)N\to N/\pi^b N\to0
+\]
+is exact since \(N\) is torsion-free. Both \(z\) and \(\pi^b z\)
+are regular. With \(b=2c_i\), replacing \(\pi^b z\) by \(z\)
+therefore removes \(b\) times the Euler length of the remaining
+sections on \(N/\pi N\), by its \(\pi\)-filtration. All quotients
+in this step inherit the support condition. The last section \(h\)
+is retained. Skip \(c_i=0\).
+
+Put \(f_{a,b}(n)=[t^{2n}](1-t)^{-a}(1-t^2)^{-b}\).
+The Hilbert function of \(N/\pi N\) is
+\(f_{r,s}(i)f_{r'+1,s'+1}(j)\). For large \(n\),
+\[
+ \Delta^{a+b-1} f_{a,b}(n)=[t^{2n}](1+t)^a/(1-t^2)=2^{a-1}
+                       \qquad(a\ge1).
+\]
+The remaining Koszul terms give the differences
+\(\Delta_i^{r+s-1}\Delta_j^{r'+s'}\Delta_{(2,1)}\).
+After the first difference power, the first factor is constant,
+so the last difference acts as \(\Delta_j\). The multiplier is
+\(2^{r-1+r'}\). Positivity after stripping, and on the kernel
+of \(P/aP\to N\), now give
+\[
+ 2^{r+r'}\sum_i c_i\le\chi_{\mathcal T}(N)
+ \le\chi_{\mathcal T}(P/aP)\le 2^{r+1+r'}\sum_\xi v(a(\xi)).
+\]
+Division proves (G). No flatness of the invariant algebra was used.
+
+\nextpg{7}{The shorter proof for the rational application}
+Keep the same counts. Assume the ambient ring is the finite-weight
+part of a formal power series ring over \(O\), and that the weight-zero
+Jacobian is invertible over \(O\). Eliminate weight zero. The revised
+\emph{Three characters}, Appendix A, explains why the ordinary local
+conditions at good primes give these properties. They do not follow
+from the definition of \texttt{SmoothPt} alone.
+
+Let \(X\) be the negative variables and \(Y\) the positive ones.
+Write the negative equations as \(\mathcal M X\). Let \(J\) be the
+kernel of evaluation on all mixed orbits inside \((A/I)_0\).
+The precise scalar statement needed is
+\[
+ x(J)=I_{\#X}(\mathcal M(0))=(\pi^{\len C+b}),\qquad
+ b=\len_O(L_{-2}/\langle dG\rangle).
+\]
+Here \(I_{\#X}\) means the ideal of maximal minors. The minor omitting
+a weight \(-2\) row has zero constant term. The other minors have
+weight zero and vanish whenever \(X\ne0\), giving one containment.
+For the converse we checked the argument in \emph{Hecke congruences
+at every depth}, pp.~3--6, with two simplifications.
+
+\subt{Two shorter steps}
+First, in the top coordinate local cohomology, every inverse polynomial
+\(z\) killed by the equations is killed by all \(X_i\).
+Choose a square submatrix \(M'\) with \(\det M'(0)\ne0\). Applying
+its adjugate gives \(\det(M') X_i z=0\). This determinant acts invertibly
+after inverting \(\pi\) on the finite coordinate truncation containing \(z\).
+The module is \(O\)-free. This forces the connecting term in
+Mayer--Vietoris to have weight at most \(-4\).
+
+Second, for augmentation one may set \(Y=0\) and map the Koszul
+complex of the equations directly to the coordinate complex on \(X\).
+Send each negative row to its row of \(\mathcal M(X,0)\).
+The only surviving support fractions are \(1/\prod X_i\) wedged
+with all negative rows except one of weight \(-1\). Their images
+are the constant minors times the coordinate generator.
+The complete argument appears in Appendices B--C of the revision.
+
+\subt{Consequence}
+The product polynomial over the geometric mixed orbits,
+\(P(T)=\prod_\xi(T-a(\xi))\), belongs to \(O[T]\) by M2 and Galois
+invariance. Thus \(P(a)\in J\) yields
+\[
+                  \len C+b\le v(P(0))=\sum_\xi v(a(\xi)).
+\]
+Only the unsigned scalar image is used. Neither the signed quotient
+nor generation by trace functions is part of this proof.
+
+\nextpg{8}{Stress tests and limits of the conclusion}
+Take the finite-weight subring of \(O[[x,y,z]]\) with weights
+\((-1,1,2)\), put \(t=xy,\ w=x^2z\), and impose
+\[
+             x(t-\pi^c)^d=0,\qquad xw=0,\qquad c,d\ge1.
+\]
+This has precisely the required table with \(r=1\) and
+\(s=r'=s'=m=0\). The weight-one module is generated over the
+invariants by \(y,xz\), so the invariant ring of solutions is
+\[
+        O[[t,w]]/\bigl((t,w)((t-\pi^c)^d,w)\bigr).
+\]
+It is finite over \(O\), and the only fixed point is the origin.
+The two linearized negative equations have coefficients
+\((-\pi^c)^d,0\), giving \(\len C=cd\). There is one geometric
+mixed orbit, with \(t=\pi^c,w=0\), separated by \(a=t\).
+
+\subt{A sharp test and a counterexample}
+For \(d=1\) this orbit is rigid modulo scaling. On \(x\ne0\)
+the equations say \(t=\pi^c,w=0\), leaving the unit \(x\) free.
+Thus the integral estimate is attained with equality. The invariant
+ring has nonzero torsion \(w\) killed by \(\pi^c\), as seen also
+by mapping \(t\) to zero and \(w\) to a square-zero variable
+modulo \(\pi^c\). The proof correctly tolerates that torsion.
+
+For \(d=3\) the very same set of orbits and values of \(a\) would give
+\(3c\le2c\) if M4 were dropped. Here the local equation on the
+slice is \((t-\pi^c)^3=0\), and the tangent has a transverse
+direction. All the other hypotheses still hold. Thus classifying
+the points alone cannot justify the inequality.
+
+\subt{Two tempting shortcuts that fail}
+Simply treating \(F_*^2\) as an ordinary negative section loses the
+lower estimate. In the minimal table above the leading Hilbert
+function is \(j+1\). The extra difference \(\Delta_i\) would give
+zero, whereas \(\Delta_{(2,1)}\) gives one.
+
+Dropping all squares also requires a new positivity argument.
+For \(k[X,Y]\) in degrees \((2,0),(0,2)\), a zero Koszul section
+of degree \((0,1)\) gives Euler characteristic \(-1\) in every
+large bidegree with first index even and second index odd.
+This refutes unsmoothed positivity in that proposed proof.
+It does not show that two is the optimal constant in (G).
+\end{document}

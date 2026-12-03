@@ -1,0 +1,1177 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.96in,top=0.92in,bottom=0.95in,headheight=14pt,headsep=19pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,xcolor,fancyhdr}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.89]{helvet}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={Relative discriminants and the cubic target},pdfauthor={Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger}]{hyperref}
+\definecolor{teal}{HTML}{096767}
+\definecolor{ink}{HTML}{18334A}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\linespread{1.02}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal} ARITHMETIC\enspace / \enspace RESEARCH NOTE}
+\fancyhead[R]{\small\sffamily\color{ink}DECEMBER 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Relative discriminants and the cubic target}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\sect}[1]{\section*{\color{ink}\sffamily #1}}
+\newcommand{\subt}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathbb A}\newcommand{\F}{\mathbb F}
+\newcommand{\GL}{\mathrm{GL}}\newcommand{\OO}{\mathcal O}
+\newcommand{\U}{\mathrm U}\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Aut}{\operatorname{Aut}}\newcommand{\len}{\operatorname{length}}
+\newcommand{\cP}{\mathcal P}\newcommand{\cF}{\mathcal F}
+\newcommand{\grhpath}{https://github.com/leanprover-community/riemann-hypothesis/blob/original/src/Development/AutomorphicArithmetic/AutomorphicVarieties/}
+\newcommand{\arch}[2]{\href{\grhpath#1.lean}{\texttt{#2}}}
+\newcommand{\dense}[2]{\arch{ModularityArgument/ThresholdArguments/DenseThresholdCases/#1}{#2}}
+\newcommand{\refitem}[2]{\par\noindent\hangindent=1.9em\hangafter=1\makebox[1.9em][l]{\textbf{#1}}#2\par}
+\newcommand{\hv}[1]{\arch{HeightAndVanishing/#1}{#1}}
+\newcommand{\pnote}[2]{\href{https://github.com/zwanzigerc/grh-arithmetic-torsion/blob/main/arithmetic-torsion-research-note.tex\#L#1}{#2}}
+\newcommand{\Ks}{\mathcal K}
+\newcommand{\Sel}{\mathcal S}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\sa}{\mathfrak S}
+\newcommand{\twr}{\Q(\zeta_{2^{a+2}})^+}
+
+\newcommand{\guide}[2]{\par\noindent\makebox[3.8em][l]{\color{teal}\sffamily\bfseries #1}{\small #2}\par}
+\newcommand{\dfmark}[2]{\pdfbookmark[1]{#2}{pg#1}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Nm}{\operatorname{N}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\begin{document}
+{\sffamily\bfseries\color{ink}\fontsize{23}{27}\selectfont
+Relative discriminants and the cubic target\par}
+{\color{teal}\large A sign-sensitive intersection calculation for Greenberg's problem\par}
+{\normalsize Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger\par}
+\medskip
+Put \(e=2m\), \(A_m=K_{4m}(\Z)\), \(L(m)=\log|A_m|\).
+The target is \(L(m)\ll_\epsilon m^{3+\epsilon}\) for every
+\(\epsilon>0\). The full target remains open. This note gives a sharper
+bound for the full group and a cubic estimate for explicit layers of it.
+
+\subt{The full group, subject to the rank-three inputs}
+The proposed estimate is
+\[
+ \boxed{\quad L(m)\le \frac{\log 48}{108}\,m^4+O(m^3).\quad}
+\]
+The coefficient is approximately \(0.0358445\), one eighth of the
+previous \(2\log48/27\). The new point is a revised intersection argument.
+It keeps the rational negative direction and counts the number of
+positive variables in each monomial. The involution forces two orders
+of vanishing, once in a relation and once in a real trace test. This
+works in the proposed argument even when the unwanted tangent spaces
+have torsion. It still charges a linear logarithmic height on a space of
+cubic dimension.
+
+\subt{A pointwise cubic estimate independent of automorphy}
+For odd \(p\), let \(d_p=(p-1)/\gcd(p-1,2m)\) and
+\(s_p=\lfloor m^3/d_p^2\rfloor\). Then
+\[
+ \sum_{p\text{ odd}}\log|A_m[p^{s_p}]|
+      \ll_\epsilon m^{3+\epsilon}.
+\]
+The entire primary group vanishes for \(d_p=1,2,3,4,6\).
+A second test using Bernoulli numbers increases the covered depths.
+The estimate allows arbitrary primary rank. It counts the first
+\(s_p\) layers of each cyclic factor separately.
+
+\subt{What remains}
+At primes that survive the arithmetic tests, we reduce the excess
+length to a sum of local indices of integral Hecke orders. Integer
+rounding lets us charge the ramification term to failure of the
+Hecke algebra to separate components, even without a pairing. We
+also construct examples showing why local trace sizes, integral
+adjoints and a bound on the number of systems cannot by themselves
+give the missing exponent.
+
+\subt{Reading guide}
+\guide{02--10}{The involution, the sign count and the two leading layers}
+\guide{11--14}{The height bound and the local index test}
+\guide{15--18}{Primary layers, small residual orders and Bernoulli tests}
+\guide{19--22}{The unsolved estimate and examples testing the argument}
+
+\vfill
+{\footnotesize The automorphic results are
+deductions from the inputs of \emph{Greenberg's deformation problem}
+and \emph{The exponent in Greenberg's bound}. The altered intersection
+argument is new work in this draft. It has not been independently
+certified or formalized in Lean. The arithmetic truncations are separate.}
+\newpage
+\dfmark{rd2}{The two local inequalities}
+\sect{The two local inequalities}
+Write \(K=\Q(\sqrt{-3})\), \(c\) for complex conjugation, and
+\(\Psi=\varepsilon_\ell^e\) for the indicated cyclotomic power.
+A good prime is an odd \(\ell\) with \(\ell-1\nmid2e\). For a good
+prime write \(O=\Z_\ell\), \(E=\Q_\ell\), \(k=\F_\ell\) and
+\(n_\ell=v_\ell |A_m|\). Use \(v_\ell(\ell)=1\) throughout.
+For each of the actual mixed orbits \(\rho\in\mathcal T_\ell\)
+in the polarized rank-three deformation, put
+\[
+ a_v=q_v^e\tr\rho(\mathrm{Frob}_v),\qquad b_v=q_v^{2e}+q_v^e+1,
+ \qquad q_v=\Nm v \quad(v\nmid\ell)
+\]
+with geometric Frobenius. Define
+\[
+ s_\rho=\min_{v\nmid\ell} v_\ell(a_v-b_v),\qquad
+ t_\rho=\min_{v\nmid\ell} v_\ell((a_v+a_{cv})/2-b_v).
+\]
+All minima are attained. The trace at 3 separates, and the values
+for one orbit lie in a finite coefficient extension.
+
+\subt{Proposition}
+Subject to the inputs below, at every good prime one has
+\[
+ \boxed{\quad 2n_\ell\le\sum_{\rho\in\mathcal T_\ell}s_\rho,
+       \qquad 4n_\ell\le\sum_{\rho\in\mathcal T_\ell}t_\rho .\quad} \tag{S}
+\]
+There is no residual rank assumption. The former inequality (J)
+had \(n_\ell\le2\sum s_\rho\), and controlled the other sign as well.
+Here the target is the rational group only.
+
+\subt{Inputs retained from the rank-three draft}
+We use the smooth integral local chart at the split point
+\(\Psi\oplus1\oplus\Psi^{-1}\), the relative presentation and the
+identification of negative tangents at every depth (pp. 2--12). We
+use finiteness of the invariant algebra, the classification of mixed
+points, their integral realizations and rigidity up to the torus
+(pp. 13--21). These rely on the \href{https://github.com/leanprover-community/riemann-hypothesis/tree/original}{original archive}'s
+pro-modularity, lifting and adjoint results. The algebra below replaces
+the intersection step on pp. 22--25. The passage to a global height
+uses the compact transfer, integrality, purity and local trace estimate
+on pp. 30--35 and the two independent short relations from p. 5 of
+the exponent note.
+
+Write \(\Sel_K(a)\) for the strict group with coefficients
+\(\Q_\ell/\Z_\ell(-a)\) over \(K\), unramified away from \(\ell\)
+and zero above it. Restriction and the two idempotents identify the
+rational strict group with \(\Sel_K(e)^+\). Its length is \(n_\ell\).
+\newpage
+\dfmark{rd3}{The involution and integral traces}
+\sect{The involution and integral traces}
+
+Write \(J\) for the anti-diagonal identity, \(d(t)=\operatorname{diag}(t,1,t^{-1})\)
+and \(M(g)\) for the matrix part of a polarized lift. Fix \(g_1\in G_K\)
+with \(\bar\Psi(g_1)^2\ne1\). Impose \(M(c)=1\).
+On \(G_K\) we have \(M(cgc)=\theta(M(g))=JM(g)^{-t}J\).
+The involution \(\iota:M(g)\mapsto\theta(M(g))\) commutes with
+\(d(t)\)-conjugation, preserves the inertia kernels and takes the
+ordinary flag to its reversed dual with the same ordered characters.
+To make it preserve the marking as well, put
+\[
+ H(g)=M(g)-M(cg^{-1}c)=M(g)-JM(g)^tJ,\qquad
+ H'=\tfrac12\big(H(g_1)-H(g_1^{-1})\big).
+\]
+Impose diagonality of \(H'\) instead of \(H(g_1)\).
+Indeed \(\iota H(g)=-H(g^{-1})\), so \(\iota H'=H'\).
+
+\subt{Changing the marking}
+Both matrices are skew for \(J\) and reduce to
+\(\operatorname{diag}(\zeta,0,-\zeta)\) with \(\zeta\ne0\).
+For a skew matrix in dimension three, diagonality imposes only
+entries \(12,21\). Each such matrix is diagonalizable by a strict
+orthogonal change of basis, unique modulo \(d(t)\). The three simple
+residual eigenvalues lift by Hensel. Skewness pairs opposite eigenlines
+perfectly and makes the middle line perpendicular to them. Choose
+eigenvectors reducing to the coordinate vectors, scale the outer pairing
+to one, and normalize the middle norm by the unique square root near one.
+This also works functorially by projecting the coordinate vectors first.
+The construction commutes with the torus action. Reversing the change
+recovers the old marking up to torus conjugation, so the invariant
+algebras and the mixed orbits agree. More precisely the composition
+acts by \(d(t)\) for an invariant unit \(t\) by equivariance, and is
+inverted by \(d(t^{-1})\). Thus the change preserves tangent rigidity
+as well as traces.
+
+\subt{Recovering the invariants integrally}
+Write \(H'=\operatorname{diag}(a,0,-a)\). Then
+\(a^2=\tr((H')^2)/2\) lies in the closed \(O\)-algebra of traces, as
+does \(a\) by its prescribed residual root. Thus \(E_{ii}\) are
+polynomials in \(H'\) over this algebra. Products of entries along a
+directed cycle are traces of products with the \(E_{ii}\) inserted.
+Every invariant monomial can be written as a product of such cycles.
+Indeed group weights into zeros, opposite pairs and triples
+\((1,1,-2),(-1,-1,2)\). Each entry of weight \(1\) or \(-1\)
+can use either position of its weight because
+\(M_{ij}(g)=M_{4-j,4-i}(cg^{-1}c)\). This realizes each group as a
+cycle. The entries generate topologically, and projection to weight
+zero now proves integral trace generation.
+\newpage
+
+\dfmark{rd4}{Counting by sign and by weight}
+\sect{Counting by sign and by weight}
+
+The linear action of \(\iota\) is \(X\mapsto-JX^tJ\), the action
+of \(c\) on the residual adjoint. Split each weight by this involution.
+Projections are integral since \(2\) is a unit. A minimal homogeneous
+presentation can be chosen with generators and equations of definite
+sign. Lift eigenvectors and apply the two projectors. The relative
+obstruction calculation on pp.~5--7 of the rank-three draft is equivariant.
+Indeed applying \(\theta\) to a set lift applies its differential to
+each square-zero defect, including the local comparisons. The same
+exact sequence on each sign gives relations minus variables equal to
+the dimension fixed by \(c\) in that sign.
+
+\subt{The count before eliminating unit pivots}
+Each entry records the pair (even, odd). The last row gives variables
+minus equations, with zero equations added if needed.
+\[
+\begin{array}{c|ccccc}
+ &-2&-1&0&1&2\\ \hline
+\text{local variables}&(0,1)&(1,1)&(1,2)&(2,2)&(0,2)\\
+\text{relative excess of equations}&(0,0)&(1,0)&(1,0)&(1,0)&(0,0)\\
+\text{normalizations}&(0,1)&(1,1)&(0,2)&(1,1)&(0,1)\\ \hline
+\text{net variables}&(0,0)&(-1,0)&(0,0)&(0,1)&(0,1)
+\end{array}
+\]
+The lower flag variables contribute one copy of each negative root
+space. Unramified diagonal variation gives the zero column. The upper
+root spaces each have two local cocycle parameters per dimension.
+The equations at \(c\) remove the odd directions since
+\(\theta(M(c))=M(c)^{-1}\). One may use the odd projection of
+\(M(c)-1\), since \(M(c)J\) is symmetric. The two entries of \(H'\)
+are even. Elimination of a unit linear term removes a generator and an
+equation of the same weight and sign, preserving the last row.
+
+\subt{Which variables remain?}
+The zero tangent vanishes. The negative tangents are
+\(\Sel_K(e)[\ell]\) in weight \(-1\) with both signs, and
+\(\Sel_K(2e)^-[\ell]\) in weight \(-2\). This is the integral tangent
+calculation in the rank-three draft. The new marking has the same
+effect on the tangent since the off-diagonal orthogonal changes act
+through the unit eigenvalue differences. We retain the rational sign even when the other sign is present.
+\newpage
+\dfmark{rd5}{Eliminate over the fraction field}
+\sect{Eliminate over the fraction field}
+If \(n_\ell=0\) there is nothing to prove. Remove all available unit
+pivots in the presentation, equivariantly for weight and sign. In
+particular all weight-zero variables and their equations disappear.
+Let \(r=\dim_k\Sel_K(e)^+[\ell]>0\). There are \(r\) even
+weight \(-1\) variables \(x_i\) and \(r+1\) equations of this type.
+By Smith reduction over \(O\), write them as
+\[
+ F_1,\ldots,F_r,F_*,
+ \qquad dF_i=\ell^{c_i}dx_i,\qquad dF_*=0 .
+\]
+In fact \(\sum c_i=n_\ell\). Evaluating the linear equations with
+coefficients in \(O/\ell^b\) gives length \(\sum_i\min(b,c_i)\).
+The exact integral tangent calculation gives the length of
+\(\Sel_K(e)^+[\ell^b]\). Take \(b\) large and use finiteness.
+
+\subt{The rational dimensions in the other directions}
+All remaining negative linear blocks are square and invertible over
+\(E\), by the other strict-group finiteness statements. The positive
+linear blocks have independent rows over \(E\). To see this, the
+positive normalized tangent at the base in weight \(j=1,2\)
+injects, by restriction, into
+\[
+ H^1(\OO_K[1/\ell],E(je)).
+\]
+The marked equations remove the off-diagonal coboundaries, the
+inertia condition gives unramifiedness away from \(\ell\), and
+restriction has no quadratic kernel. For weight one the two lines
+together give a single copy over \(K\) by induction, and weight two
+is the negative-sign summand. The displayed group has dimension one
+by the rank of \(K_{2je-1}(\OO_K)\) and Quillen--Lichtenbaum.
+The even part coming from \(\Q\) has dimension zero since \(je\)
+is even. The signed count on the preceding page gives at least one
+odd tangent in each positive weight, proving equality and row
+independence. See \href{https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.VI.pdf\#page=48}{Weibel, VI.8}.
+
+\subt{The map used in the proof}
+Leave one original odd variable \(y\) of weight 1 and one \(z\) of
+weight 2 free by choosing complementary pivot columns over \(E\).
+Apply the formal implicit function theorem at the augmentation to
+every equation except \(F_i,F_*\). This gives a graded substitution
+\[
+ \phi:A\longrightarrow E[[x_1,\ldots,x_r,y,z]],
+\]
+where \(A\) is the direct sum of the weight spaces in the ambient
+power series ring. Uniqueness makes the substitution equivariant.
+It fixes the displayed coordinates. We never evaluate this rational
+series at an automorphic point. Instead we take its image as a quotient
+of an integral algebra. This distinction keeps the Smith factors.
+\newpage
+\dfmark{rd6}{A filtration by the number of positive factors}
+\sect{A filtration by the number of positive factors}
+Put \(B=A_0\), \(D=\ker(B\to O)\), \(U=A_{-2}\), and let \(I\)
+be the ideal of all equations in \(A\). The algebra \(B\) is complete
+local Noetherian. Indeed invariant monomials are generated by opposite
+pairs and the triples of weights \((1,1,-2)\) and \((-1,-1,2)\).
+Likewise every fixed weight is a finite \(B\)-module, by stripping off
+invariant monomials. The algebra \(A\) is of finite type over \(B\).
+All assertions concern completed series within a fixed weight.
+
+In the target of \(\phi\), assign to \(x^\gamma y^a z^b\) the number
+\(a+b\), called its positive degree here. An invariant in \(D\)
+has positive degree at least one. An even invariant in \(D\) has
+positive degree at least two since \(y,z\) are odd. The same lower
+bound of two holds for \(\phi(F_*)\), since a weight \(-1\) term
+of positive degree zero is linear in the \(x_i\), and its linear
+part vanishes. Define
+\[
+ W=BF_*^2+UD^4\subset U,\qquad
+ \mathcal R=\bigoplus_{i,k\ge0} U^iW^k u^i w^k,\qquad
+ P=\operatorname{im}(\mathcal R\xrightarrow{\phi}
+ E[[x_1,\ldots,x_r,y,z]][u,w]).
+\]
+Thus \(P\) is a standard bigraded Noetherian algebra over \(\phi(B)\).
+Use the two kinds of sections
+\[
+ \mathcal T=(F_1^2u,\ldots,F_r^2u,F_*^2w),\qquad
+ M_{i,k}=(P/(\mathcal T))_{i,k}.
+\]
+
+\subt{The test}
+Take \(a\in D\) nonzero on every mixed orbit. Use \(h=1\) for an
+arbitrary test and \(h=2\) for an even test. A trace on the universal
+ring lifts to weight zero by projection. An even trace lifts to even
+weight zero by averaging. Thus \(\phi(a)\) has positive degree at least
+\(h\). If its image is zero, replace \(a\) by \(a+F_1 x_1 y^2\).
+This changes no values on the deformation ring, preserves the sign
+when required and makes the image nonzero, since \(dF_1\ne0\).
+Consequently \(a\) acts injectively on \(P\).
+
+The proof will compare the Euler length of the sections on \(P/aP\)
+with the determinant of \(a\) on \(M_{i,k}\). Besides the doubling for
+an even test, the extra equation contributes four units of positive
+degree because it is squared in \(W\).
+\newpage
+\dfmark{rd7}{Support of the bigraded quotient}
+\sect{Support of the bigraded quotient}
+Here are the support details needed for that comparison. Work with
+a prime in \(\mathcal R\) containing the kernel of the map to \(P\)
+and the sections, with both coordinate ideals surviving. Choose
+\(b\in U, z'\in W\) with \(bu,z'w\) outside the prime.
+The identity
+\[
+ (F_*^2u)(z'w)=(F_*^2w)(z'u)
+\]
+puts \(F_*^2u\) in the prime as well. For any of the remaining
+weight \(-1\) equations \(F\) and any \(g\in A_1\), the identity
+\((Fg)^2bu=(F^2u)(g^2b)\) puts \(Fg\) in the prime. Eliminated
+equations already have zero image after substitution, including
+their products with complementary weights. Thus the prime contains
+\(I\cap B\).
+
+By finiteness of \(B/(I\cap B)\), any contraction to \(B\) other
+than its closed point gives a geometric generic character \(\sigma\).
+We claim that \(D\) does not vanish there. Otherwise \(\sigma\)
+is the augmentation. Restrict the prime to
+\(\bigoplus U^i u^i\), which is the even nonpositive part of \(A\)
+by grouping weight units. Extend it to the nonpositive part by
+integrality. Killing all positive weights is consistent modulo this
+prime. Indeed the square of a product of weights \(t,-t-b'\) with
+\(t>0,b'\ge0\) belongs to \((A_2 A_{-2})^t U^{b'}\subset D U^{b'}\).
+The negative equations vanish, since their squares or their
+weight \(-2\) forms times \(u\) already lie in the prime. For the
+eliminated equations this follows from \(\phi=0\) on those equations.
+
+What remains would be a one-sided solution in characteristic zero
+with some negative entry nonzero. Weight \(-1\) equations force all
+weight \(-1\) variables to vanish by full column rank. Weight \(-2\)
+equations then give the same conclusion in weight \(-2\), contradicting
+the surviving \(bu\). This proves the claim.
+
+\subt{Passing to high bidegrees}
+Let \(H\) be the product of the coordinate ideals. The argument puts
+a power of \((I\cap B)H\) in the section ideal modulo the kernel,
+and a power of \(\mathfrak m_B H\) there after adding \(D\). Thus
+for large \(i,k\), \(M_{i,k}\) is finite over \(O\) by the filtration
+by powers of \(I\cap B\). Its generic support avoids \(D=0\) by
+Nakayama. Each remaining character lifts to a point of \(A/I\),
+since projection onto degree zero splits the inclusion of invariants
+and the algebra is of finite type over that subring. Such a point is
+mixed, as some nonconstant invariant survives. In particular
+\(M_{i,k}/aM_{i,k}\) has finite length.
+\newpage
+\dfmark{rd8}{The two leading layers}
+\sect{The two leading layers}
+For \(t=0,1\) consider the power series in \(P_{i,k}\), suppressing
+the symbols \(u^i w^k\). Their positive degree is at least \(4k\).
+Filter by requiring degree at least \(4k+t\) and take the coefficient
+of that exact degree, calling the resulting image \(N_{t;i,k}\).
+For \(t=1\) first take the kernel of the degree \(4k\) projection.
+These give graded modules \(N_t\) because positive degrees add.
+They are successive quotients of \(P/aP\) for \(0\le t<h\),
+as multiplication by \(a\) raises positive degree by at least \(h\).
+
+\subt{Lattices and denominators}
+Each image is a finite free \(O\)-module. It is finitely generated
+because the filtered pieces are submodules of finite modules over the
+Noetherian ring \(B\), and on a leading coefficient \(B\) acts through
+its augmentation. It is torsion free inside a finite dimensional
+\(E\)-space. At positive degree \(n=4k+t\) every allowed monomial
+has the form
+\[
+ x^\gamma y^{n-b}z^b,\qquad 0\le b\le n,\quad
+ |\gamma|=2i+2k+n+b .
+\]
+Every one occurs. Pair one \(x\) with each \(y\) and two with each
+\(z\), obtaining \(n\) factors in \(D\). Pair the other \(x\)'s into
+\(i+k\) factors in \(U\). Use \(4k\) of the \(D\)-factors to form
+the \(k\) factors in \(UD^4\subset W\). These are actual monomials
+in the free coordinates fixed by \(\phi\). In particular rational
+denominators in other series can change the lattices but cannot change
+their ranks. Both layers have Hilbert function modulo \(\ell\)
+\[
+ H_t(i,k)=\sum_{b=0}^{4k+t}\binom{2i+2k+4k+t+b+r-1}{r-1}.
+\]
+
+\subt{The scalar factors survive}
+On either layer the section \(F_j^2u\) acts exactly as
+\(\ell^{2c_j}x_j^2u\), because its term independent of \(y,z\)
+is that scalar times \(x_j^2\). The replacement section \(x_j^2u\)
+already belongs to the integral bigraded algebra. This last fact is
+essential for retaining the divisibility on a possibly enlarged lattice.
+Writing \(\Delta\) for backward differences, one obtains
+\[
+ \Delta_i^{r-1}\Delta_k H_t
+ =\Delta_k\big(2^{r-1}(4k+t+1)\big)=4\cdot 2^{r-1}.
+\]
+The conclusion also holds for \(r=1\), when there are no differences
+in the first coordinate.
+\newpage
+\dfmark{rd9}{The intersection and its multiplicities}
+\sect{The intersection and its multiplicities}
+For homogeneous sections \(\mathcal L\), denote by
+\(\chi_{\mathcal L}(N)_{i,k}\) the alternating sum of lengths of
+the Koszul homology in bidegree \((i,k)\). We work in sufficiently
+large bidegrees. The support calculation gives finite lengths for
+\((a,\mathcal T)\) on \(P\) and \(\mathcal T\) on \(P/aP\),
+and for the induced lists on subquotients. Indeed all homology has
+support in the common zero locus. Replacing a scalar multiple by
+the underlying section shrinks this locus.
+
+Euler lengths here are additive and eventually nonnegative. For
+the latter, filter by homogeneous prime quotients. Irrelevant primes
+give zero in high bidegrees. On a domain a nonzero section is regular
+and one descends to its quotient. A section zero there gives a
+difference in the length for the remaining list. One may replace it
+by a nonzero element of the same coordinate degree, giving the same
+difference by the exact sequence for multiplication. The remaining
+list already has finite-length intersection in this case. If the zero section has degree zero, the difference is itself zero.
+This proves positivity by induction, as on p. 24 of the rank-three draft.
+
+Since \(a\) is regular on \(P\), taking it first yields equality on
+the left below. Taking it last and discarding the successive kernel
+terms using positivity gives the right inequality.
+\[
+ \chi_{\mathcal T}(P/aP)_{i,k}
+ =\chi_{a,\mathcal T}(P)_{i,k}
+ \le \chi_a(M_{i,k}).
+\]
+On \(N_t\), inserting \(\ell^{2c_j}\) into a section adds
+\(2c_j\) times the Euler length for the other sections modulo
+\(\ell\) to the unscaled value. This follows from the kernel and
+cokernel sequence for a composite, since \(\ell\) acts injectively
+on \(N_t\). Equivalently the change is the Euler length for the
+other sections on \(N_t/\ell^{2c_j}\), with an inessential coordinate
+shift. The terms of the Koszul complex modulo \(\ell\) give precisely
+the difference computed on the preceding page. Additivity and
+positivity, including for the unused higher layers, therefore give
+\[
+ h\,2^{r+2} n_\ell\ \le\ \chi_{\mathcal T}(P/aP)_{i,k}.
+\]
+
+\subt{The upper multiplicity}
+The torsion part of \(M_{i,k}\) contributes zero to \(\chi_a\).
+At a generic character in its support invert a surviving product
+in \(A_{-2}A_2\). Such a product exists by squaring a nonzero
+invariant monomial. Then a weight \(-2\) element is a unit,
+\(D=B\) locally and \(W=U\). The localized piece is therefore a
+quotient of the weight \(-2(i+k)\) piece with the eliminated equations
+imposed and the remaining \(r+1\) equations individually squared.
+\newpage
+\dfmark{rd10}{The uniform sign bound}
+\sect{The uniform sign bound}
+For clarity, over the localized invariant ring the generator of
+\(U\) trivializes all even components. The map to the image of the formal substitution factors
+through the eliminated equations, hence through their entire
+homogeneous ideal. After trivialization, the two sets of sections
+generate the ideal of the squared equations in the relevant degree.
+Any extra kernel of substitution can only lower the length.
+
+With all equations unsquared, the generic local length of a weight
+piece is at most one. Indeed over an algebraic closure the mixed
+fibre is one closed torus orbit by the invariant monomial calculation.
+The tangent bound of one makes the local rings regular there, since
+the orbit itself has dimension one. The reduced orbit has at most
+one function of each weight up to scalar. Replacing a homogeneous
+equation \(f\) by \(f^2\) costs at most a factor two across all weights,
+by reduction modulo \(f\) and the map onto its kernel given by
+multiplication by \(f\) from a shifted weight. Thus
+\[
+ h\,2^{r+2}n_\ell
+ \le \chi_a(M_{i,k})
+ \le 2^{r+1}\sum_{\rho\in\mathcal T_\ell} v_\ell(a(\rho)).
+\]
+This proves the asserted factor \(2h\) for one separating test.
+
+\subt{Taking minima, including mixed tests}
+For a finite family of tests with a nonzero value on every orbit,
+one integral linear combination attains the minimum valuation on
+each orbit. Divide each row of values by a member with least
+valuation. Cancellation excludes one proper residue hyperplane per
+row. A finite unramified extension with residue field larger than
+the number of rows suffices. The entire calculation commutes with
+this extension. The finite lattices retain their lengths, and
+geometric points do not change after fixing the coefficient embedding.
+Each test for \(t_\rho\) has an even lift by conjugate symmetrization.
+This proves (S).
+
+We can use the real and imaginary tests together. In addition to
+real differences use squares of the skew differences
+\((a_v-a_{cv})/2\). These have even lifts too. For each orbit the
+resulting minimum is \(\min(t_\rho,2s_\rho)\), since 2 is a unit.
+Consequently
+\[
+ \boxed{\qquad
+ 4n_\ell\le\sum_{\rho\in\mathcal T_\ell}
+                 \min(t_\rho,2s_\rho).\qquad}                 \tag{M}
+\]
+This improves taking the minimum of the two sums. It also gives
+a stronger relative discriminant test, in which the real ideal occurs
+to the first power.
+\newpage
+\dfmark{rd11}{Returning to the global bound}
+\sect{Returning to the global bound}
+Both probes of norms \(3,4\) are fixed by \(c\). Thus we may use
+the second inequality of (S) for their cleared differences, and
+any integral linear combinations of those differences. Here is the
+height calculation with the constant included. Write
+\[
+ R=3^e,\quad S=4^e,\quad a=R^2+R+1,\quad b=S^2+S+1,
+ \quad D_3=a-Rt_3,\quad D_4=b-St_4
+\]
+where \(t_3,t_4\) are the centered traces. Their absolute values are
+at most three. The Galois-stable cuspidal list has size at most
+\(d_e=e^3/216+O(e)\). In any interval of length \(O((3/4)^e)\)
+the number of systems with \(t_3\) in that interval is \(o(d_e)\)
+uniformly in its center. This is the consequence of estimate (T)
+in the rank-three draft, by the atomless limiting measure.
+
+\subt{Two successive minima}
+In the sup norm take independent successive-minimum vectors of
+\(\{(Ru,au+bv):u,v\in\Z\}\). Their lengths satisfy
+\(1\le\lambda_1\le\lambda_2\) and
+\(\lambda_1\lambda_2\le Rb\) by
+\href{https://sites.lsa.umich.edu/barvinok/wp-content/uploads/sites/1434/2025/05/latticenotes669.pdf}{Minkowski's second theorem, \S22}.
+For either vector, \(|u|R\le\lambda\) and
+\(|v|S\le S(1+a/R)\lambda/b\ll(R/S)\lambda\).
+Hence \(|uD_3+vD_4|\ll\lambda\). For large \(e\) the first vector
+has both coefficients nonzero since \(\sqrt{Rb}<\min(a,b)\).
+If the first relation vanishes, then
+\[
+ |v|(S-1)^2\le |u|(R+1)^2,\qquad
+ \left|t_3-\frac{au+bv}{uR}\right|
+       \le 3\frac{|v|S}{|u|R}\ll R/S .
+\]
+Thus there are \(r=o(d_e)\) zeros. Use the second relation at those
+zeros, where independence assures nonvanishing. The choice respects
+Galois conjugacy. For the \(O(e)\) classical systems always use \(D_3\).
+
+The resulting product \(P_e\) is a nonzero rational integer. Since 2
+and 3 are excluded primes, at every good prime each chosen difference
+dominates the real minimum. All excluded primes give zero in the rational
+group by the rank-three draft. Therefore \(|A_m|^4\mid P_e\) and
+\[
+\begin{aligned}
+ 4L(m)&\le(d_e-r)\log\lambda_1+r\log\lambda_2+O(e^3)\\
+ &\le\tfrac12 d_e\log(Rb)+O(e^3)
+   =\frac{\log48}{432}e^4+O(e^3).
+\end{aligned}
+\]
+Putting \(e=2m\) gives the coefficient on the first page.
+\newpage
+\dfmark{rd12}{A sharper relative discriminant test}
+\sect{A sharper relative discriminant test}
+For each non-self-dual cuspidal orbit let \(L/F\) denote the CM
+coefficient field over its real subfield. As in pp. 2--4 of the
+exponent note, purity and polarization give
+\(j(a_v)=a_{cv}\) for coefficient conjugation \(j\) in every embedding.
+The trace and inverse trace determine the degree-three polynomial
+with determinant one, so strong multiplicity one shows that omitting
+the places above \(\ell\) does not change the coefficient field.
+In this section \(A\) denotes a local Hecke order. Put
+\[
+ R=\OO_F\otimes\Z_\ell,\quad S=\OO_L\otimes\Z_\ell,\quad
+ A=R[a_v:v\nmid\ell],\qquad a_v^\pm=(a_v\pm a_{cv})/2 .
+\]
+Let \(J=(a_v^+-b_v:v\nmid\ell)R\) and \(\mathfrak d=\disc(A/R)\).
+Over each DVR factor, \(A^-=Ru\) is generated as a module by
+the skew traces, since their pairwise products are integral and real.
+The basis \(1,u\) has discriminant \(4u^2\). Thus
+\[
+ \big(a_v^+-b_v,(a_v^-)^2:v\nmid\ell\big)R=J+\mathfrak d .
+\]
+In particular the local valuation of a mixed test from (M) is exactly
+the valuation of this ideal in the corresponding embedding.
+Counting both conjugate embeddings gives
+\[
+ \sum_{\iota:L\hookrightarrow\overline\Q_\ell}
+ \min(t_\iota,2s_\iota)=2\len_{\Z_\ell} R/(J+\mathfrak d).
+\]
+Here \(s,t\) on the enlarged list mean the same trace minima, whether
+or not the system comes from the deformation space. Each prime of
+\(F\) occurs with residue degree times absolute ramification index,
+and the normalized valuation divides out the latter.
+
+\subt{The depth at each real prime}
+Write \(g_{\mathfrak p}\) for the residue degree of a real prime at
+\(\ell\), \(h_{\mathfrak p}=\ord_{\mathfrak p} J\),
+\(b_{\mathfrak p}=\len_{R_{\mathfrak p}}(S^-/A^-)_{\mathfrak p}\)
+and \(\delta_{\mathfrak p}=1\) for ramification in \(L/F\), zero
+otherwise. Tameness gives
+\(\ord_{\mathfrak p}\mathfrak d=2b_{\mathfrak p}+\delta_{\mathfrak p}\).
+Sum over all the non-self-dual orbits and their real primes to set
+\[
+ B_\ell=\sum g_{\mathfrak p}
+            \min(h_{\mathfrak p},2b_{\mathfrak p}+\delta_{\mathfrak p}).
+\]
+If \(w_\ell\) is the sum of the valuations of \(D_3\) on the classical
+and genuinely self-dual lists, (M) gives \(4n_\ell\le 2 B_\ell+w_\ell\).
+By quadratic descent and the adjoint lift in the exponent note,
+\(\sum w_\ell\log\ell=O(e^2)\).
+\newpage
+\dfmark{rd13}{Charging ramification to collisions at every prime}
+\sect{Charging ramification to collisions at every prime}
+Integer rounding in (M) absorbs isolated ramification in the rational
+bound. The following argument works without a perfect pairing.
+
+For each good \(\ell\), select exactly the real factors with
+\(h_{\mathfrak p}>0\) and \(2b_{\mathfrak p}+\delta_{\mathfrak p}>0\).
+This is equivalent to the full set of trace congruences modulo the
+primes above \(\mathfrak p\). Split the residue fields by unramified
+base change. Among the factors selected, put
+\[
+ f_\ell=\sum g_{\mathfrak p}
+       \min\big(b_{\mathfrak p},\lfloor h_{\mathfrak p}/2\rfloor\big),
+ \qquad
+ r_\ell=\sum_{\substack{\mathfrak p\ {\rm selected}\\
+                \min(h_{\mathfrak p},2b_{\mathfrak p}+\delta_{\mathfrak p})
+                         \ {\rm odd}}}g_{\mathfrak p}.
+\]
+Then \(B_\ell=2 f_\ell+r_\ell\). The odd residue contribution can
+come either from a ramified field or from truncation by an odd
+real depth. Put \(z_\ell=f_\ell+\lfloor r_\ell/2\rfloor\).
+The inequality of the preceding page, with integrality of \(n_\ell\),
+gives
+\[
+ n_\ell\le z_\ell+w_\ell .                                     \tag{I}
+\]
+Indeed for \(w_\ell=0\) one rounds down, and an integer \(w_\ell\ge1\)
+absorbs the possible half unit and its own quarter. Thus one isolated
+real factor of residue degree one and depth one costs nothing away
+from the classical and self-dual exceptions.
+
+\subt{A bound by a single order index}
+Over the extended coefficient DVR \(O\), let \(S\) now be the product
+of the selected normalizations. Let \(T\subseteq S\) be the unital
+\(O\)-order generated simultaneously by all the trace tuples away from
+\(\ell\). This order has full generic rank by separation of the systems
+and is stable under \(j\). Its skew part lies in the product of the
+\(A^-\)'s, so \(\len_O(S^-/T^-)\ge f_\ell\).
+If there are \(N\) selected real factors after splitting residues,
+the reduction of \(T^+\) in their residue fields is diagonal. Indeed
+every trace reduces to the same rational integer \(b_v\).
+Thus \(\len_O(S^+/T^+)\ge N-1\) for \(N>0\).
+Since \(r_\ell\le N\) and \(\lfloor N/2\rfloor\le N-1\),
+\[
+                 z_\ell\le \len_O(S/T).
+\]
+Take both sides zero for an empty selection. This proves the index
+reduction at all good primes, using only the selected factors.
+\newpage
+\dfmark{rd14}{The Bernoulli test and real traces}
+\sect{The Bernoulli test and real traces}
+
+Here we give an optional filter for individual orbits. Suppose
+\[
+ {\rm(N)}\quad \Sel_K(e)^-[\ell]=\Sel_K(2e)^-[\ell]=0,
+ \qquad {\rm(P)}\quad\ell\nmid\operatorname{num}(B_e/e),
+\]
+where \(B_2=1/6\). Neither assumption is needed for (M).
+The weight \(1\) even tangent injects into
+\(H^1(G_{\Q,\{\ell,\infty\}},k(e))\). Indeed the corresponding root
+line has this character. The inertia kernels at \(2,3\) impose
+unramifiedness since their remaining inertia quotients have order at
+most two. Infinitesimal conjugations representing coboundaries are
+removed by the marking. This global \(H^1\) has dimension equal to
+that of \(H^2\) by the Euler characteristic, since \(e\) is even and
+\(H^0=0\). Cohomological dimension two, Quillen--Lichtenbaum and
+localization identify the latter group with \(K_{2e-2}(\Z)/\ell\).
+The residue-field groups in localization have no \(\ell\)-part in
+positive degrees. Thus (P) kills this tangent by
+\href{https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.VI.pdf\#page=60}{Weibel,
+VI.10.1}, whose Bernoulli numbering uses \(e/2\).
+Weight \(2\) only has odd tangent since its root line is odd.
+
+\subt{A doubled order of vanishing}
+Assume (N) and (P). The only negative variables are even \(x_i\) of weight \(-1\). Denote the positive variables by \(y_j,z_k\) in
+weights \(1,2\), all odd. The invariant augmentation ideal \(\mathfrak b\)
+is generated by
+\[
+ x_i y_j,\qquad x_i x_{i'}z_k .
+\]
+Indeed every invariant monomial factors into these. All generators
+are odd, so \(\iota\) acts by \(-1\) on \(\mathfrak b/\mathfrak b^2\).
+Every even element of \(\mathfrak b\) therefore belongs to
+\(\mathfrak b^2\). In particular this holds for every symmetrized
+trace difference.
+
+At a mixed point, integral trace generation identifies the evaluation
+ideal of \(\mathfrak b\) in the coefficient DVR with the ideal of all
+trace differences. By Chebotarev and continuity one may use Frobenius
+elements away from \(\ell\). Clearing by \(q_v^e\) does not change the
+ideal. This proves \(t_\rho\ge2s_\rho\). In particular the minimum
+\(s_\rho>0\) is attained by a skew trace, and no self-dual mixed
+witness can occur.
+
+For a coefficient prime supporting an actual witness, the notation of
+p. 12 gives \(I=(a_v-b_v:v\nmid\ell)S=A^-S\) locally, and
+\(JS\subseteq I^2=\mathfrak d S\). Thus \(J\subseteq\mathfrak d\).
+In particular a prime with
+\(\ord_{\mathfrak p}(a_3-b_3)<\ord_{\mathfrak p}\mathfrak d\)
+can be discarded altogether. This conclusion is only asserted under
+(N) and (P), and does not require all conjugates to be witnesses.
+\newpage
+\dfmark{rd15}{A cubic bound at prescribed depths}
+\sect{A cubic bound at prescribed depths}
+Write \(A_m=K_{4m}(\Z)\). For each odd prime \(p\) set
+\[
+ d=d_p=\frac{p-1}{\gcd(p-1,2m)},\qquad
+ s_p=\left\lfloor\frac{m^3}{d_p^2}\right\rfloor .
+\]
+Here \(d_p\) is the order of the residual character
+\(\bar\varepsilon_p^{-2m}\). We have two pointwise estimates
+independent of the automorphic counting argument.
+\[
+ \boxed{\quad
+ A_m[p^\infty]=0\ \text{if }d_p\in\{1,2,3,4,6\},\qquad
+ \sum_{p\ {\rm odd}}\log|A_m[p^{s_p}]|
+   \ll m^3\tau(2m)\log^2(2m).\quad}
+\]
+The first condition says \(p-1\mid8m\) or \(p-1\mid12m\).
+The second estimate is \(O_\epsilon(m^{3+\epsilon})\) for every
+\(\epsilon>0\). It includes at least \(m\) layers of every primary
+group for \(p\le m\), and the first layer whenever \(d_p\le m^{3/2}\).
+
+\subt{Restriction to the kernel field}
+By the odd-primary comparison and duality used in the rank-three
+note, \(A_m[p^\infty]\) is dual to the strict group for
+\(D=\Q_p/\Z_p(-2m)\). The local term is zero since global and
+local cyclotomic images agree. An order-\(p\) class lifts to
+\(H^1(G_{\Q,\{p,\infty\}},D[p])\). Its localization at \(p\) is a
+connecting class from \(H^0(\Q_p,D)/p\). Equality of the invariants
+allows subtraction of a global connecting class to kill it.
+Restriction to the kernel field \(C_d\subseteq\Q(\mu_p)^+\) is
+injective on these residual classes since \(d\mid p-1\). They become
+everywhere unramified additive characters. Thus for the ordinary
+class number \(h_d\) of \(C_d\),
+\[
+ \dim_{\F_p} A_m[p]\le \dim_{\F_p}\Cl(C_d)[p]\le v_p(h_d).
+\]
+For \(d=1\) this suffices. For \(d=2\) the Minkowski bound
+\(x=\sqrt p/2\) gives \(h_2\le\sum_{n\le x}\tau(n)
+\le x(1+\log x)<p\). We prove \(h_d<p\,\prod_{1<j<d,\ j\mid d}h_j\)
+with integral class-number quotient for \(d=3,4,6\) below.
+
+\subt{Summation with multiplicities}
+For \(d>1\), \(\disc(C_d)=p^{d-1}\) by tame total ramification.
+Minkowski and the bound of \(x^2\zeta(2)^d\) on the number of
+ideals of norm at most \(x=p^{(d-1)/2}\) give
+\(\log h_d\ll d\log p\). Since \(|A_m[p^s]|\le |A_m[p]|^s\),
+the cost at \(p\) is \(O(m^3\log p/d)\) when \(s=s_p\).
+For fixed \(d\), necessarily \(p=1+dg\) with \(g\mid2m\).
+Summing over \(d\le m^{3/2}\) proves the bound.
+It is a truncation of each cyclic factor separately.
+The outstanding contribution is the logarithm of the product of
+\(|p^{s_p}A_m[p^\infty]|\), including the entire group at each
+\(d_p>m^{3/2}\).
+
+\newpage
+\dfmark{rd16}{Class numbers and relative regulators}
+\sect{Class numbers and relative regulators}
+Assume \(d\in\{3,4,6\}\), \(2d\mid p-1\). For \(j\mid d\) use the
+degree-\(j\) subfield \(C_j\) of \(C_d\) and its ordinary regulator
+\(R_j\). Write \(H=\prod h_j\), \(R_*=\prod R_j\), both products over
+\(1<j<d,\ j\mid d\), with empty product one.
+
+\subt{A quotient of class numbers}
+The ideal norm \(\Cl(C_d)\to\Cl(C_j)\) is onto. By class field theory
+its image corresponds to the intersection of \(C_d\) with the Hilbert
+class field of \(C_j\), which is \(C_j\) by total ramification at \(p\).
+For \(d=6\) the two norms are jointly onto. Indeed their image is a
+subgroup surjecting to each factor. The cokernel of the joint map
+is therefore a quotient of each factor via its inclusion, equivariantly
+for \(G=\Gal(C_6/\Q)\). The \(G\)-action factors through groups of
+orders two and three, so is trivial. On each class group the sum of
+the conjugations over \(\Q\) vanishes, as it is extension of the
+rational norm. Thus the cokernel is killed by both two and three.
+In particular \(H\mid h_d\).
+
+Only two characters remain in the zeta quotient, a conjugate pair of
+order \(d\). Both are primitive even characters of conductor \(p\).
+The analytic class number formula and
+\href{https://www.impan.pl/shop/publication/transaction/download/product/83550\#page=4}{Ramar\'e,
+\emph{Approximate formulae for \(L(1,\chi)\)}, Corollary 1} give
+\[
+ \frac{h_d}{H}=\frac{p\,|L(1,\chi)|^2}{4(R_d/R_*)}
+       \le \frac{p\log^2p}{16(R_d/R_*)}.
+\]
+It suffices to prove \(4\sqrt{R_d/R_*}>\log p\).
+
+\subt{A two-dimensional unit lattice}
+Use logarithms of absolute values at the real embeddings, in cyclic
+order. The full log-unit lattice in degree \(j\) has Euclidean
+covolume \(\sqrt j\,R_j\). In degree \(d\) take the kernel \(\Lambda\)
+of the log norms to the proper nontrivial subfields. It is the
+orthogonal complement within the log-unit lattice of the subfield
+units. Its real span has dimension two. A generator \(\sigma\) of the
+cyclic group acts there by a rotation with angle \(120,90,60\) degrees,
+respectively, up to sign. This follows by decomposing the cyclic shift
+on the sum-zero hyperplane into characters and keeping order \(d\).
+For a shortest nonzero vector \(v\) of \(\Lambda\), the vectors
+\(v,\sigma v\) form a basis. The centered parallelogram they span has
+radius at most \(\sqrt3\,\|v\|/2\), so admits no other lattice point.
+
+The index of the sum of \(\Lambda\) and the subfield log lattices
+in the full lattice is at most \(\prod_j(d/j)^{j-1}\).
+Indeed the joint log norms have kernel \(\Lambda\) and on the \(j\)-th
+subfield act by \(d/j\) in its own factor and zero in the other.
+The subfield covolumes upstairs are multiplied by
+\((d/j)^{(j-1)/2}\) from repeated embeddings. Multiplying these
+orthogonal volumes by \(\|v\|^2|\sin(2\pi/d)|\), dividing by the
+index and by \(\sqrt d\), gives
+\[
+ R_d/R_*\ \ge\
+ \begin{cases}
+ \|v\|^2/2&d=3,4,\\
+ \|v\|^2/4&d=6 .
+ \end{cases}
+\]
+
+\newpage
+\dfmark{rd17}{The three unit estimates}
+\sect{The three unit estimates}
+Choose a unit \(u\) with log vector \(v\) from the preceding page.
+All its conjugates reduce to the same element at the totally ramified
+prime over \(p\). We use the resulting divisibilities before estimating
+archimedean sizes.
+
+\subt{Order three}
+Sort the logarithms as \(a\ge b\ge c\), with \(a+b+c=0\).
+The unit generates \(C_3\), so \(p\) is at most the absolute value
+of the product of its three conjugate differences. Two conjugates
+have the same sign. Their difference is bounded by the larger
+absolute value, and each other difference by twice its larger value.
+Thus \(p\le4\exp(2a+b)=4\exp(a-c)\). Since
+\(\|v\|^2\ge(a-c)^2/2\), we get
+\(4\sqrt{R_3}\ge2\log(p/4)>\log p\) for \(p>16\).
+
+\subt{Order four}
+After rotation and possibly reversing the generator, write
+\(v=(a,b,-a,-b)\), \(0\le b\le a\). The nonzero integer
+\(\Nm_{C_4/\Q}(u-\sigma u)\) is divisible by \(p\). Bounding the
+four successive differences by sums of absolute values gives
+\[
+ p\le (e^a+e^{-a}+e^b+e^{-b})^2
+     \le 4(e^a+e^{-a})^2 \le 4(e^a+1)^2 .
+\]
+Here \(e^a\) denotes the exponential. If \(a\le(\log p)/4\), then
+\(p^{1/4}\le1+\sqrt3\), so \(p<56\). Otherwise
+\(4\sqrt{R_4/R_2}\ge4a>\log p\).
+
+\subt{Order six}
+Rotate \(v\) so its largest coordinate is first. The two log norm
+conditions give \(v=(a,b,b-a,-a,-b,a-b)\), \(0\le b\le a\).
+Replace \(u\) by \(-u\) if necessary so its norm to \(C_2\) is one.
+Its norm to \(C_3\) is \(1\) or \(-1\). The common residue \(t\)
+satisfies \(t^3=1\), \(t^2=\pm1\), so \(t=1\) and the second norm
+is one. Opposite entries have equal signs, with product of the three
+pair signs positive. Put \(x=\exp(-b)\), \(y=\exp(b-a)\).
+Pairing reciprocal conjugates gives
+\[
+ p\le|\Nm_{C_6/\Q}(u-1)|
+    =\exp(2a)\big[(1-s_1xy)(1-s_2x)(1-s_3y)\big]^2
+    \le 4\exp(2a)
+\]
+where \(s_i\) are the pair signs in the order \(a,b,a-b\).
+Indeed for two negative signs on \(x,y\), use
+\((1+x)(1+y)\le2(1+xy)\). For negative signs on \(xy,x\), use
+\((1+xy)(1-y)\le1\), and interchange \(x,y\) for the other case.
+Since \(\|v\|^2\ge3a^2\), we have
+\(4\sqrt{R_6/R_*}\ge\sqrt3\log(p/4)>\log p\) for \(p\ge27\).
+
+\subt{The five small fields}
+For \((d,p)=(3,7),(3,13),(4,17),(4,41),(6,13)\) the Minkowski
+bounds rounded down are \(1,2,6,24,9\). The numbers of ideals up to
+these bounds are \(1,1,3,10,1\). Indeed the only prime ideals in range
+are the two above 2 of norm 4 in each quartic and the four of norm 23
+for \(p=41\). This follows by taking the least positive \(f\) with
+\(q^{f(p-1)/d}\equiv1\bmod p\) for each prime \(q\) up to the bound.
+Thus \(h_d<p\) in all five cases, completing the vanishing proof.
+\newpage
+\dfmark{rd18}{A finite Bernoulli test at every depth}
+\sect{A finite Bernoulli test at every depth}
+Here is a second truncation, which can sometimes pay the entire
+primary group. Keep \(d_p>1\). For an even integer \(k\ge2\)
+with \(p-1\mid 2m+k\), put
+\[
+ r=1+v_p(2m+k),\qquad
+ b_p(k)=v_p(B_k/k).
+\]
+Then
+\[
+ \boxed{\quad \log_p|A_m[p^r]|\le b_p(k).
+ \qquad b_p(k)<r\ \Longrightarrow\
+             v_p|A_m|\le b_p(k).\quad}
+\]
+Indeed the second assertion follows from the first, since a cyclic
+factor of order at least \(p^r\) already contributes \(r\) layers.
+
+\subt{Changing to a positive twist}
+Use cohomology over \(\Z[1/p]\). Since the residual character is
+nontrivial, \(H^0(\Q,D)=0\) and the strict group's \(p^r\)-torsion
+injects into \(H^1(\Z/p^r(-2m))\). Its size equals \(|A_m[p^r]|\)
+by finite duality. The condition \(\varphi(p^r)\mid 2m+k\)
+identifies the coefficient module with \(\Z/p^r(k)\).
+For even \(k\ge2\), \(H^1(\Z_p(k))\) is finite, and its \(p\)-torsion
+vanishes since \(H^0(\F_p(k))=0\). The coefficient exact sequence
+therefore identifies \(H^1(\Z/p^r(k))\) with
+\(H^2(\Z_p(k))[p^r]\). By
+\href{https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.VI.pdf\#page=49}{Wiles'
+formula in Weibel, VI.8.7}, the length of the full degree-two group is
+\(v_p(\zeta(1-k))=b_p(k)\), proving the test.
+
+\subt{A simultaneous bound}
+For every even \(2\le k\le m^{3/2}\), use the preceding \(r\) whenever
+the congruence holds. Let \(t_p\) be the maximum of
+\[
+ \left(1+v_p(2m+k)\right)\left\lfloor m^3/k^2\right\rfloor
+\]
+over these \(k\), with empty maximum zero. Let \(T_p=\infty\) if
+one of these tests has \(b_p(k)<r\), and \(T_p=t_p\) otherwise.
+Then
+\[
+ \sum_{p:\,d_p>1}\log|A_m[p^{T_p}]|\ll m^3\log^2(2m).
+\]
+Choose a successful test if available and otherwise a maximizing
+test, omitting primes of depth zero. For a fixed \(k\), the cost of
+all primes assigned to it is at most
+\[
+ \left\lfloor m^3/k^2\right\rfloor
+ \log|\operatorname{num}(B_k/k)| .
+\]
+This follows factor by factor from \(|A_m[p^{jr}]|\le |A_m[p^r]|^j\).
+The logarithm is \(O(k\log(2k))\) by the formula for \(\zeta(k)\)
+and the von Staudt--Clausen denominator theorem. Summation proves the
+estimate. Taking the maximum of \(s_p\) and \(T_p\) preserves the
+earlier \(O_\epsilon(m^{3+\epsilon})\) bound. This still gives no
+control of an arbitrarily deep tail when every available test fails.
+\newpage
+\dfmark{rd19}{What a cubic estimate would still require}
+\sect{What a cubic estimate would still require}
+Combine the arithmetic bounds with (I). Write \(u_p=\max(s_p,T_p)\)
+for the two depth allowances, setting it to infinity whenever the
+whole group is known to vanish by the residual-order test. Set
+\(z_p=0\) at excluded primes, and let \((x)_+=\max(x,0)\).
+For a finite abelian \(p\)-group of length \(n\), the length left
+after taking its \(p^u\)-torsion is at most \((n-u)_+\). Indeed if
+one factor is longer than \(u\), the removed length is at least \(u\).
+Otherwise there is nothing left. Thus
+\[
+ \boxed{\displaystyle
+ L(m)\ \ll_\epsilon\ m^{3+\epsilon}
+        +\sum_{p\ {\rm good}}(z_p-u_p)_+\log p .}                \tag{G}
+\]
+The convention for \(u_p=\infty\) is zero excess. The total error from
+the self-dual and classical lists is \(O(m^2)\), absorbed here.
+A bound for the excess in (G) would solve the problem. No estimate
+of this strength is established here.
+
+\subt{Two distinct difficulties}
+For \(p\le m\) at least \(m\) layers are already covered. A large
+contribution there needs a deep cyclic factor. The nearby-weight
+argument of \href{https://github.com/zwanzigerc/grh-arithmetic-torsion/blob/main/arithmetic-torsion-research-note.tex\#L130-L169}{the torsion paper, \S2},
+controls all but a bounded number of weights on each branch. A single
+weight can lie exceptionally close to a zero of a presentation minor.
+That argument supplies no all-weight upper bound for this tail.
+
+For \(p>2m+\lfloor m^{3/2}\rfloor+1\) the Bernoulli window is empty.
+If also \(d_p>m^{3/2}\), the full primary group remains to be bounded.
+An isolated simple ramification with no other contribution is eliminated
+by the rounding argument. The harder case is a residual congruence
+shared by two different real factors, or a skew index within one factor.
+Estimating the number of primes with such a congruence would still leave
+their logarithmic sizes and possible higher powers to control.
+
+\subt{Why retain the mixed test}
+The inequalities use the same orbit for the real and skew tests. Thus
+only the smaller of the real depth and the relative discriminant depth
+enters \(B_p\). This is stronger than either separate determinant.
+The examples on the next pages show that even this improvement and the
+signed intersection calculation are compatible with a quartic cost in
+abstract models. A proof of the requested exponent needs additional
+arithmetic information linking different probes or different primes.
+\newpage
+\dfmark{rd20}{A limitation of the local tests}
+\sect{A limitation of the local tests}
+
+We construct abstract lists of Satake parameters for which even the
+\emph{full} ideal of simultaneous differences has quartic logarithmic
+cost. The lists have purity, integrality, conjugate symmetry, simple
+joint spectrum and a perfect positive integral pairing. At any fixed
+finite set of places one can approximate prescribed joint spectra
+exponentially closely. We make no assertion that these data arise
+from automorphic representations or a global Galois representation.
+
+For large even \(e\) take \(N\asymp e^3\) conjugate pairs, with \(N\)
+even and \(2N\le d_e\). Use either row of the following table.
+Here \(P\in(2^e,2^{e+1})\) is a prime congruent to \(1\bmod4\),
+available by the prime number theorem in progressions.
+\[
+\begin{array}{c|ccc}
+ & L&M&\gamma\\ \hline
+ \text{index only at odd primes}&\Q(i)&P&Pi\\
+ \text{ramification only at odd primes}&\Q(\sqrt{-P})&P&\sqrt{-P}
+\end{array}
+\]
+In the first row one can instead fix any prime \(p\ge7\), take even
+\(e\) with \(p-1\nmid 2e\), and replace \(P\) throughout that row by
+\(M=p^{\lfloor e\log 2/\log p\rfloor}\).
+
+\subt{The common congruence}
+For each pair choose one list of cleared traces
+\[
+ a_v=r_v+k_v\gamma,\qquad r_v,k_v\in\Z,\qquad
+ r_v\equiv b_v\pmod M,\qquad a_{cv}=\overline{a_v}.
+\]
+Use its conjugate for the other list. At nonsplit places take
+\(k_v=0\). Away from the prescribed finite set choose \(r_v\) of least
+absolute value and take \(k_v=1\) at one place of each split pair,
+except at one further split prime where the successive lists have
+\(k_v=1,\ldots,N\). Thus the systems are distinct. Since the least
+norm is 3 and a split prime has norm at least 7, these unprescribed
+values satisfy \(|a_v|<q_v^e\) for large \(e\).
+
+For every odd \(\ell\), even after omitting all places over \(\ell\),
+the order generated is \(\Z_\ell[\gamma]\) and the full difference
+ideal in \(S=\OO_L\otimes\Z_\ell\) is \(\gamma S\).
+Indeed, \(M\in\gamma S\), and subtracting the two traces at a split
+pair with \(k_v=1\) gives \(2\gamma\). The product over good primes
+of \(|S/\gamma S|\) is \(M^2\) in the first row and \(P\) in the second.
+Thus each row separately has total logarithmic cost \(\asymp e^4\).
+The second row has maximal order at every odd prime.
+
+One may even use a different \(P\) for each block of two conjugate
+pairs. The same progression contains \(\gg 2^e/e\) such primes.
+In the second row each contributing prime then costs just two units
+of valuation across the entire list. This variant also gives quartic
+cost for the logarithm of the radical of the product.
+\newpage
+\dfmark{rd21}{Purity, approximation and integral adjoints}
+\sect{Purity, approximation and integral adjoints}
+
+For a normalized trace \(t\) consider
+\[
+ f_t(X)=X^3-tX^2+\bar t X-1,\qquad
+ D(t)=27-18|t|^2+8\Re(t^3)-|t|^4 .
+\]
+The region \(D(t)\ge0\) is exactly the set of traces of determinant-one
+unitary triples. Indeed \(D\) is minus the discriminant, nonnegative
+for three unit roots by the product of squared differences. On a ray
+\(t=r e^{i\theta}\),
+\[
+ \frac{d}{dr}D(r e^{i\theta})
+ =-4r\big((r-3)^2+6r(1-\cos(3\theta))\big).
+\]
+Starting at zero the roots remain on the circle until a collision,
+since reciprocal conjugation preserves them as a set and the simple
+roots vary continuously. This proves the converse by continuity.
+The region contains the unit disk.
+
+\subt{Preserving any fixed list of joint observations}
+At the prescribed places start from any such traces, respecting
+conjugation in both the places and the systems. Put
+\(h=M/q_v^e\), \(\delta=h^{1/4}\). Replace each trace by
+\((1-\delta)t\), then round its two coordinates to the grid
+\((b_v+M\Z+\gamma\Z)/q_v^e\), keeping real traces real at nonsplit
+places. For \(|t|\ge1\) the derivative formula gives a margin
+\(D((1-\delta)t)\gg\delta^3\) by integration. For \(|t|\le1\)
+the same lower bound follows from radial monotonicity. Rounding
+costs \(O(h)\) in \(D\), so purity survives. The trace error is
+\(O((2/3)^{e/4})\). On multiplying the roots by \(q_v^e\) their
+polynomial becomes
+\(X^3-a_vX^2+q_v^e\overline{a_v}X-q_v^{3e}\), proving integrality.
+
+\subt{A common lattice with perfect pairing}
+Let the commuting operators act by multiplication by the corresponding
+\(a_v\). In the first row use \(\Z[i]\) with its Euclidean pairing on
+each copy. In the second row group two distinct pairs at a time.
+Start with two copies of \(\Z[\sqrt{-P}]\), each of Gram matrix
+\(\operatorname{diag}(1,P)\). For \(u^2\equiv-1\pmod P\) adjoin
+\[
+ w=P^{-1}(\sqrt{-P},u\sqrt{-P}).
+\]
+Its pairings with the starting lattice and itself are integral.
+The index is \(P\), so the new determinant is one. Every operator
+preserves this lattice since both real parts agree modulo \(P\) and
+the imaginary terms send \(w\) into the starting lattice. In both
+rows the adjoint at \(v\) is the operator at \(cv\). Hence even these
+integral constraints permit the full quartic cost.
+\newpage
+\dfmark{rd22}{Sharpness in a finite flat intersection}
+\sect{Sharpness in a finite flat intersection}
+The ramification example admits a stronger local check. It can mimic
+the sign calculation, the finite flat slice of the deformation ring
+and equality in (M). Fix one block of two conjugate pairs at its prime
+\(P\), with \(O=\Z_P\) and \(\gamma^2=-P\). At two unprescribed split
+places arrange the two integers \((k_{v,1},k_{v,2})\) to be
+\((1,0)\) and \((0,1)\), respectively. Real parts still reduce to
+the target. At one further nonsplit place arrange both real differences
+to have valuation one by moving by \(P\) if necessary. The size
+constraints leave ample room. We may use a distinct \(P\) for each
+block and the same two split probes for all blocks.
+
+The skew traces on the block then include \((\gamma,0)\) and
+\((0,\gamma)\). The order generated by the trace tuples is exactly
+\[
+ D=O[u,v]/(uv,u^2+v^2+P)
+   \hookrightarrow O[\gamma]\times O[\gamma],
+ \qquad u\mapsto(\gamma,0),\quad v\mapsto(0,\gamma).
+\]
+Indeed \(1,u,v,u^2\) span by the equations and have independent images.
+These images give all pairs with congruent real parts. The involution
+negates both generators. The ring is finite flat of rank four, local
+with reduced generic fibre, and is a complete intersection. Its
+index in the normalization is \(P\). Other blocks cannot have the
+target character at this prime, since one of their skew traces is a
+unit at \(P\) on each component.
+
+\subt{The weighted presentation}
+Take \(x,y,z\) of weights \(-1,1,2\) and signs \(+,-,-\), respectively.
+Set \(u=xy,\ v=x^2z\). Impose the two even equations of weight \(-1\)
+\[
+              x(u^2+v^2+P)=0,\qquad xuv=0.
+\]
+The weight \(-1\) cotangent quotient at the origin is \(O/P\).
+The invariant ring is finite, since under invariants both relations
+inside the parentheses, multiplied by either \(u\) or \(v\), vanish.
+On the mixed locus \(x\ne0\), dividing by \(x\) gives precisely the
+four points of \(D\) modulo the torus. Their only tangent is the orbit
+tangent, and all four have integral local realizations after ramified
+extension by choosing \(0<v_P(x)<1/4\).
+
+The trace tuples lift to invariant functions with exactly the prescribed
+constant \(b_v\). Real corrections are multiples of \(u^2,v^2\)
+and skew corrections are linear combinations of \(u,v\).
+Each point has \(s_\rho=1/2\) and \(t_\rho=1\), giving equality
+in (M) for length one. These are abstract presentations and functions.
+Producing them from Galois representations subject to the global
+deformation conditions is a separate, unproved assertion.
+\end{document}

@@ -1,0 +1,247 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.96in,top=0.92in,bottom=0.95in,headheight=14pt,headsep=19pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,xcolor,fancyhdr}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.89]{helvet}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,pdftitle={A quartic logarithmic bound for K4m of the integers},pdfauthor={Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger}]{hyperref}
+\definecolor{teal}{HTML}{096767}
+\definecolor{ink}{HTML}{18334A}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\linespread{1.045}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal} ARITHMETIC\enspace / \enspace RESEARCH NOTE}
+\fancyhead[R]{\small\sffamily\color{ink}2 DECEMBER 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}The order of \(K_{4m}(\mathbb Z)\)}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\sect}[1]{\section*{\color{ink}\sffamily #1}}
+\newcommand{\subt}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\Z}{\mathbb Z}\newcommand{\Q}{\mathbb Q}\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathbb A}\newcommand{\F}{\mathbb F}
+\newcommand{\GL}{\mathrm{GL}}\newcommand{\OO}{\mathcal O}
+\newcommand{\U}{\mathrm U}\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\tr}{\operatorname{tr}}\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Aut}{\operatorname{Aut}}\newcommand{\len}{\operatorname{length}}
+\newcommand{\cP}{\mathcal P}\newcommand{\cF}{\mathcal F}
+\newcommand{\grhpath}{https://github.com/leanprover-community/riemann-hypothesis/blob/original/src/Development/AutomorphicArithmetic/AutomorphicVarieties/}
+\newcommand{\arch}[2]{\href{\grhpath#1.lean}{\texttt{#2}}}
+\newcommand{\dense}[2]{\arch{ModularityArgument/ThresholdArguments/DenseThresholdCases/#1}{#2}}
+\newcommand{\refitem}[2]{\par\noindent\hangindent=1.9em\hangafter=1\makebox[1.9em][l]{\textbf{#1}}#2\par}
+\begin{document}
+{\sffamily\bfseries\color{ink}\fontsize{23}{27}\selectfont
+A quartic logarithmic bound for \(K_{4m}(\Z)\)\par}
+{\color{teal}\large From the pointwise Selmer estimate in the original GRH archive\par}
+{\normalsize Prepared by GPT-6.2 Astra on behalf of Colin Zwanziger\par}
+\vspace{3pt}
+Matt Greenberg observed that the original Alp\"oge--Claude estimate \texttt{CorGK} should give a polynomial bound for the logarithm of the order of \(K_{4m}(\Z)\). We go back one step, to the pointwise inequality used to construct that estimate. The resulting bound keeps the multiplicities of congruences. All logarithms are natural.
+
+\subt{Theorem}
+Assume the original pointwise Selmer theorem in the specialization stated in \S2, with its indicated automorphic comparisons. For \(m\ge1\) put \(e=2m\), \(R=3^e\), and let \(\chi=\chi_{-3}\) be the quadratic character of conductor three. Set
+\[
+ d_e=\frac{e^3}{216}+\frac{e}{9}\mathbf 1_{3\nmid e}+\frac7{27}\chi(e),
+ \qquad b_e=\left\lfloor\frac e3\right\rfloor .
+\]
+Then
+\begin{equation}
+ \boxed{\quad |K_{4m}(\Z)|\ \le\ (3^{2m}+1)^{4(d_{2m}+b_{2m})} .\quad} \tag{1}
+\end{equation}
+In particular,
+\begin{equation}
+ \log|K_{4m}(\Z)|\ \le\ \frac{8\log 3}{27}\,m^4+O(m^2).
+ \tag{2}
+\end{equation}
+There is also a divisibility statement. The integer \(P_e\) defined in \S5 satisfies \(|K_{4m}(\Z)|\mid P_e^2\).
+
+\subt{Where the powers come from}
+At fixed level, the coefficient system for \(\GL_3\) over an imaginary quadratic field has dimension \(e^6\). A definite unitary group needs only one copy of the highest-weight representation, of dimension \(e^3\). Each Frobenius trace costs \(O(e)\) in logarithmic height. This gives powers seven and four respectively. Section 3 proves both bounds without computing the exact level of the compact group. Sections 4--7 sharpen the constant using the Eisenstein integers and the prime above 3.
+
+\subt{Scope and provenance}
+This is a paper deduction from a specific intermediate result in the November 20 archive [1]. We inspected its Lean statements and proof composition. We have not replayed that archive, formalized this deduction, or independently proved its automorphy input. The comparison with definite forms follows Mok and Zheng [2]. Their finite vanishing tests motivate the use of full valuations here. The numerical exponent in the separate general-purpose \texttt{LemmaK} estimate plays no role in the optimization.
+
+\vfill
+{\footnotesize\color{ink}The theorem is stated relative to its imported arithmetic input. No priority claim is intended.}
+\newpage
+\sect{1\quad Recovering the full order}
+Fix \(e=2m>0\) and call a prime \(\ell\) good if \(\ell\ge5\) and \(\ell-1\nmid 2e\).
+For an odd prime \(\ell\), let \(M_\ell=\Q_\ell/\Z_\ell(-e)\) and \(T_\ell=\Z_\ell(e+1)\).
+Let \(S_\ell(e)\subset H^1(\Q,M_\ell)\) consist of classes unramified at all finite places and locally zero at \(2,\ell\). We claim
+\begin{equation}
+ \log|K_{2e}(\Z)|=\sum_{\ell\ \mathrm{good}}\log\ell\,
+ \len_{\Z_\ell}S_\ell(e).
+ \tag{3}
+\end{equation}
+The distinction between order and support matters. Reduction modulo \(\ell\) detects prime divisors but discards their multiplicities.
+
+\subt{Good primes}
+An unramified class at 2 already vanishes there. Its local unramified group is the quotient of \(M_\ell\) by multiplication by \(2^{-e}-1\), a nonzero scalar acting surjectively. Thus \(S_\ell(e)\) is the fine Selmer group for the set of places \(\{\ell,\infty\}\). Poitou--Tate duality [3] identifies its Pontryagin dual with
+\[
+ \ker\!\left(H^2(G_{\Q,\{\ell,\infty\}},T_\ell)
+       \longrightarrow H^2(\Q_\ell,T_\ell)\right).
+\]
+One may pass from finite coefficients by taking limits of the finite duality sequences. The real term vanishes at odd \(\ell\). The local group at \(\ell\) is dual to \(M_\ell^{G_{\Q_\ell}}\), which vanishes because the residual character is nontrivial. Quillen--Lichtenbaum and localization [4, VI.8.2] identify the global group with \(K_{2e}(\Z)\{\ell\}\), the full \(\ell\)-primary subgroup. Inverting \(\ell\) loses no such torsion since \(|K_{2e-1}(\F_\ell)|=\ell^e-1\) and \(K_{2e}(\F_\ell)=0\).
+
+\subt{All remaining primes}
+The 2-part vanishes by [4, VI.9.8]. At every excluded odd prime, including 3, the cyclotomic calculation [5, Thm.~5.1] gives
+\[
+ K_{2e}(\Z)/\ell \simeq
+  \big(\Cl(\Q(\zeta_\ell))/\ell\big)^{\omega^{-e}},
+\]
+where \(\omega\) is the mod-\(\ell\) cyclotomic character. The character is even of order at most two. Extension and norm, whose composite is multiplication by a degree prime to \(\ell\), identify the invariants under its kernel with the corresponding class group modulo \(\ell\) downstairs. The fixed field is \(\Q\), or the real quadratic field of discriminant \(\ell\). In the latter case every class has an integral representative of norm at most \(X=\sqrt{\ell}/2\). There are at most
+\(\sum_{n\le X}\tau(n)\le X(1+\log X)<\ell\)
+such ideals, by counting pairs of positive integers of product at most \(X\). Thus the eigenspace vanishes. The group \(K_{2e}(\Z)\) is finite by Quillen and Borel, proving (3).
+\newpage
+\sect{2\quad The exact input from the archive}
+Write \(E=\Q(\sqrt{-3})\). Fix a good \(\ell\) and an identification \(\iota:\overline{\Q}_\ell\simeq\C\). Normalize \(v_\ell(\ell)=1\). In the original [1] the proof of \arch{SmallClassNumbers/CorGKOf}{corGK\_of} supplies a term of type \dense{NumberU3US}{OneCharU\_s}. Use \(N=2\), the trivial character and coefficient ring \(\Z_\ell\). The proof of \arch{SmallClassNumbers/ClassNumberThree}{gd} checks the hypotheses for exactly the good primes above, and \texttt{vlen\_one} identifies the length. In particular \(e\) may exceed \(\ell\).
+
+\subt{Pointwise inequality used here}
+Let \(\sigma\in G_E\), let \(\varepsilon_\ell\) be the cyclotomic character and put
+\(t=1+\varepsilon_\ell(\sigma)^e+\varepsilon_\ell(\sigma)^{-e}\).
+If all the admissible trace differences at \(\sigma\) are nonzero, there is a finite set \(X_\ell\) of pairwise nonisomorphic admissible representations with
+\begin{equation}
+ \len_{\Z_\ell}S_\ell(e)
+ \ \le\ 2\sum_{\rho\in X_\ell}
+ v_\ell\big(\tr\rho(\sigma)-t\big).
+ \tag{4}
+\end{equation}
+The set may depend on \(\sigma,\ell,\iota\). For a fixed probe we will use one finite list of complex systems for every \(\ell\) prime to the probe. No single witness must work at several Frobenius elements.
+
+\subt{The two kinds of admissible representation}
+We use the following consequences of the archive's predicates. See [2, \S\S2--4] and the source locations on the last page. Frobenius is geometric.
+ 
+\textbf{Rank three.} In the \texttt{Adm3U\_s} case, the representation \(\rho\varepsilon_\ell^{-1}\) is attached to a regular algebraic, conjugate-self-dual cusp form \(\Pi\) of \(\GL_3(\A_E)\). Its infinitesimal character is \((e,0,-e)\) at each embedding. The weight list after the twist is \((e-1,-1,-e-1)\), to which the archive adds 1. The level comparison gives invariants under principal level 2, hence sphericity off 2. At 2 the inertia action factors diagonally through the action on \(\mu_2\), which is trivial. Local--global compatibility gives zero monodromy and sphericity there too. At \(w\nmid\ell\) of norm \(Q\), the trace of \(\rho\) equals the sum of the unitary Satake parameters. Indeed the factor \(Q\) in algebraic Satake normalization is canceled by untwisting.
+
+\textbf{Classical.} In the \texttt{Adm2A} case \(\rho=1\oplus W|_{G_E}\), and \(W\varepsilon_\ell^{-e}\) comes from a newform of weight \(2e+1\). Its level is 3 and its character is \(\chi\). Away from \(\ell\) the diagonal inertia characters factor through \(\mu_6\). At \(\ell\) the flag gives unramified twists of \(1,\varepsilon_\ell^{-2e}\). The associated Weil--Deligne inertia is trivial and the slopes differ by \(2e>1\), forcing monodromy zero. The finite nebentypus thus has conductor dividing 3. Its odd parity forces it to equal \(\chi\). Exactly one inertia character at 3 is nontrivial, giving conductor exponent one. These arguments use local--global compatibility for newforms, including at the coefficient prime [2, \S3].
+\newpage
+\sect{3\quad Why seven works, and why four works}
+Here is a proof of the two exponents that avoids the ramified Hecke calculation and the exact compact level. Take the split primes \(p=7,13\), one place \(w\mid p\) for each. For \(\ell\ne p\) evaluate (4) at \(\mathrm{Frob}_w\). Clearing the denominator \(p^e\) preserves valuations at \(\ell\). The resulting algebraic factors are
+\[
+ 1+p^e+p^{2e}-p^e t_{\Pi,w},\qquad 1+p^{2e}-a_p(f),
+\]
+where \(t_{\Pi,w}\) is the normalized Satake trace. Take all rank-three systems with principal level 2, the indicated weight and conjugate self-duality, and all classical systems from \S2. The integral normalization, Galois stability and trace separation are justified for arbitrary spherical \(w\) in \S4. For the classical factors these facts follow directly from the Hecke polynomial and \(|a_p(f)|\le 2p^e\).
+
+Let \(P_{e,p}\) be the product, one factor per system. It is a nonzero rational integer. For a fixed \(\iota\), two representations assigned to the same global system in a branch are isomorphic by Chebotarev and semisimplicity. Thus the selected factors in (4) occur with at least the required multiplicities. All omitted factors have nonnegative valuation. Consequently
+\[
+ \log |K_{2e}(\Z)|\le 2\log|P_{e,7}|+2\log|P_{e,13}|.
+\]
+Here 13 need only cover the prime 7. Each factor costs \(O(e)\) in logarithmic height, and the classical space has dimension \(O(e)\).
+
+\subt{The general linear bound}
+The coefficient representation at each complex embedding has highest weight \((e-1,0,1-e)\). By the Weyl dimension formula its dimension is \(e\cdot e\cdot e=e^3\). Restriction of scalars uses both embeddings, giving \(e^6\). At fixed neat level a finite cell model of the locally symmetric space bounds total cohomology by a constant times the coefficient rank. Each distinct cohomological cuspidal system contributes to this cohomology, by the cuspidal cohomology decomposition. This is the estimate in \dense{TCardK}{TCardK}, before its powers of level and weight are combined. Thus \(\log |K_{4m}(\Z)|=O(m^7)\).
+
+\subt{The definite unitary bound}
+By stable base change [6], these same conjugate-self-dual cuspidal systems descend to the definite unitary group in three variables. At 2 and 3 the fixed \(\GL_3\) level meets finitely many Bernstein components. Chenevier's Lemma 2.4 and its sequel give a common compact open downstairs. Elsewhere use spherical members. All the resulting packet members occur, since the base change is cuspidal. Distinct base changes give distinct systems. The double quotient at fixed level is finite, and each class contributes at most the dimension of \emph{one} compact coefficient representation. This gives \(O(e^3)\) systems and proves \(O(m^4)\).
+\newpage
+\sect{4\quad Integral traces at a prime of small norm}
+Let \(\cP_e\) be the set of \emph{all} conjugate-self-dual cuspidal \(\GL_3(\A_E)\) systems of infinitesimal character \((e,0,-e)\) at both embeddings that are spherical at every finite place, up to isomorphism. This includes every rank-three system required by (4). Now use the unique \(w\mid3\) of \(E\). Its residue cardinality is 3. All good primes differ from 3. The field extension is ramified at 3, but the local representation of \(\GL_3(E_w)\) is spherical.
+
+\subt{Rank-three trace lemma}
+At a spherical place of norm \(Q\), write \(\alpha_i\) for the three unitary Satake eigenvalues. They have complex absolute value one. The multiset of traces \(t_{\Pi,w}=\sum_i\alpha_i\), as \(\Pi\) ranges over the set, is Galois stable, and \(Q^e\alpha_i\) are algebraic integers. This also holds for the principal-level set of \S3 at its two test places.
+
+Indeed, Clozel's rationality theorem [7] carries a conjugate finite part to another cuspidal system with permuted infinity types. Both infinity types here agree. Duality, the level and conjugate self-duality are preserved. The normalization from algebraic to unitary Satake divides by the rational integer \(Q\) in rank three. Hence the multisets are algebraic and stable, including repetitions.
+
+For the integrality statement use [8, Thm.~2.1.1], taking polarizing character \(\chi\) over \(\Q\), whose norm pullback is trivial. In its conventions the weights of the associated Galois representation at each embedding are
+\[
+ (e-1,0,1-e)+(2,1,0)=(e+1,1,1-e).
+\]
+The purity weight is 2. At places of coefficient characteristic different from the rational prime \(p\) under \(w\), the eigenvalues \(Q\alpha_i\) are units by compactness of the Galois image, and purity gives their complex absolute values \(Q\).
+
+In characteristic zero with coefficient prime \(p\), the representation at \(w\) is crystalline by [8, (4)]. The Frobenius eigenvalues for residue degree \(f\) are \(Q\alpha_i\), with \(Q=p^f\). Twisting by \(\varepsilon_p^{1-e}\) shifts the Hodge--Tate weights to \(0,e,2e\) and multiplies those eigenvalues by \(Q^{e-1}\). Weak admissibility puts the Newton polygon on or above the Hodge polygon. Every slope is therefore nonnegative. This works at each coefficient embedding, including at \(E_w/\Q_3\) ramified. It proves the claimed integrality.
+
+\subt{A real trace at the ramified place}
+For \(\Pi\in\cP_e\), the central character is trivial since it is unramified at every finite place, trivial at infinity and \(E\) has class number one. Conjugation fixes \(w\) and acts trivially on unramified parameters there. Thus the multiset is invariant under inversion and has product one. It has the form \(\{1,z,z^{-1}\}\) with \(|z|=1\). In particular
+\[
+  (R-1)^2\le R^2+R+1-Rt_{\Pi,w}\le(R+1)^2 .
+\]
+\newpage
+\sect{5\quad A single integer controlling every prime}
+Let \(\cF_e\) consist of the normalized newforms of weight \(2e+1\), level 3 and character \(\chi\), including the different coefficient embeddings. Identify a form with its quadratic twist by \(\chi\), taking the primitive newform in the twist. Denote the resulting set of orbits by \(\mathcal B_e\).
+
+\subt{Classical traces and orbit count}
+Every form here is 3-primitive. Its two inertia characters at 3 are distinct, so twisting cannot make both trivial. By [9, Prop.~2.8(1)] the local representation is normalized induction of \(\mu,\chi_3\mu^{-1}\) with \(\mu\) unramified and \(\mu(3)=a_3(f)/R\). Both characters are unitary, since taking the contragredient agrees with complex conjugation and their inertia characters are distinct. By local--global compatibility for the newform at 3 [2, \S3], the normalized pair gives the Frobenius parameters of \(W\). On \(W_{E_w}\) the local character \(\chi_3\) disappears and the residue degree is one. The trace of \(W\) at geometric Frobenius, multiplied by \(R\), is
+\[
+ s_f=a_3(f)+R^2/a_3(f)=a_3(f)+\overline{a_3(f)}.
+\]
+This is integral. The middle expression makes Galois equivariance clear. Twisting swaps which inducing character is unramified, preserves level 3, and leaves the restricted representation unchanged. Each orbit therefore gives a single factor in \([(R-1)^2,(R+1)^2]\) of the form \(1+R^2-s_f\).
+
+Put \(k=2e+1\). The dimension \(h\) of the classical cusp space is at most \(\lfloor k/3\rfloor-1\). If \(h>0\), take a form vanishing to order at least \(h\) at infinity. Its square has trivial character, and order at least two in the cusp parameter at zero. The valence formula at index four gives \(2h+2\le 2k/3\). The character is trivial on the two parabolic generators. A fixed point of the quadratic twist is a CM form induced from \(E\) [9, \S2]. Its inducing character has conductor one by the conductor--discriminant formula. For a prescribed infinity type it is unique if it exists, since \(h_E=1\), and the two conjugate types give the same induction. Therefore
+\[
+ |\mathcal B_e|\le\left\lfloor\frac{h+1}{2}\right\rfloor
+ \le\left\lfloor\frac{2e+1}{6}\right\rfloor=\lfloor e/3\rfloor .
+\]
+
+\subt{Divisibility with multiplicities}
+Define the positive rational integer
+\[
+ P_e=\prod_{\Pi\in\cP_e}(1+R+R^2-Rt_{\Pi,w})
+       \prod_{[f]\in\mathcal B_e}(1+R^2-s_f).
+\]
+Both products are Galois invariant products of algebraic integers. At geometric Frobenius above 3 the target in (4) is \(1+R+R^{-1}\). Each factor equals \(R\) times the target minus \(R\) times the corresponding trace. The archimedean lower bounds exclude equality for \emph{every} admissible representation. Since \(R\) is an \(\ell\)-unit, (4) and the injection by global systems in \S3 give \(\len S_\ell(e)\le 2v_\ell(P_e)\). Even if traces coincide, each selected isomorphism class has its own factor. Equation (3) proves \(|K_{2e}(\Z)|\mid P_e^2\).
+\newpage
+\sect{6\quad Counting the rank-three systems}
+We now use the exact level for the smaller set \(\cP_e\). We include the local argument because replacing an unspecified compact open by the full lattice stabilizer affects the leading coefficient.
+
+\subt{Full lattice level}
+Use the standard positive definite Hermitian form on \(E^3\) and its unitary group \(G\). By the stable packet result in [6], the members may be chosen locally, with multiplicity one globally. At infinity the parameter has characters \((z/\bar z)^e,1,(z/\bar z)^{-e}\), by purity and the infinitesimal character. The compact member has highest weight \((e-1,0,1-e)\). At split and inert primes take the spherical members. At an inert prime the Satake triple is reciprocal with determinant one, hence belongs to unramified unitary base change.
+
+At 3 we use the local argument of [2, \S4], simplified by the trivial central character. In a Witt basis let the dual involution be \(g\mapsto Jg^{-t}J^{-1}\), with \(J\) symmetric antidiagonal. The parameter on \(W_{E_w}\) is unramified with zero monodromy. Modulo \(I_{E_w}\), the local Weil group of \(\Q_3\) is \(C_2\times\Z\). The image of the nonidentity inertia element can be conjugated to \((1,c)\), since the square condition makes its matrix times \(J\) symmetric. Frobenius then lies in the orthogonal group of \(J\), with determinant one. Its semisimple class is \(\operatorname{diag}(z,1,z^{-1})\).
+
+This parameter comes from the Borel torus \(E_w^\times\times\U(1)\), with unramified first character of value \(z\) on a uniformizer and trivial middle character. Indeed standard base change on this torus gives the first character, the trivial character and the inverse conjugate of the first. In the dual torus any residual action of the inertia generator has coordinates \((a,b,a)\) by the square relation. Diagonal conjugation multiplies them by \((uv,s^2,uv)\) for a conjugating matrix with diagonal \((u,s,v)\), so the action can be normalized to the one just described. The normalized unitary principal series has a vector fixed by the self-dual lattice stabilizer \(K_3\). Indeed \(G(\Q_3)=BK_3\), since a primitive isotropic vector extends to an integral hyperbolic pair at this odd prime, and the inducing character is trivial on \(B\cap K_3\). Tempered induction and exactness of compact invariants give a packet member with that vector [2, \S4, and 10]. This use of 3 concerns the count only. The trace in \S4 is taken on the general linear side.
+
+\subt{One lattice class}
+Every positive definite unimodular Eisenstein lattice of rank \(n\le3\) has a norm-one vector. In real dimension \(2n\) its covolume is \((\sqrt3/2)^n\), so Blichfeldt's bound gives squared minimum at most \(\sqrt3\,\Gamma(n+2)^{1/n}/\pi<2\). Norms are positive integers on nonzero vectors. Split off the line and repeat. The full lattice quotient thus has one class and stabilizer
+\(\Gamma_0=\mu_6^3\rtimes S_3\), the monomial unitary matrices. The compact forms identify with \(V_e^{\Gamma_0}\), where \(V_e\) has the highest weight above. Different base changes give independent systems, hence \(|\cP_e|\le\dim V_e^{\Gamma_0}\).
+\newpage
+\sect{7\quad Exact dimension and final estimate}
+For eigenvalues \(z_1,z_2,z_3\) the Weyl character formula gives
+\[
+ \Theta_e(g)=\det(g)^{1-e}
+   \prod_{i<j}\frac{z_i^e-z_j^e}{z_i-z_j},
+\]
+with the derivative at a coincident pair. In particular \(\dim V_e=e^3\). We average over the \(1296\) monomial matrices for even \(e\).
+
+\textbf{Nontrivial permutations.} A transposition gives a pair of opposite eigenvalues and hence zero. A three-cycle has eigenvalues proportional to the three cube roots of unity, giving \(\chi(e)\) by the displayed formula. The \(432\) such elements contribute \(432\chi(e)\).
+
+\textbf{Diagonal matrices.} The six scalars contribute \(6e^3\). For exactly two equal eigenvalues normalize their common value to one. Each possible ratio \(\exp(2\pi i j/6)\), \(1\le j\le5\), occurs 18 times. Their total is
+\[
+ 18e\sum_{j=1}^{5}\frac{\sin^2(e\pi j/6)}{\sin^2(\pi j/6)}
+    =144e\,\mathbf 1_{3\nmid e}.
+\]
+The remaining diagonal sum is periodic in \(e\bmod 6\), zero at residue 0, and changes sign on replacing \(e\) by \(-e\) in the character formula. At \(e=2\) the character is \(|\tr g|^2-1\), whose sum over all diagonals is \(216(3-1)=432\). Removing the scalars and the two-equal terms leaves \(432-48-288=96\). Thus the distinct diagonal contribution is \(-96\chi(e)\).
+Dividing the total by \(1296\) gives exactly \(d_e\) on page one.
+
+\subt{Conclusion}
+There are at most \(d_e+b_e\) factors in \(P_e\), each at most \((R+1)^2\). Consequently
+\[
+ \log|K_{2e}(\Z)|\le 2\log P_e
+ \le4(d_e+b_e)\log(3^e+1)
+ =\frac{\log3}{54}\,e^4+O(e^2).
+\]
+Substituting \(e=2m\) proves (1) and (2). \hfill\(\square\)
+
+\subt{What would improve the power?}
+The lower bound \((R-1)^2\) on each factor shows that improving the archimedean trace estimate alone cannot remove its linear cost in \(e\). The full compact space has cubic dimension. This explains the quartic cost of charging the full space. It gives no lower bound for the \(K\)-group. For a concrete stronger divisibility, form the analogous integer at each split prime \(p\) as in \S3. If \(P_{e,p}^{(p')}\) denotes its prime-to-\(p\) part, every good \(\ell\ne p\) satisfies
+\[
+ \len S_\ell(e)\le 2\min\{v_\ell(P_e),\,v_\ell(P_{e,p}^{(p')})\}.
+\]
+For \(p=7\) there is no missing contribution, since the real cubic subfield of \(\Q(\zeta_7)\) has Minkowski bound \(14/9<2\) and the character is even. Consequently\[ |K_{2e}(\Z)|\mid \gcd\!\left(P_e,P_{e,7}^{(7')}\right)^2. \]A subquartic bound on the logarithm of this gcd would suffice. No such saving is established here.
+\newpage
+\sect{Sources and verification details}
+{\small
+\refitem{[1]}{L.~Alp\"oge and Claude, \href{https://github.com/leanprover-community/riemann-hypothesis/tree/original}{original Lean archive}, 20 November 2026. Source links below use the preserved \texttt{original} branch. See also the \href{https://alpo.ge/remark.pdf}{announcement}, Step 17.}
+\refitem{[2]}{C.~P. Mok and H.~Zheng, \href{https://hexagonmath.org/pdf/2611.00998v1}{Vanishing of \(K_{4m}(\Z)\) through degree 120}, \S\S2--5. We use their interpretation of the predicates and their proof of compact transfer. Their restriction \(2e<\ell-1\) in Proposition 2 suffices for their finite tests. Sections 1--2 above use the actual good-prime condition and full duality.}
+\refitem{[3]}{M.~F. Lim, \href{https://arxiv.org/pdf/2101.06695}{On the codescent of \'etale wild kernels in \(p\)-adic Lie extensions}, \S3.3.}
+\refitem{[4]}{C.~Weibel, \href{https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.VI.pdf}{The \(K\)-book, Chapter VI}, Theorem 8.2 and Corollary 9.8.}
+\refitem{[5]}{B.~Jordan, Z.~Klagsbrun, B.~Poonen, C.~Skinner and Y.~Zaytman, \href{https://math.mit.edu/~poonen/papers/Kheuristic.pdf}{Statistics of \(K\)-groups modulo \(p\) for the ring of integers of a varying quadratic number field}, Theorem 5.1.}
+\refitem{[6]}{G.~Chenevier, \href{https://arxiv.org/pdf/0911.5726}{On the infinite fern of Galois representations of unitary type}, proof of Theorem 2.3 and Lemma 2.4, pp.~14--15 and 40--41 of the preprint. See J.~Rogawski, \emph{Automorphic representations of unitary groups in three variables}, \S13, Theorems 13.3.3(c) and 14.6.1.}
+\refitem{[7]}{L.~Clozel, \emph{Motifs et formes automorphes}, Th\'eor\`eme 3.13. See also S.~Patrikis, \href{https://people.math.osu.edu/patrikis.1/variationsrevision.pdf}{Variations on a theorem of Tate}, Theorem 2.4.5.}
+\refitem{[8]}{T.~Barnet-Lamb, T.~Gee, D.~Geraghty and R.~Taylor, \href{https://annals.math.princeton.edu/wp-content/uploads/annals-v179-n2-p03-p.pdf}{Potential automorphy and change of weight}, \S2.1, Theorem 2.1.1(2)--(4), especially pp.~536--538.}
+\refitem{[9]}{D.~Loeffler and J.~Weinstein, \href{https://arxiv.org/pdf/1008.2796}{On the computation of local components of a newform}, \S2 and Proposition 2.8(1). For quadratic self-twists use the usual dihedral automorphic induction criterion, or the index-two Clifford theory argument below.}
+\refitem{[10]}{T.~Kaletha, A.~M\'inguez, S.~W. Shin and P.-J.~White, \href{https://arxiv.org/pdf/1409.3731}{Endoscopic classification of representations of inner forms of unitary groups}, Proposition 4.7.1 and Theorem 5.0.5.}
+}
+\subt{Checking the two reductions}
+{\small
+A classical self-twist gives an intertwiner whose square is scalar. Its two eigenspaces are lines permuted by the nontrivial coset of \(G_E\). On \(G_E\) the two characters are crystalline above the coefficient prime and unramified elsewhere, with complementary labelled weights \(0,2e\). Two such characters with the same weights have ratio crystalline of weight zero, hence unramified everywhere at finite places. Class number one forces equality. This proves the fixed-point count independently of a CM dimension formula.
+
+The original \dense{NumberU3US}{NumberU3US} separates the pointwise estimate from the size of the congruence integer. See \dense{KeepLevel}{KeepLevel}, \dense{FrobeniusTraceCountBoundOfCmEigensystemCount}{FrobeniusTraceCountBoundOfCmEigensystemCount}, \dense{KeepNumU}{KeepNumU} and \dense{FPropGKU}{FPropGKU}. In the last file the constants are taken from the trace count. Our argument retains the pointwise estimate and replaces that count. None of the new exponents here is a claimed Lean output.}
+\end{document}
